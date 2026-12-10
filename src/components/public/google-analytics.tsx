@@ -28,7 +28,7 @@ const PUBLIC_PAGE_PATHS = new Set([
 const CLICK_EVENTS = new Set([
   "home_explore_work_click", "home_featured_insight_click", "about_cta_click",
   "about_work_cta_click", "about_selected_work_click", "linkedin_cta_click",
-  "professional_nav_click", "recruiter_cta_click", "github_cta_click",
+  "professional_nav_click", "recruiter_cta_click", "recruiter_booking_click", "github_cta_click",
   "article_cta_click", "article_author_about_click", "related_article_click", "article_card_click",
 ]);
 const CLICK_COMPONENTS = new Set([
