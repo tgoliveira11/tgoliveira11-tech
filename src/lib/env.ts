@@ -88,10 +88,6 @@ export function readBlobStoreId(): string | undefined {
   return readEnv("BLOB_STORE_ID");
 }
 
-export function readVercelOidcToken(): string | undefined {
-  return readEnv("VERCEL_OIDC_TOKEN");
-}
-
 const DEFAULT_PUBLIC_POSTS_PAGE_SIZE = 5;
 const MAX_PUBLIC_POSTS_PAGE_SIZE = 50;
 

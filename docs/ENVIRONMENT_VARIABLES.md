@@ -170,7 +170,7 @@ Applies to public pages only. Admin theme toggle remains available when forced.
 | `UPLOAD_LOCAL_DIR` | Private local directory on a persistent volume | `./storage/uploads` |
 | `UPLOAD_PUBLIC_BASE_URL` | Legacy local provider URL prefix. New uploads always reference `/api/assets`. | `/api/assets` |
 | `BLOB_PRIVATE_STORE_ID` | Connected private store ID used with runtime OIDC | — |
-| `VERCEL_OIDC_TOKEN` | Short-lived identity supplied by the runtime | — |
+| `VERCEL_OIDC_TOKEN` | Short-lived build or local identity; Vercel Functions use the OIDC request context | — |
 | `BLOB_PRIVATE_READ_WRITE_TOKEN` | Server-side private store credential when OIDC is unavailable | — |
 | `BLOB_STORE_ID` | Legacy public store ID for deletion of existing public objects | — |
 | `BLOB_READ_WRITE_TOKEN` | Legacy public store token for deletion when OIDC is unavailable | — |

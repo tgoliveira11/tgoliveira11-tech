@@ -31,7 +31,7 @@ BLOB_PRIVATE_STORE_ID=<private-store-id>
 UPLOAD_MAX_FILE_SIZE_BYTES=5242880
 ```
 
-Vercel injects a short-lived `VERCEL_OIDC_TOKEN` at runtime. A long-lived `BLOB_PRIVATE_READ_WRITE_TOKEN` is supported only as a fallback for environments without OIDC.
+In Vercel Functions, the Blob provider resolves the short-lived OIDC token from the request context. `VERCEL_OIDC_TOKEN` is used for builds and local development. A long-lived `BLOB_PRIVATE_READ_WRITE_TOKEN` is supported only as a fallback for environments without OIDC.
 
 The default `LocalStorageProvider` (`UPLOAD_PROVIDER=local`) writes to disk — ephemeral on serverless.
 
@@ -72,7 +72,7 @@ DATABASE_URL="postgres://..." npm run db:migrate
 Apply `0008_public_post_cursor_index` before rolling out the indexed article navigation. The index is additive, so an older build can continue to run after migration. Re-run the migrations after pulling analytics enrichment changes if `/admin/analytics` shows a migration warning.
 
 5. **Vercel Blob** — Vercel project → **Storage** → create/connect a **private Blob** store.
-6. **Confirm OIDC connection** — set `BLOB_PRIVATE_STORE_ID` to the connected private store in each environment. Vercel supplies `VERCEL_OIDC_TOKEN` at runtime.
+6. **Confirm OIDC connection** — set `BLOB_PRIVATE_STORE_ID` to the connected private store in each environment. Vercel supplies the OIDC token through the function request context.
 7. **Set production env vars:**
 
 ```env

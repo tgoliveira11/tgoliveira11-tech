@@ -1,10 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { get } from "@vercel/blob";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocalStorageProvider } from "@/modules/assets/local-storage-provider";
 import {
   createStorageProvider,
   resolveUploadProviderName,
 } from "@/modules/assets/storage-provider-factory";
 import { VercelBlobStorageProvider } from "@/modules/assets/vercel-blob-storage-provider";
+
+vi.mock("@vercel/blob", () => ({ get: vi.fn() }));
 
 describe("storage provider factory", () => {
   const originalEnv = { ...process.env };
@@ -19,6 +22,8 @@ describe("storage provider factory", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
     process.env = originalEnv;
   });
 
@@ -51,6 +56,33 @@ describe("storage provider factory", () => {
 
     expect(provider).toBeInstanceOf(VercelBlobStorageProvider);
     expect(provider.name).toBe("vercel-blob-private");
+  });
+
+  it("uses each request's runtime OIDC token with the private store", async () => {
+    process.env.BLOB_PRIVATE_STORE_ID = "store-private";
+    process.env.BLOB_STORE_ID = "store-public";
+    process.env.BLOB_PRIVATE_READ_WRITE_TOKEN = "explicit-fallback";
+    const context = Symbol.for("@vercel/request-context");
+    const key = "posts/post-id/cover.jpeg";
+
+    vi.mocked(get).mockImplementation(async () => null);
+    vi.stubGlobal(context, { get: () => ({ headers: { "x-vercel-oidc-token": "runtime-one" } }) });
+    await expect(createStorageProvider("vercel-blob").read?.(key)).rejects.toThrow("Blob not found");
+    vi.stubGlobal(context, { get: () => ({ headers: { "x-vercel-oidc-token": "runtime-two" } }) });
+    await expect(createStorageProvider("vercel-blob").read?.(key)).rejects.toThrow("Blob not found");
+
+    expect(get).toHaveBeenNthCalledWith(1, key, {
+      access: "private", useCache: false, oidcToken: "runtime-one", storeId: "store-private",
+    });
+    expect(get).toHaveBeenNthCalledWith(2, key, {
+      access: "private", useCache: false, oidcToken: "runtime-two", storeId: "store-private",
+    });
+  });
+
+  it("does not use the public token if a private store has no OIDC context", () => {
+    process.env.BLOB_PRIVATE_STORE_ID = "store-private";
+    process.env.BLOB_READ_WRITE_TOKEN = "public-token";
+    expect(() => createStorageProvider("vercel-blob")).toThrow(/BLOB_PRIVATE_READ_WRITE_TOKEN/);
   });
 
   it("rejects a legacy public store as the upload destination", () => {
