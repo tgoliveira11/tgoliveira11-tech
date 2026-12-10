@@ -1,9 +1,11 @@
+import { PROFESSIONAL_PROFILE } from "@/modules/public/professional-profile";
+
 /** Repo-local transactional email brand for tgoliveira11-tech. */
 export const EMAIL_BRAND = {
   siteName: "Thiago Goulart de Oliveira",
-  tagline: "Engineering Director · AI Platforms · Cloud & Solution Architecture",
-  githubUrl: "https://github.com/tgoliveira11",
-  linkedInUrl: "https://www.linkedin.com/in/tgoliveira/",
+  tagline: PROFESSIONAL_PROFILE.headline,
+  githubUrl: PROFESSIONAL_PROFILE.profiles.github,
+  linkedInUrl: PROFESSIONAL_PROFILE.profiles.linkedIn,
   colors: {
     pageBackground: "#f3f5f8",
     cardBackground: "#ffffff",

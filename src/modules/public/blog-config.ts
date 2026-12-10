@@ -1,3 +1,4 @@
+import { PROFESSIONAL_PROFILE } from "./professional-profile";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/get-db";
 import { blogSettings } from "@/modules/settings/blog-settings.schema";
@@ -17,7 +18,7 @@ export type BlogConfig = {
 const DEFAULT_CONFIG: BlogConfig = {
   title: SITE_NAME,
   description: SITE_INTRODUCTION,
-  baseUrl: "https://www.tgoliveira11.tech",
+  baseUrl: PROFESSIONAL_PROFILE.profiles.website,
   postsPerPage: 12,
   rssEnabled: true,
   analyticsEnabled: true,

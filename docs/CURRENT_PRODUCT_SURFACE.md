@@ -2,8 +2,8 @@
 
 Living inventory of what **tgoliveira11-tech** exposes today. Update this file when routes, endpoints, jobs, integrations, or shipped/planned status change.
 
-**Last reviewed:** 2026-07-25 (mobile hamburger navigation, profile and favicon refresh, privacy cleanup, static editorial covers, PostForge upstream audit, conversion analytics, redirects, public discovery, and production content cleanup)
-**Canonical deployed domain:** `www.tgoliveira11.tech` (Vercel + Neon)
+**Last reviewed:** 2026-12-10 (agent-ready professional identity pages, profile JSON, and discovery files)
+**Canonical deployed domain:** repository origin remains `https://www.tgoliveira11.tech` (`next.config.ts` `CANONICAL_ORIGIN`, blog-config default, and author website). A 2026-12-10 production GET of the www home and About URLs returned HTTP 200 with canonical and Open Graph URLs on the apex host `https://tgoliveira11.tech`. That value comes from the deployed `baseUrl` setting. This change does not alter the repository origin or that deployed setting.
 
 ---
 
@@ -27,7 +27,15 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/tags`, `/tags/[slug]` | shipped | Tag index and filtered posts |
 | `/categories`, `/categories/[slug]` | shipped | Canonical editorial category index and filtered posts |
 | `/search` | shipped | Full-text search |
-| `/about` | shipped | Static about page |
+| `/about` | shipped | Static about page, aligned to the canonical professional profile |
+| `/experience` | shipped | Résumé employment history, most recent first |
+| `/skills` | shipped | Skill groups with practice, evidence, and last-known period |
+| `/projects` | shipped | Self-reported case studies with limitations |
+| `/resume` | shipped | Public HTML résumé. PDF download is not published |
+| `/recruiters` | shipped | Current role, role interests, languages, and remote eligibility |
+| `/open-source` | shipped | PostForge (template/upstream), this site, and the secure-auth monorepo. Public READMEs reviewed 2026-12-10; the third README names a reference consumer-demo. Stars and commit metadata were not re-fetched. |
+| `/contact` | shipped | LinkedIn and GitHub. No form and no published email |
+| `/profile.json` | shipped | Public JSON profile, GET only |
 | `/opengraph-image` | shipped | Default branded social preview image |
 | `/rss.xml` | shipped | RSS feed (dynamic) |
 | `/sitemap.xml` | shipped | Sitemap (dynamic) |
@@ -146,8 +154,8 @@ API security env vars: see [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md).
 | Integration | Status | Notes |
 |-------------|--------|-------|
 | PostgreSQL (Drizzle) | shipped | Neon in prod; Docker `5434` locally |
-| `@tgoliveira/secure-auth` | shipped | `^0.5.0` — production rate limit + forwarded headers via env |
-| `@tgoliveira/outpost` | shipped | `^1.2.0` — transactional email outbox + admin UI |
+| `@tgoliveira/secure-auth` | shipped | Local build of `next-secure-auth-starter` commit `140a68792a96a19ddf2a17f2053679ad72f87bd9` (`vendor/secure-auth`). Zod `4.6.7`. Not the published `0.13.0` tarball. |
+| `@tgoliveira/outpost` | shipped | Exact `2.1.1` — transactional email outbox + admin UI |
 | Vercel Blob / local storage | shipped | `UPLOAD_PROVIDER`; short-lived Vercel OIDC preferred for Blob, legacy read-write token fallback supported |
 | Static public cover assets | shipped | Selected editorial covers are stored under `/public/images/covers` and referenced from production asset metadata. |
 | Vercel Speed Insights | shipped | Optional |

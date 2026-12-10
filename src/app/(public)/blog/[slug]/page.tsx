@@ -1,5 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArticleAuthorBox } from "@/components/public/article-author-box";
+import { ProfessionalContextLinks } from "@/components/public/professional-context-links";
 import { ArticleHeader } from "@/components/public/article-header";
 import { ArticleNavigation } from "@/components/public/article-navigation";
 import { PublicBackLink } from "@/components/public/public-breadcrumbs";
@@ -84,6 +85,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         />
 
         <ArticleAuthorBox />
+        <ProfessionalContextLinks categorySlug={bundle.category?.slug} postSlug={bundle.post.slug} />
 
         <ArticleNavigation previous={neighbors.previous} next={neighbors.next} />
       </article>

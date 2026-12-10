@@ -1,0 +1,125 @@
+{
+  "name": "@tgoliveira/secure-auth",
+  "version": "0.13.0",
+  "description": "Opinionated Next.js + Drizzle + PostgreSQL authentication package (experimental internal release)",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tgoliveira11/next-secure-auth-starter.git",
+    "directory": "packages/secure-auth"
+  },
+  "bugs": {
+    "url": "https://github.com/tgoliveira11/next-secure-auth-starter/issues"
+  },
+  "homepage": "https://github.com/tgoliveira11/next-secure-auth-starter#readme",
+  "keywords": [
+    "nextjs",
+    "authentication",
+    "drizzle",
+    "postgresql",
+    "passkeys",
+    "oauth",
+    "2fa"
+  ],
+  "license": "MIT",
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./next": {
+      "types": "./dist/next/index.d.ts",
+      "import": "./dist/next/index.js",
+      "require": "./dist/next/index.cjs"
+    },
+    "./next/middleware": {
+      "types": "./dist/next/middleware.d.ts",
+      "import": "./dist/next/middleware.js",
+      "require": "./dist/next/middleware.cjs"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js",
+      "require": "./dist/react/index.cjs"
+    },
+    "./react/client": {
+      "types": "./dist/react/client.d.ts",
+      "import": "./dist/react/client.js",
+      "require": "./dist/react/client.cjs"
+    },
+    "./drizzle/schema": {
+      "types": "./dist/drizzle/schema.d.ts",
+      "import": "./dist/drizzle/schema.js",
+      "require": "./dist/drizzle/schema.cjs"
+    },
+    "./email": {
+      "types": "./dist/email/index.d.ts",
+      "import": "./dist/email/index.js",
+      "require": "./dist/email/index.cjs"
+    },
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "import": "./dist/client/index.js",
+      "require": "./dist/client/index.cjs"
+    },
+    "./client/password-policy": {
+      "types": "./dist/client/password-policy.d.ts",
+      "import": "./dist/client/password-policy.js",
+      "require": "./dist/client/password-policy.cjs"
+    },
+    "./outpost": {
+      "types": "./dist/outpost/index.d.ts",
+      "import": "./dist/outpost/index.js",
+      "require": "./dist/outpost/index.cjs"
+    },
+    "./styles.css": "./styles.css"
+  },
+  "files": [
+    "dist",
+    "migrations",
+    "styles.css",
+    "README.md",
+    "LICENSE",
+    "PROVENANCE.md"
+  ],
+  "scripts": {
+    "build": "tsup --config tsup.core.config.ts && tsup --config tsup.react-client.config.ts && tsup --config tsup.ui.config.ts",
+    "prepublishOnly": "echo 'vendor/secure-auth is a local pin and must not be published' >&2 && exit 1"
+  },
+  "localPin": {
+    "sourceRepository": "https://github.com/tgoliveira11/next-secure-auth-starter",
+    "sourceCommit": "140a68792a96a19ddf2a17f2053679ad72f87bd9",
+    "sourcePath": "packages/secure-auth",
+    "zod": "4.6.7",
+    "outpostPeer": "2.1.1",
+    "doNotPublish": true
+  },
+  "peerDependencies": {
+    "@tgoliveira/outpost": "2.1.1",
+    "drizzle-orm": "^0.45.2",
+    "next": "^16.2.11",
+    "next-auth": "^4.24.15",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tgoliveira/outpost": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.0.2",
+    "@simplewebauthn/browser": "^13.1.0",
+    "@simplewebauthn/server": "^13.1.1",
+    "bcryptjs": "^3.0.2",
+    "jose": "^6.2.8",
+    "otplib": "^13.4.1",
+    "qrcode": "^1.5.4",
+    "server-only": "^0.0.1",
+    "uuid": "^11.1.1",
+    "zod": "4.6.7"
+  }
+}

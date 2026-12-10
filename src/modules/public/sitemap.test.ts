@@ -27,7 +27,18 @@ describe("sitemap and robots helpers", () => {
     expect(urls).toContain("https://example.com/blog/published-only");
     expect(urls).toContain("https://example.com/tags/news");
     expect(urls).toContain("https://example.com/categories/updates");
+    expect(urls).toContain("https://example.com/about");
+    expect(urls).toContain("https://example.com/experience");
+    expect(urls).toContain("https://example.com/skills");
+    expect(urls).toContain("https://example.com/projects");
+    expect(urls).toContain("https://example.com/resume");
+    expect(urls).toContain("https://example.com/recruiters");
+    expect(urls).toContain("https://example.com/open-source");
+    expect(urls).toContain("https://example.com/contact");
+    expect(urls.filter((url) => url === "https://example.com/experience")).toHaveLength(1);
+    expect(urls).not.toContain("https://example.com/profile.json");
     expect(urls).not.toContain("https://example.com/admin");
+    expect(urls.some((url) => url.endsWith(".pdf"))).toBe(false);
   });
 
   it("disallows admin routes in robots.txt", () => {
@@ -40,5 +51,7 @@ describe("sitemap and robots helpers", () => {
     expect(robots).toContain("https://example.com/llms.txt");
     expect(robots).toContain("https://example.com/llms-full.txt");
     expect(robots).toContain("Sitemap: https://example.com/sitemap.xml");
+    expect(robots).toContain("# https://example.com/profile.json");
+    expect(robots).not.toContain("Disallow: /profile.json");
   });
 });

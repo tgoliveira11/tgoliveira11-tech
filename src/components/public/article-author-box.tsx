@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PUBLIC_AUTHOR_PROFILE } from "@/modules/public/author-profile";
+import { CURRENT_ROLE } from "@/modules/public/professional-profile";
 import {
   LINKEDIN_CTA_LABEL,
   PROFESSIONAL_AUTHOR_SUMMARY,
@@ -15,6 +16,9 @@ export function ArticleAuthorBox() {
         <h2 id="article-author-heading" className="text-lg font-semibold tracking-tight">
           About {PUBLIC_AUTHOR_PROFILE.fullName}
         </h2>
+        <p className="mt-2 text-sm font-medium text-[var(--foreground)]">
+          {CURRENT_ROLE.title} at {CURRENT_ROLE.organization}
+        </p>
         <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
           {PROFESSIONAL_AUTHOR_SUMMARY}
         </p>

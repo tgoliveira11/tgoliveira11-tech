@@ -4,6 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3011",
+    "build:secure-auth": "node scripts/build-secure-auth.mjs",
+    "predev": "node scripts/build-secure-auth.mjs",
+    "predb:generate": "node scripts/build-secure-auth.mjs",
+    "predb:studio": "node scripts/build-secure-auth.mjs",
+    "pretypecheck": "node scripts/build-secure-auth.mjs",
+    "pretest": "node scripts/build-secure-auth.mjs",
+    "pretest:coverage": "node scripts/build-secure-auth.mjs",
+    "prebuild": "node scripts/build-secure-auth.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -27,26 +35,49 @@
     "sync:upstream:fetch": "git fetch upstream",
     "sync:upstream:status": "bash scripts/sync-upstream-status.sh",
     "sync:upstream:merge": "bash scripts/sync-upstream-merge.sh",
-    "icons:generate": "node scripts/generate-site-icons.mjs"
+    "icons:generate": "node scripts/generate-site-icons.mjs",
+    "smoke:professional": "node scripts/professional-http-smoke.mjs"
   },
   "overrides": {
     "esbuild": "^0.28.1",
     "postcss": "^8.5.23",
-    "sharp": "^0.35.3",
+    "sharp": "0.35.5",
     "uuid": "^11.1.1",
+    "js-yaml": "4.3.2",
+    "cross-spawn": "7.1.2",
+    "@simplewebauthn/server": "13.3.2",
+    "source-map-js": "1.2.2",
+    "baseline-browser-mapping": "2.11.0",
+    "browserslist": "4.28.7",
+    "vite": "8.1.6",
+    "brace-expansion@<1.1.21": "1.1.21",
+    "brace-expansion@>=5 <5.0.12": "5.0.12",
+    "eslint-config-next": {
+      "typescript-eslint": "8.73.0"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.10"
+    },
+    "@vercel/blob": {
+      "undici": "6.29.1"
+    },
+    "cheerio": {
+      "undici": "7.30.1",
+      "css-what": "8.1.0"
+    },
     "drizzle-kit": {
       "@esbuild-kit/esm-loader": "npm:tsx@^4.22.4"
     }
   },
   "dependencies": {
-    "@tgoliveira/outpost": "^1.2.0",
-    "@tgoliveira/secure-auth": "^0.5.0",
+    "@tgoliveira/outpost": "2.1.1",
+    "@tgoliveira/secure-auth": "file:vendor/secure-auth",
     "@vercel/blob": "^2.4.0",
     "@vercel/speed-insights": "^2.0.0",
     "cheerio": "^1.2.0",
     "drizzle-orm": "^0.45.2",
-    "js-yaml": "^4.3.0",
-    "next": "^16.2.11",
+    "js-yaml": "4.3.2",
+    "next": "16.4.5",
     "next-auth": "^4.24.15",
     "postgres": "^3.4.9",
     "react": "19.2.4",
@@ -62,23 +93,25 @@
     "turndown": "^7.2.4",
     "turndown-plugin-gfm": "^1.0.2",
     "unified": "^11.0.5",
-    "zod": "^4.4.3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
     "@types/js-yaml": "^4.0.9",
     "@types/mdast": "^4.0.4",
     "@types/node": "^20",
+    "@types/qrcode": "1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/turndown": "^5.0.6",
-    "@vitest/coverage-v8": "^4.1.9",
+    "@vitest/coverage-v8": "4.1.12",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",
-    "eslint-config-next": "^16.2.11",
+    "eslint-config-next": "16.4.5",
     "tailwindcss": "^4",
+    "tsup": "8.5.1",
     "tsx": "^4.22.4",
     "typescript": "^5",
-    "vitest": "^4.1.8"
+    "vitest": "4.1.12"
   }
 }

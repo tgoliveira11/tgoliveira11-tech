@@ -31,6 +31,12 @@ const NAV_LINKS = [
     label: "Reflections",
     match: (pathname: string) => pathname === "/categories/career-reflections",
   },
+  { href: "/experience", label: "Experience", match: (pathname: string) => pathname === "/experience" },
+  { href: "/skills", label: "Skills", match: (pathname: string) => pathname === "/skills" },
+  { href: "/projects", label: "Projects", match: (pathname: string) => pathname === "/projects" },
+  { href: "/resume", label: "Resume", match: (pathname: string) => pathname === "/resume" },
+  { href: "/recruiters", label: "For recruiters", match: (pathname: string) => pathname === "/recruiters" },
+  { href: "/contact", label: "Contact", match: (pathname: string) => pathname === "/contact" },
   { href: "/about", label: "About", match: (pathname: string) => pathname === "/about" },
   {
     href: "/blog",

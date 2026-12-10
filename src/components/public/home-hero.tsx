@@ -1,3 +1,4 @@
+import { PROFESSIONAL_PAGES } from "@/modules/public/professional-profile";
 import Link from "next/link";
 import { HOME_HERO_CONTENT, PUBLIC_PROFILE_LINKS } from "@/modules/public/author-profile";
 
@@ -26,29 +27,40 @@ export function HomeHero({ primaryPostsHref }: { primaryPostsHref: string }) {
           >
             {HOME_HERO_CONTENT.title}
           </h1>
+          <p className="mt-4 text-base font-medium text-[var(--foreground)] sm:text-lg">
+            {HOME_HERO_CONTENT.roleLine}
+          </p>
           <p className="mt-5 text-lg leading-relaxed text-[var(--muted)] sm:text-xl text-pretty">
             {HOME_HERO_CONTENT.subtitle}
           </p>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-[var(--muted)] sm:text-lg text-pretty lg:max-w-none">
             {HOME_HERO_CONTENT.secondaryParagraph}
           </p>
+          <ul className="mt-6 grid gap-3 text-left sm:grid-cols-2" aria-label="Professional facts">
+            {HOME_HERO_CONTENT.facts.map((fact) => (
+              <li key={fact.id} className="rounded-lg border border-[var(--border)] bg-[var(--background)]/80 p-3">
+                <p className="text-sm font-semibold text-[var(--foreground)]">{fact.label}</p>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{fact.text}</p>
+              </li>
+            ))}
+          </ul>
 
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:justify-start">
             <Link
-              href={primaryPostsHref}
+              href="/recruiters"
               className={`${primaryButtonClass} min-w-0`}
+              data-analytics-event="recruiter_cta_click"
+              data-analytics-component="home_hero"
+            >
+              For recruiters
+            </Link>
+            <Link
+              href={primaryPostsHref}
+              className={`${secondaryButtonClass} min-w-0`}
               data-analytics-event="home_explore_work_click"
               data-analytics-component="home_hero"
             >
-              Explore my work
-            </Link>
-            <Link
-              href="/about"
-              className={`${secondaryButtonClass} min-w-0`}
-              data-analytics-event="about_cta_click"
-              data-analytics-component="home_hero"
-            >
-              About me
+              Explore articles
             </Link>
             {linkedInLink ? (
               <a
@@ -63,6 +75,16 @@ export function HomeHero({ primaryPostsHref }: { primaryPostsHref: string }) {
               </a>
             ) : null}
           </div>
+          <ul className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 lg:justify-start" aria-label="Professional resources">
+            {Object.values(PROFESSIONAL_PAGES).filter(({ path }) => path !== "/recruiters").map(({ path, label }) => (
+              <li key={path}>
+                <Link href={path} className="text-[var(--primary)] underline underline-offset-4"
+                  data-analytics-event="professional_nav_click" data-analytics-component="home_hero">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <ul
@@ -74,9 +96,9 @@ export function HomeHero({ primaryPostsHref }: { primaryPostsHref: string }) {
               key={highlight.title}
               className="rounded-xl border border-[var(--border)] bg-[var(--background)]/80 p-5 text-left shadow-[var(--shadow-sm)]"
             >
-              <h3 className="text-base font-semibold tracking-tight text-[var(--foreground)]">
+              <h2 className="text-base font-semibold tracking-tight text-[var(--foreground)]">
                 {highlight.title}
-              </h3>
+              </h2>
               <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
                 {highlight.description}
               </p>

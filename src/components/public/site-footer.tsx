@@ -1,3 +1,4 @@
+import { PROFESSIONAL_PAGES } from "@/modules/public/professional-profile";
 import Link from "next/link";
 import type { BlogConfig } from "@/modules/public/blog-config";
 import { POSTFORGE_REPO_URL } from "@/modules/public/postforge-meta";
@@ -13,7 +14,7 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
   const { showDescription, compact } = PUBLIC_SITE_CONFIG.footer;
 
   return (
-    <footer className="mt-auto border-t border-[var(--border)] bg-[var(--card)]">
+    <footer className="mt-auto border-t border-[var(--border)] bg-[var(--card)] print:hidden">
       <div
         className={`mx-auto ${PUBLIC_CONTENT_MAX_WIDTH_CLASS} flex flex-col gap-4 px-4 text-sm text-[var(--muted)] sm:px-6 ${compact ? "py-6" : "py-10"}`}
       >
@@ -103,6 +104,18 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
             </ul>
           </nav>
         </div>
+        <nav aria-label="Professional resources">
+          <ul className="flex flex-wrap gap-x-4 gap-y-2">
+            {Object.values(PROFESSIONAL_PAGES).map(({ path, label }) => (
+              <li key={path}>
+                <Link href={path} className="hover:text-[var(--primary)]"
+                  data-analytics-event="professional_nav_click" data-analytics-component="site_footer">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div
           className={`flex flex-col gap-2 border-t border-[var(--border)] sm:flex-row sm:items-center sm:justify-between ${compact ? "pt-4" : "pt-6 gap-3"}`}
         >

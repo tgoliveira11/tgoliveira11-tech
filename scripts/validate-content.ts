@@ -11,6 +11,7 @@ import { posts, postTags } from "@/modules/posts/posts.schema";
 import { isValidSlug, publicPostPath } from "@/modules/posts/slug";
 import { tags } from "@/modules/tags/tags.schema";
 import { loadEnvFiles } from "@/lib/load-env";
+import { PROFESSIONAL_PAGES, PROFILE_JSON_PATH } from "@/modules/public/professional-profile";
 
 type IssueLevel = "error" | "warning";
 
@@ -32,6 +33,8 @@ const STATIC_PUBLIC_PATHS = new Set([
   "/search",
   "/sitemap.xml",
   "/tags",
+  PROFILE_JSON_PATH,
+  ...Object.values(PROFESSIONAL_PAGES).map((page) => page.path),
 ]);
 
 function addIssue(issues: Issue[], level: IssueLevel, message: string, post?: string) {

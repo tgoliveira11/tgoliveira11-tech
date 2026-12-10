@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import type { BlogConfig } from "./blog-config";
 import { LLMS_FULL_TXT_PATH, LLMS_TXT_PATH } from "./ai-discovery";
+import { CURRENT_ROLE, PROFILE_JSON_PATH, PROFESSIONAL_PROFILE, publicKnowsAboutTopics } from "./professional-profile";
 import { PUBLIC_AUTHOR_PROFILE } from "./author-profile";
 import {
-  PROFESSIONAL_AUTHOR_TITLE,
   SITE_NAME,
 } from "./editorial-taxonomy";
 import type { PublicPostBundle } from "./public-posts.repository";
@@ -16,18 +16,6 @@ import { publicPostPath } from "@/modules/posts/slug";
 
 const DEFAULT_SEO_IMAGE_PATH = "/opengraph-image";
 const PERSON_IMAGE_PATH = "/images/about/thiago-oliveira.png";
-const PERSON_KNOWS_ABOUT = [
-  "Engineering Management",
-  "Generative AI",
-  "Enterprise AI Platforms",
-  "Agentic Systems",
-  "Solution Architecture",
-  "Cloud Architecture",
-  "Distributed Systems",
-  "Product Engineering",
-  "Technology Strategy",
-] as const;
-
 export type PostSeoInput = {
   bundle: PublicPostBundle;
   config: BlogConfig;
@@ -124,6 +112,7 @@ function buildPublicRobots(): Metadata["robots"] {
 function buildPublicAlternateTypes(baseUrl: string): NonNullable<Metadata["alternates"]>["types"] {
   return {
     "application/rss+xml": `${baseUrl}/rss.xml`,
+    "application/json": [{ title: "Professional profile", url: `${baseUrl}${PROFILE_JSON_PATH}` }],
     "text/plain": [
       { title: "LLMs.txt", url: `${baseUrl}${LLMS_TXT_PATH}` },
       { title: "LLMs-full.txt", url: `${baseUrl}${LLMS_FULL_TXT_PATH}` },
@@ -237,8 +226,7 @@ export function buildPostMetadata(
   };
 }
 
-export function buildPersonJsonLd(config: BlogConfig): Record<string, unknown> {
-  const baseUrl = config.baseUrl.replace(/\/$/, "");
+export function buildPersonJsonLd(baseUrl: string): Record<string, unknown> {
 
   return {
     "@type": "Person",
@@ -246,9 +234,14 @@ export function buildPersonJsonLd(config: BlogConfig): Record<string, unknown> {
     name: PUBLIC_AUTHOR_PROFILE.fullName,
     url: buildAuthorUrl(baseUrl),
     image: `${baseUrl}${PERSON_IMAGE_PATH}`,
-    jobTitle: PROFESSIONAL_AUTHOR_TITLE,
+    jobTitle: CURRENT_ROLE.title,
+    alternateName: PROFESSIONAL_PROFILE.alternateNames,
+    description: PROFESSIONAL_PROFILE.summary,
+    worksFor: { "@type": "Organization", name: CURRENT_ROLE.organization },
+    homeLocation: { "@type": "Place", name: `${PROFESSIONAL_PROFILE.location.city}, ${PROFESSIONAL_PROFILE.location.country}` },
+    knowsLanguage: PROFESSIONAL_PROFILE.languages.map(({ name }) => name),
     sameAs: [PUBLIC_AUTHOR_PROFILE.linkedIn, PUBLIC_AUTHOR_PROFILE.github],
-    knowsAbout: [...PERSON_KNOWS_ABOUT],
+    knowsAbout: publicKnowsAboutTopics(),
   };
 }
 
@@ -262,7 +255,7 @@ export function buildWebsiteJsonLd(config: BlogConfig): Record<string, unknown> 
     name: getPublicSiteTitle(config),
     description: getPublicSiteDescription(config),
     url: baseUrl,
-    publisher: buildPersonJsonLd(config),
+    publisher: buildPersonJsonLd(baseUrl),
     inLanguage: "en",
   };
 }
@@ -271,7 +264,13 @@ export function buildAboutPageJsonLd(config: BlogConfig): Record<string, unknown
   const baseUrl = config.baseUrl.replace(/\/$/, "");
 
   return [
-    buildPersonJsonLd(config),
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "@id": `${baseUrl}/about#profile`,
+      url: `${baseUrl}/about`,
+      mainEntity: buildPersonJsonLd(baseUrl),
+    },
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -298,16 +297,7 @@ export function buildBlogPostingJsonLd(
   resolved: ResolvedPostSeo
 ): Record<string, unknown> {
   const baseUrl = resolvePostSiteBaseUrl(resolved);
-  const author = {
-    "@type": "Person",
-    "@id": `${baseUrl}/#person`,
-    name: PUBLIC_AUTHOR_PROFILE.fullName,
-    url: buildAuthorUrl(baseUrl),
-    image: `${baseUrl}${PERSON_IMAGE_PATH}`,
-    jobTitle: PROFESSIONAL_AUTHOR_TITLE,
-    sameAs: [PUBLIC_AUTHOR_PROFILE.linkedIn, PUBLIC_AUTHOR_PROFILE.github],
-    knowsAbout: [...PERSON_KNOWS_ABOUT],
-  };
+  const author = buildPersonJsonLd(baseUrl);
 
   return {
     "@context": "https://schema.org",

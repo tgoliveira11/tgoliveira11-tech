@@ -13,6 +13,16 @@ type GtagArguments =
 type WebVitalsMetric = Parameters<Parameters<typeof useReportWebVitals>[0]>[0];
 type SearchParamsLike = Pick<URLSearchParams, "get">;
 
+const PROFESSIONAL_PAGE_PATHS = new Set([
+  "/experience",
+  "/skills",
+  "/projects",
+  "/resume",
+  "/recruiters",
+  "/open-source",
+  "/contact",
+]);
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -168,6 +178,14 @@ function GoogleAnalyticsRouteEvents({ measurementId }: { measurementId: string }
     if (pathname === "/about") {
       trackPublicEvent(measurementId, "about_page_visit", {
         page_location: pageLocation,
+        ...utmParameters,
+      });
+    }
+
+    if (PROFESSIONAL_PAGE_PATHS.has(pathname)) {
+      trackPublicEvent(measurementId, "professional_page_view", {
+        page_location: pageLocation,
+        page_path: pathname,
         ...utmParameters,
       });
     }

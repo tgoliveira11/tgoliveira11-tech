@@ -69,6 +69,10 @@ describe("AI discovery helpers", () => {
     expect(text).toContain("# Thiago Goulart de Oliveira");
     expect(text).toContain(`https://example.com${LLMS_FULL_TXT_PATH}`);
     expect(text).toContain("https://example.com/blog/measuring-ai-platforms");
+    expect(text).toContain("https://example.com/experience");
+    expect(text).toContain("https://example.com/profile.json");
+    expect(text).toContain("Engineering Lead - AI Platforms & Agentic Systems");
+    expect(text).not.toContain("gmail");
     expect(text).toContain("AI Engineering");
     expect(text).toContain("measurement");
   });
@@ -84,6 +88,8 @@ describe("AI discovery helpers", () => {
     expect(text).toContain("# Thiago Goulart de Oliveira - Full Public Content");
     expect(text).toContain("URL: https://example.com/blog/measuring-ai-platforms");
     expect(text).toContain("## Measurement");
+    expect(text).toContain("TELUS enterprise conversational and agentic AI");
+    expect(text).not.toContain("gmail");
     expect(text).toContain("Use product and reliability signals together.");
   });
 });

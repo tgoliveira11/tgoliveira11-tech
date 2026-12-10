@@ -31,7 +31,7 @@ This repo therefore:
 ## Brand
 
 - Site name: **Thiago Goulart de Oliveira**
-- Tagline: Engineering Director · AI Platforms · Cloud & Solution Architecture
+- Tagline: Engineering Leader · Engineering Management · Technical Program & Delivery Management
 - Footer links: blog (`APP_BASE_URL`), GitHub, LinkedIn
 
 Template source lives in `src/lib/email/templates/`.

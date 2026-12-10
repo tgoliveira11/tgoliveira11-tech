@@ -238,12 +238,18 @@ describe("seo helpers", () => {
 
     expect(jsonLd).toHaveLength(2);
     expect(jsonLd[0]).toMatchObject({
-      "@type": "Person",
-      "@id": "https://example.com/#person",
-      name: "Thiago Goulart de Oliveira",
+      "@type": "ProfilePage",
+      "@id": "https://example.com/about#profile",
       url: "https://example.com/about",
-      jobTitle: "Engineering Director",
+      mainEntity: {
+        "@type": "Person",
+        "@id": "https://example.com/#person",
+        name: "Thiago Goulart de Oliveira",
+        url: "https://example.com/about",
+        jobTitle: "Engineering Lead - AI Platforms & Agentic Systems",
+      },
     });
+    expect(JSON.stringify(jsonLd)).not.toContain("JobPosting");
     expect(jsonLd[1]).toMatchObject({
       "@type": "BreadcrumbList",
       itemListElement: [
