@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Redesigned the homepage, public navigation, and recruiter page around professional positioning, selected work, and faster access to hiring information.
+
 - Public positioning now follows the résumé: Engineering Lead at TELUS Digital, with Engineering Leader / Engineering Management as the headline. Director-level titles are role interests, not the current job title.
 - Homepage, About, author cards, sitemap, `llms.txt`, and `llms-full.txt` use that same profile. Repository canonical origin stays `https://www.tgoliveira11.tech`.
 - Open-source copy follows the 2026-12-10 public README review: PostForge is the template and upstream, this repository is the site, and next-secure-auth-starter is the secure-auth monorepo with a reference consumer-demo.

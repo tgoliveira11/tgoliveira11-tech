@@ -4,6 +4,7 @@ import { FeaturedInsightsSection } from "@/components/public/featured-insights-s
 import { HomeHero } from "@/components/public/home-hero";
 import { PublicLayout } from "@/components/public/public-layout";
 import { RecentPostsSection } from "@/components/public/recent-posts-section";
+import { SelectedWork } from "@/components/public/selected-work";
 import { TopicsSection } from "@/components/public/topics-section";
 import { getBlogConfig } from "@/modules/public/blog-config";
 import {
@@ -33,17 +34,18 @@ export default async function HomePage() {
 
   return (
     <PublicLayout config={config}>
-      <div className="space-y-14">
+      <div className="editorial-home space-y-14">
         <HomeHero primaryPostsHref={primaryPostsHref} />
+        <SelectedWork />
 
         {featuredInsights.length > 0 ? (
           <FeaturedInsightsSection posts={featuredInsights} />
-        ) : (
+        ) : !hasPublishedPosts ? (
           <PublicEmptyState
             title="No posts published yet"
             description="Published posts will appear here once they are available."
           />
-        )}
+        ) : null}
 
         {hasPublishedPosts ? <RecentPostsSection posts={recent} heading="Latest articles" /> : null}
 
