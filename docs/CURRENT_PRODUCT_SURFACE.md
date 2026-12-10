@@ -32,7 +32,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/skills` | shipped | Skill groups with practice, evidence, and last-known period |
 | `/projects` | shipped | Self-reported case studies with limitations |
 | `/resume` | shipped | Public HTML résumé. PDF download is not published |
-| `/recruiters` | shipped | Current role, role interests, languages, and remote eligibility |
+| `/recruiters` | shipped | Current role, role interests, languages, remote eligibility, and a 27-minute booking link |
 | `/open-source` | shipped | PostForge (template/upstream), this site, and the secure-auth monorepo. Public READMEs reviewed 2026-12-10; the third README names a reference consumer-demo. Stars and commit metadata were not re-fetched. |
 | `/contact` | shipped | LinkedIn and GitHub. No form and no published email |
 | `/profile.json` | shipped | Public JSON profile, GET only |

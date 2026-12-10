@@ -358,11 +358,22 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
         </h1>
         <p className={recruiters ? "editorial-lead" : "text-[var(--muted)]"}>{details.description}</p>
         {recruiters && (
-          <a href={PROFESSIONAL_PROFILE.profiles.linkedIn} className="editorial-button editorial-button-primary"
-            data-analytics-event="linkedin_cta_click" data-analytics-component="professional_contact"
-            data-analytics-source="recruiter_top">
-            Connect on LinkedIn <span aria-hidden="true">↗</span>
-          </a>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="https://calendar.app.google/2A6jcwsf55462cQS9"
+              className="editorial-button editorial-button-primary"
+              data-analytics-event="recruiter_booking_click"
+              data-analytics-component="professional_contact"
+              data-analytics-source="recruiter_top"
+            >
+              Book a 27-minute intro <span aria-hidden="true">↗</span>
+            </a>
+            <a href={PROFESSIONAL_PROFILE.profiles.linkedIn} className="editorial-button editorial-button-secondary"
+              data-analytics-event="linkedin_cta_click" data-analytics-component="professional_contact"
+              data-analytics-source="recruiter_top">
+              Connect on LinkedIn <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         )}
       </header>
       {!recruiters && profileNav}
