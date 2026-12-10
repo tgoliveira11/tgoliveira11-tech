@@ -21,3 +21,8 @@ This fork (**tgoliveira11-tech**) uses a conservative branch/PR/release model. R
 | Cursor agent guardrails | [.cursor/rules/branch-pr-release.mdc](.cursor/rules/branch-pr-release.mdc) |
 
 **Quick rules for agents:** branch before substantive edits; no commits/pushes/PRs/merges/releases unless asked; run `npm run validate` before claiming code work is done; update `CHANGELOG.md` `[Unreleased]` and `CURRENT_PRODUCT_SURFACE.md` when behavior or routes change.
+
+## Project agents
+
+See [Engineering agents](docs/engineering-agents.md) for responsibilities and task routing.
+Use the project agents when the user requests delegation or the task warrants independent implementation and review under the applicable client instructions. Keep assignments bounded and avoid overlapping file ownership. Small, single-area changes can stay with the primary agent.
