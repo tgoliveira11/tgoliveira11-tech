@@ -1,3 +1,4 @@
+import { normalizePublicSiteOrigin } from "./site-origin";
 import { ABOUT_PAGE_PATH } from "./about-content";
 import { PROFESSIONAL_DATA_UPDATED_AT, PROFESSIONAL_PAGES } from "./professional-profile";
 import type { MetadataRoute } from "next";
@@ -12,7 +13,7 @@ export type SitemapSource = {
 };
 
 export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitemap {
-  const baseUrl = source.config.baseUrl.replace(/\/$/, "");
+  const baseUrl = normalizePublicSiteOrigin(source.config.baseUrl);
   const now = new Date();
 
   const staticEntries: MetadataRoute.Sitemap = [
@@ -54,7 +55,7 @@ export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitema
 }
 
 export function buildRobotsTxt(config: BlogConfig): string {
-  const baseUrl = config.baseUrl.replace(/\/$/, "");
+  const baseUrl = normalizePublicSiteOrigin(config.baseUrl);
   return `User-agent: *
 Allow: /
 Disallow: /admin

@@ -1,8 +1,6 @@
 import type { NextConfig } from "next";
 import { getSecurityHeaders } from "./src/lib/security/http-security-headers";
-
-const CANONICAL_ORIGIN = "https://www.tgoliveira11.tech";
-const APEX_HOST = "tgoliveira11.tech";
+import { APEX_HOST, CANONICAL_ORIGIN } from "./src/modules/public/site-origin";
 
 const publicHtmlCacheHeader = {
   key: "Cache-Control",
@@ -159,6 +157,10 @@ const nextConfig: NextConfig = {
   transpilePackages: ["next-auth"],
   serverExternalPackages: ["postgres", "bcryptjs", "@simplewebauthn/server"],
   images: {
+    localPatterns: [
+      { pathname: "/images/**", search: "" },
+      { pathname: "/_next/static/media/**", search: "" },
+    ],
     remotePatterns: [
       {
         protocol: "https",
@@ -226,7 +228,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        has: [{ type: "host", value: APEX_HOST }],
+        has: [{ type: "host", value: APEX_HOST.replaceAll(".", "\\.") }],
         destination: `${CANONICAL_ORIGIN}/:path*`,
         permanent: true,
       },

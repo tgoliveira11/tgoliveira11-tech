@@ -12,6 +12,8 @@ describe("storage provider factory", () => {
   beforeEach(() => {
     process.env = { ...originalEnv };
     delete process.env.BLOB_READ_WRITE_TOKEN;
+    delete process.env.BLOB_PRIVATE_READ_WRITE_TOKEN;
+    delete process.env.BLOB_PRIVATE_STORE_ID;
     delete process.env.BLOB_STORE_ID;
     delete process.env.VERCEL_OIDC_TOKEN;
   });
@@ -35,20 +37,27 @@ describe("storage provider factory", () => {
   });
 
   it("returns VercelBlobStorageProvider for UPLOAD_PROVIDER=vercel-blob", () => {
-    process.env.BLOB_READ_WRITE_TOKEN = "test-token";
+    process.env.BLOB_PRIVATE_READ_WRITE_TOKEN = "test-token";
     const provider = createStorageProvider("vercel-blob");
     expect(provider).toBeInstanceOf(VercelBlobStorageProvider);
-    expect(provider.name).toBe("vercel-blob");
+    expect(provider.name).toBe("vercel-blob-private");
   });
 
   it("returns VercelBlobStorageProvider for Vercel OIDC credentials", () => {
     process.env.VERCEL_OIDC_TOKEN = "test-oidc-token";
-    process.env.BLOB_STORE_ID = "store-1";
+    process.env.BLOB_PRIVATE_STORE_ID = "store-1";
 
     const provider = createStorageProvider("vercel-blob");
 
     expect(provider).toBeInstanceOf(VercelBlobStorageProvider);
-    expect(provider.name).toBe("vercel-blob");
+    expect(provider.name).toBe("vercel-blob-private");
+  });
+
+  it("rejects a legacy public store as the upload destination", () => {
+    process.env.BLOB_READ_WRITE_TOKEN = "public-token";
+    process.env.BLOB_STORE_ID = "public-store";
+    process.env.VERCEL_OIDC_TOKEN = "test-oidc-token";
+    expect(() => createStorageProvider("vercel-blob")).toThrow(/BLOB_PRIVATE_STORE_ID/);
   });
 
   it("requires Blob credentials only for vercel-blob", () => {

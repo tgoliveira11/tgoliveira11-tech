@@ -71,6 +71,17 @@ describe("blog config", () => {
     });
   });
 
+  it("normalizes an existing apex setting without changing local or custom overrides", async () => {
+    fromMock.mockResolvedValueOnce([{ key: "baseUrl", value: "http://tgoliveira11.tech/" }]);
+    await expect(getBlogConfig()).resolves.toMatchObject({ baseUrl: "https://www.tgoliveira11.tech" });
+
+    fromMock.mockResolvedValueOnce([{ key: "baseUrl", value: "http://localhost:3011/" }]);
+    await expect(getBlogConfig()).resolves.toMatchObject({ baseUrl: "http://localhost:3011" });
+
+    fromMock.mockResolvedValueOnce([{ key: "baseUrl", value: "/invalid" }]);
+    await expect(getBlogConfig()).resolves.toMatchObject({ baseUrl: "https://env.example.com" });
+  });
+
   it("getBlogSetting returns a single setting value", async () => {
     limitMock.mockResolvedValueOnce([{ key: "blogTitle", value: "Single Title" }]);
 

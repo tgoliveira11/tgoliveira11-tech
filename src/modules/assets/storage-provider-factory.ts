@@ -1,5 +1,6 @@
 import {
   readBlobReadWriteToken,
+  readEnv,
   readBlobStoreId,
   readUploadProvider,
   readVercelOidcToken,
@@ -28,19 +29,26 @@ export function createStorageProvider(providerName?: UploadProviderName): Storag
     return new LocalStorageProvider();
   }
 
+  return createBlobStorageProvider("private");
+}
+
+export function createBlobStorageProvider(access: "public" | "private") {
   const oidcToken = readVercelOidcToken();
-  const storeId = readBlobStoreId();
+  const storeId = access === "private" ? readEnv("BLOB_PRIVATE_STORE_ID") : readBlobStoreId();
   if (oidcToken && storeId) {
-    return new VercelBlobStorageProvider({ oidcToken, storeId });
+    return new VercelBlobStorageProvider({ oidcToken, storeId }, access);
   }
 
-  const token = readBlobReadWriteToken();
-  if (token) {
-    return new VercelBlobStorageProvider({ token });
+  const token = access === "private"
+    ? readEnv("BLOB_PRIVATE_READ_WRITE_TOKEN")
+    : readBlobReadWriteToken();
+  if (token && token !== "[SENSITIVE]") {
+    return new VercelBlobStorageProvider({ token }, access);
   }
 
   throw new Error(
-    "Vercel Blob credentials are required when UPLOAD_PROVIDER=vercel-blob; set " +
-      "VERCEL_OIDC_TOKEN with BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN"
+    access === "private"
+      ? "Vercel Blob credentials are required for uploads: set BLOB_PRIVATE_STORE_ID with Vercel OIDC or BLOB_PRIVATE_READ_WRITE_TOKEN"
+      : "Legacy public Vercel Blob credentials are unavailable"
   );
 }

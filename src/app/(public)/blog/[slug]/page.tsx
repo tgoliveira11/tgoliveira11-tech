@@ -80,6 +80,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         <ArticleHeader bundle={bundle} />
 
         <div
+          id="article-reading-content"
           className="prose prose-article mt-10 max-w-none"
           dangerouslySetInnerHTML={{ __html: html }}
         />

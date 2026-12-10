@@ -91,6 +91,11 @@ async function main() {
   const publishedPosts = postRows.filter(
     (post) => post.status === "published" && post.publishedAt && post.publishedAt <= now
   );
+  const publishedPostIds = new Set(publishedPosts.map((post) => post.id));
+  const managedAssetsByPath = new Map(assetRows
+    .filter((asset) => (asset.storageProvider === "local" || asset.storageProvider === "vercel-blob-private") &&
+      asset.publicUrl.startsWith("/api/assets/"))
+    .map((asset) => [asset.publicUrl, asset]));
   const validInternalPaths = new Set([
     ...STATIC_PUBLIC_PATHS,
     ...publishedPosts.map((post) => publicPostPath(post.slug)),
@@ -227,7 +232,10 @@ async function main() {
 
     for (const link of extractInternalLinks(post.contentMarkdown)) {
       const normalized = link.replace(/\/$/, "") || "/";
-      if (!validInternalPaths.has(normalized)) {
+      const asset = managedAssetsByPath.get(normalized);
+      const visibleAsset = asset && (publishedPostIds.has(asset.postId) ||
+        (!publishedPostIds.has(post.id) && asset.postId === post.id));
+      if (!visibleAsset && !validInternalPaths.has(normalized)) {
         addIssue(issues, "error", `Broken or non-canonical internal link: ${link}`, postLabel);
       }
     }

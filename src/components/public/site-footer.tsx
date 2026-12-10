@@ -109,7 +109,8 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
             {Object.values(PROFESSIONAL_PAGES).map(({ path, label }) => (
               <li key={path}>
                 <Link href={path} className="hover:text-[var(--primary)]"
-                  data-analytics-event="professional_nav_click" data-analytics-component="site_footer">
+                  data-analytics-event={path === PROFESSIONAL_PAGES.recruiters.path ? "recruiter_cta_click" : "professional_nav_click"}
+                  data-analytics-component="site_footer">
                   {label}
                 </Link>
               </li>

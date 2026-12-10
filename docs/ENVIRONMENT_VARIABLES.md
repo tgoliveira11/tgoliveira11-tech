@@ -164,60 +164,19 @@ Applies to public pages only. Admin theme toggle remains available when forced.
 
 ## Uploads / storage
 
-| Variable | Purpose | Default | Used when |
-|----------|---------|---------|-----------|
-| `UPLOAD_PROVIDER` | Storage backend selector | `local` | Always — `local` or `vercel-blob` |
-| `UPLOAD_LOCAL_DIR` | Local upload directory | `./storage/uploads` | **`local` only** — ignored for `vercel-blob` |
-| `UPLOAD_PUBLIC_BASE_URL` | Public URL prefix for assets | `/api/assets` | **`local` only** — ignored for `vercel-blob` |
-| `BLOB_STORE_ID` | Connected Vercel Blob store identifier | — | **`vercel-blob` with OIDC** — set by the store connection |
-| `VERCEL_OIDC_TOKEN` | Short-lived Vercel workload identity | — | **`vercel-blob` with OIDC** — injected by Vercel deployments or `vercel env run` |
-| `BLOB_READ_WRITE_TOKEN` | Legacy Vercel Blob read-write token | — | **`vercel-blob` fallback** for non-OIDC runtimes |
-| `UPLOAD_MAX_FILE_SIZE_BYTES` | Max upload size in bytes | `5242880` (5 MB) | Both providers |
-| `UPLOAD_MAX_FILE_SIZE` | Alias for max size | — | Same as above |
-| `STORAGE_MAX_UPLOAD_BYTES` | Another alias | — | Supported in code |
+| Variable | Purpose | Default |
+|---|---|---|
+| `UPLOAD_PROVIDER` | `local` for filesystem or `vercel-blob` for private Blob | `local` |
+| `UPLOAD_LOCAL_DIR` | Private local directory on a persistent volume | `./storage/uploads` |
+| `UPLOAD_PUBLIC_BASE_URL` | Legacy local provider URL prefix. New uploads always reference `/api/assets`. | `/api/assets` |
+| `BLOB_PRIVATE_STORE_ID` | Connected private store ID used with runtime OIDC | — |
+| `VERCEL_OIDC_TOKEN` | Short-lived identity supplied by the runtime | — |
+| `BLOB_PRIVATE_READ_WRITE_TOKEN` | Server-side private store credential when OIDC is unavailable | — |
+| `BLOB_STORE_ID` | Legacy public store ID for deletion of existing public objects | — |
+| `BLOB_READ_WRITE_TOKEN` | Legacy public store token for deletion when OIDC is unavailable | — |
+| `UPLOAD_MAX_FILE_SIZE_BYTES` | Maximum upload size. Aliases are `UPLOAD_MAX_FILE_SIZE` and `STORAGE_MAX_UPLOAD_BYTES`. | `5242880` (5 MB) |
 
-### Which vars apply where
-
-| Variable | Local dev / VPS | Vercel production |
-|----------|-----------------|-------------------|
-| `UPLOAD_PROVIDER` | `local` | `vercel-blob` |
-| `UPLOAD_LOCAL_DIR` | Required (or default) | **Not used** |
-| `UPLOAD_PUBLIC_BASE_URL` | Required (or default) | **Not used** |
-| `BLOB_STORE_ID` | **Not used** | **Required with OIDC** |
-| `VERCEL_OIDC_TOKEN` | **Not used** | Supplied at runtime with OIDC |
-| `BLOB_READ_WRITE_TOKEN` | **Not used** | Fallback when OIDC is unavailable |
-| `UPLOAD_MAX_FILE_SIZE_BYTES` | Optional (default 5 MB) | Optional (default 5 MB) |
-
-### Provider rules
-
-- `UPLOAD_PROVIDER=local` → files on disk, served via `/api/assets/[...path]`; no Blob token
-- `UPLOAD_PROVIDER=vercel-blob` → files in Vercel Blob, public URLs from `put()`; OIDC (`VERCEL_OIDC_TOKEN` + `BLOB_STORE_ID`) is preferred, with `BLOB_READ_WRITE_TOKEN` as a fallback
-- Provider is selected at runtime by `storage-provider-factory.ts` from `UPLOAD_PROVIDER`
-- Storage keys use shared convention: `posts/{postId}/{safeFilename}` via `buildPostAssetStorageKey()`
-- **No database migration** — `assets.storageProvider`, `assets.storageKey`, `assets.publicUrl` are reused
-
-### Example: local development
-
-```env
-UPLOAD_PROVIDER=local
-UPLOAD_LOCAL_DIR=./storage/uploads
-UPLOAD_PUBLIC_BASE_URL=/api/assets
-UPLOAD_MAX_FILE_SIZE_BYTES=5242880
-```
-
-### Example: Vercel production
-
-```env
-UPLOAD_PROVIDER=vercel-blob
-BLOB_STORE_ID=<set-by-vercel-when-blob-connected>
-UPLOAD_MAX_FILE_SIZE_BYTES=5242880
-```
-
-Vercel supplies `VERCEL_OIDC_TOKEN` at runtime. For local production operations, run the command through `vercel env run -e production -- <command>`; do not persist the OIDC token.
-
-Do **not** set `UPLOAD_LOCAL_DIR` or `UPLOAD_PUBLIC_BASE_URL` for `vercel-blob` — they are ignored.
-
-See [STORAGE_STRATEGY.md](STORAGE_STRATEGY.md) and [deployment-vercel-neon.md](deployment-vercel-neon.md).
+New Blob uploads fail if private storage is unavailable. See the [storage strategy](STORAGE_STRATEGY.md) and [deployment guide](deployment-vercel-neon.md) for verification and legacy assets.
 
 ---
 
@@ -225,15 +184,16 @@ See [STORAGE_STRATEGY.md](STORAGE_STRATEGY.md) and [deployment-vercel-neon.md](d
 
 | Mechanism | Purpose | Notes |
 |-----------|---------|-------|
-| `blog_settings.analyticsEnabled` | Toggle post view tracking | DB key; default enabled |
+| `blog_settings.analyticsEnabled` | Toggle post view tracking and public GA4 | DB key; default enabled |
+| `NEXT_PUBLIC_GA4_MANUAL_ONLY` | Enable the manual-only public GA4 integration at build time | Default unset (GA4 disabled). Set to `true` only after verifying Enhanced Measurement is off and connected tags collect no automatic browser events. |
 | `ANALYTICS_ENABLED` | Reserved env name | **Not wired in code yet** — use blog settings or future env support |
 | `ANALYTICS_STORE_RAW_IP` | Store raw visitor IP in `analytics_events.ip_address` | Default `false`; when false only `ip_hash` is stored |
 
 Post view API: `POST /api/analytics/post-view` (rate-limited, published posts only).
 
-Captured request data includes referrer host, UTM params, coarse browser/OS, geo headers when available, device type, accept language, and a JSON `request_metadata` blob for additional fields. Enable raw IP storage only if your privacy policy covers it.
+New view events retain referrer origin and normalized hostname, UTM source/medium/campaign, coarse browser and operating system, country and city when available, device type, and route/post identifiers. Raw referrer paths, queries, credentials, user-agent strings and unreported request metadata are omitted. Existing rows remain subject to the operator’s retention policy. Enable raw IP storage only if your privacy policy covers it.
 
-Public GA4 events include SPA page views, site search, Web Vitals, CTA clicks, Featured Insight clicks, related-article clicks, article entry, scroll depth, completion, and UTM fields. See [analytics-events.md](analytics-events.md).
+Public GA4 events include SPA page views, site search, Web Vitals, CTA clicks, Featured Insight clicks, related-article clicks, article entry, scroll depth and completion. See [analytics-events.md](analytics-events.md).
 
 Approved site-rework manuscript import can be dry-run with:
 

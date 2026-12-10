@@ -16,8 +16,11 @@ export async function PublicLayout({
 
   return (
     <div className="public-site flex min-h-screen flex-col">
+      <a href="#main-content" className="public-skip-link sr-only focus:not-sr-only print:hidden">
+        Skip to main content
+      </a>
       <SiteHeader config={config} showAdminLink={showAdminLink} />
-      <main className={`mx-auto min-w-0 w-full ${PUBLIC_CONTENT_MAX_WIDTH_CLASS} flex-1 px-4 py-8 sm:px-6 sm:py-10`}>
+      <main id="main-content" tabIndex={-1} className={`public-main mx-auto min-w-0 w-full ${PUBLIC_CONTENT_MAX_WIDTH_CLASS} flex-1 px-4 py-8 sm:px-6 sm:py-10`}>
         {children}
       </main>
       <SiteFooter config={config} />

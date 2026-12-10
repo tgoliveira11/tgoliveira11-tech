@@ -281,6 +281,31 @@ describe("seo helpers", () => {
     });
   });
 
+  it("uses the www origin with stable page-number canonicals for archive pages", () => {
+    const apex = { ...config, baseUrl: "https://tgoliveira11.tech" };
+    const metadata = buildPublicPageMetadata(apex, {
+      title: "Articles",
+      description: "Page 2 of public articles.",
+      canonicalPath: "/blog?page=2",
+    });
+
+    expect(metadata.metadataBase?.origin).toBe("https://www.tgoliveira11.tech");
+    expect(metadata.alternates?.canonical).toBe("/blog?page=2");
+    expect(metadata.openGraph?.url).toBe("https://www.tgoliveira11.tech/blog?page=2");
+    expect(buildWebsiteJsonLd(apex).url).toBe("https://www.tgoliveira11.tech");
+  });
+
+  it("rewrites a persisted first-party article canonical to the www origin", () => {
+    const apex = { ...config, baseUrl: "https://tgoliveira11.tech" };
+    const resolved = resolvePostSeo({
+      bundle: makeBundle({ canonicalUrl: "https://tgoliveira11.tech/blog/hello-world" }),
+      config: apex,
+    });
+
+    expect(resolved.canonicalUrl).toBe("https://www.tgoliveira11.tech/blog/hello-world");
+    expect(resolved.siteBaseUrl).toBe("https://www.tgoliveira11.tech");
+  });
+
   it("uses asset publicUrl for og image when available", async () => {
     findAssetByIdMock.mockResolvedValueOnce({
       id: "asset-1",

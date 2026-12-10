@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "feature/agent-ready-professional-identity": false
+      "feature/agent-ready-professional-identity": false,
+      "fix/site-audit-p1-p3": false
     }
   }
 }

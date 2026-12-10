@@ -23,15 +23,15 @@ PostForge is a standard Next.js app — other Node hosts (Railway, Fly.io, a VPS
 
 **Do not rely on local filesystem uploads on Vercel or similar serverless platforms.**
 
-Use **`UPLOAD_PROVIDER=vercel-blob`** with a connected Vercel Blob store:
+Use **`UPLOAD_PROVIDER=vercel-blob`** with a connected private Vercel Blob store:
 
 ```env
 UPLOAD_PROVIDER=vercel-blob
-BLOB_STORE_ID=<set-by-vercel>
+BLOB_PRIVATE_STORE_ID=<private-store-id>
 UPLOAD_MAX_FILE_SIZE_BYTES=5242880
 ```
 
-Vercel injects a short-lived `VERCEL_OIDC_TOKEN` at runtime. A long-lived `BLOB_READ_WRITE_TOKEN` is supported only as a fallback for environments without OIDC.
+Vercel injects a short-lived `VERCEL_OIDC_TOKEN` at runtime. A long-lived `BLOB_PRIVATE_READ_WRITE_TOKEN` is supported only as a fallback for environments without OIDC.
 
 The default `LocalStorageProvider` (`UPLOAD_PROVIDER=local`) writes to disk — ephemeral on serverless.
 
@@ -69,10 +69,10 @@ Local filesystem uploads are **not durable** on Vercel — use Blob for producti
 DATABASE_URL="postgres://..." npm run db:migrate
 ```
 
-Re-run after pulling analytics enrichment changes if `/admin/analytics` shows a migration warning.
+Apply `0008_public_post_cursor_index` before rolling out the indexed article navigation. The index is additive, so an older build can continue to run after migration. Re-run the migrations after pulling analytics enrichment changes if `/admin/analytics` shows a migration warning.
 
-5. **Vercel Blob** — Vercel project → **Storage** → create/connect **Blob** store (public access).
-6. **Confirm OIDC connection** — `BLOB_STORE_ID` appears for each connected environment; Vercel supplies `VERCEL_OIDC_TOKEN` at runtime.
+5. **Vercel Blob** — Vercel project → **Storage** → create/connect a **private Blob** store.
+6. **Confirm OIDC connection** — set `BLOB_PRIVATE_STORE_ID` to the connected private store in each environment. Vercel supplies `VERCEL_OIDC_TOKEN` at runtime.
 7. **Set production env vars:**
 
 ```env
@@ -84,7 +84,7 @@ ADMIN_EMAIL=you@example.com
 CRON_SECRET=<long-random-secret>
 AUTH_COOKIE_SECURE=true
 UPLOAD_PROVIDER=vercel-blob
-BLOB_STORE_ID=<set-by-vercel>
+BLOB_PRIVATE_STORE_ID=<private-store-id>
 UPLOAD_MAX_FILE_SIZE_BYTES=5242880
 EMAIL_PROVIDER=resend
 RESEND_API_KEY=<from-resend-dashboard>
@@ -96,7 +96,7 @@ EMAIL_REPLY_TO=you@your-domain.com
 9. **Deploy** — push to `main` or redeploy after env changes.
 10. **Post-deploy smoke test:**
    - Register/login with `ADMIN_EMAIL`
-   - Upload image → `publicUrl` is `https://...blob.vercel-storage.com/...`
+   - Upload image → `publicUrl` starts with `/api/assets/` and is available to the admin before publication
    - Publish post → image renders on `/blog/<slug>`
    - Delete asset → Blob removal works
    - `/rss.xml` and `/sitemap.xml` respond
@@ -121,10 +121,10 @@ npm run build
 npm run db:generate
 ```
 
-Then connect the Blob store, set `UPLOAD_PROVIDER=vercel-blob`, confirm `BLOB_STORE_ID`, and redeploy.
+Then connect the Blob store, set `UPLOAD_PROVIDER=vercel-blob`, set `BLOB_PRIVATE_STORE_ID`, and redeploy.
 
 - Existing local assets keep `/api/assets/...` URLs in the database
-- New uploads use Blob URLs
+- New uploads use managed `/api/assets/...` URLs
 - No schema migration expected
 
 ---
@@ -192,10 +192,10 @@ Full list: [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md) · Email setup: 
 ### 7. Uploads
 
 - [ ] Confirm storage strategy matches your host (local VPS vs Vercel Blob)
-- [ ] **Vercel:** `UPLOAD_PROVIDER=vercel-blob` + connected Blob store
+- [ ] **Vercel:** `UPLOAD_PROVIDER=vercel-blob` + connected private Blob store
 - [ ] **Local/VPS:** `UPLOAD_PROVIDER=local` + persistent `UPLOAD_LOCAL_DIR`
 - [ ] Test upload → publish → image visible on public post
-- [ ] **Vercel:** confirm `publicUrl` is `blob.vercel-storage.com`
+- [ ] **Vercel:** confirm the admin can preview the managed URL and anonymous draft access returns 404
 - [ ] **Local:** confirm `/api/assets/...` URLs work
 
 ### 8. Public site

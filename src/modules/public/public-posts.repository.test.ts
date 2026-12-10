@@ -137,12 +137,17 @@ describe("public posts repository", () => {
       makePost("post-b", { publicOrder: 1 }),
       makePost("post-c", { publicOrder: 2 }),
     ];
-    orderByMock.mockResolvedValueOnce(posts);
+    limitMock
+      .mockResolvedValueOnce([{ rank: "1", publishedEpoch: "-1781438400", updatedEpoch: "-1781438400", id: "post-b" }])
+      .mockResolvedValueOnce([posts[0]])
+      .mockResolvedValueOnce([posts[2]]);
+    whereMock.mockReturnValueOnce({ limit: limitMock });
 
     await expect(getPublishedNeighbors("post-b")).resolves.toEqual({
       previous: posts[0],
       next: posts[2],
     });
+    expect(limitMock.mock.calls).toEqual([[1], [1], [1]]);
   });
 
   it("listPublishedPostsForFeed returns hydrated bundles up to the limit", async () => {

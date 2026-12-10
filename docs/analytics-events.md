@@ -8,38 +8,39 @@ This site uses the existing GA4 public integration and does not add a second pag
 - Public-only loading: `src/app/(public)/layout.tsx`.
 - Measurement ID source: `src/modules/public/google-analytics.ts`.
 - Page views: emitted manually with `send_page_view: false` to avoid duplicates during App Router navigation.
-- UTM fields captured when present: `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`.
+- Activation requires `NEXT_PUBLIC_GA4_MANUAL_ONLY=true` at build time and the existing blog analytics setting. Before enabling it, verify that Enhanced Measurement is disabled for the web stream and that connected tags do not collect automatic browser events from these pages. Google documents that `send_page_view: false` leaves Enhanced Measurement history events active. [GA4 manual page views](https://developers.google.com/analytics/devguides/collection/ga4/views)
+- Page and click URLs omit query strings and fragments. The initial document referrer is reduced to its HTTP(S) origin. App Router navigation uses the preceding sanitized page URL. Search phrases, UTM values, document title text, and clicked labels are excluded from GA4 events.
 
 ## Events
 
 | Event | Trigger | Key parameters |
 |---|---|---|
-| `page_view` | Public route navigation | `page_location`, `page_path`, `page_referrer`, `page_title`, UTM fields |
-| `view_search_results` | `/search?q=...` public search | `search_term`, UTM fields |
-| `about_page_visit` | `/about` route view | `page_location`, UTM fields |
-| `entry_article` | First session entry on `/blog/[slug]` from external/no referrer | `article_path`, `page_referrer`, UTM fields |
-| `home_explore_work_click` | Home hero primary CTA | `component`, `link_url`, `link_text` |
-| `home_featured_insight_click` | Featured Insight card/title/read link | `component`, `article_slug`, `link_url`, `link_text` |
-| `about_cta_click` | Home hero About CTA | `component`, `link_url`, `link_text` |
-| `about_work_cta_click` | About page work CTA | `component`, `link_url`, `link_text` |
-| `about_selected_work_click` | About selected work article card | `component`, `article_slug`, `link_url`, `link_text` |
-| `linkedin_cta_click` | LinkedIn CTA in hero, About, footer, or professional pages | `component`, `link_url`, `link_text` |
-| `professional_page_view` | View of `/experience`, `/skills`, `/projects`, `/resume`, `/recruiters`, `/open-source`, or `/contact` | `page_location`, `page_path`, UTM fields. No personal identifiers |
-| `professional_nav_click` | Professional navigation in the hero, footer, professional pages, or article context | `component`, `link_url`, `link_text` |
-| `recruiter_cta_click` | Home hero “For recruiters” link | `component`, `link_url`, `link_text` |
-| `github_cta_click` | GitHub CTA in About, footer, professional contact, or open source | `component`, `link_url`, `link_text` |
-| `article_cta_click` | Article LinkedIn CTA | `component`, `link_url`, `link_text` |
-| `article_author_about_click` | Article author-box About link | `component`, `link_url`, `link_text` |
-| `related_article_click` | Related article card/title/read link | `component`, `article_slug`, `link_url`, `link_text` |
-| `article_card_click` | Generic article card/title/read link | `component`, `article_slug`, `link_url`, `link_text` |
-| `article_scroll_depth` | Article scroll at 25%, 50%, and 75% | `article_slug`, `scroll_depth` |
-| `article_completion` | Article reaches approximately 90% or page bottom | `article_slug`, `scroll_depth` |
+| `page_view` | Public route navigation | `page_location`, `page_path`, `page_referrer`, controlled `page_title` |
+| `view_search_results` | Public search results visit with a nonblank query | Sanitized page context |
+| `about_page_visit` | `/about` route view | `page_location` |
+| `entry_article` | First session entry on `/blog/[slug]` from external/no referrer | `article_path`, `page_referrer` |
+| `home_explore_work_click` | Home hero primary CTA | `component`, `link_url` |
+| `home_featured_insight_click` | Featured Insight card/title/read link | `component`, `article_slug`, `link_url` |
+| `about_cta_click` | Home hero About CTA | `component`, `link_url` |
+| `about_work_cta_click` | About page work CTA | `component`, `link_url` |
+| `about_selected_work_click` | About selected work article card | `component`, `article_slug`, `link_url` |
+| `linkedin_cta_click` | LinkedIn CTA in hero, About, footer, or professional pages | `component`, `link_url`, `source` on Recruiters (`recruiter_top` or `recruiter_bottom`) |
+| `professional_page_view` | View of `/experience`, `/skills`, `/projects`, `/resume`, `/recruiters`, `/open-source`, or `/contact` | `page_location`, `page_path` |
+| `professional_nav_click` | Professional navigation in the hero, footer, professional pages, or article context | `component`, `link_url` |
+| `recruiter_cta_click` | “For recruiters” links in the hero, navigation, footer, professional pages, and article context | `component`, `link_url` |
+| `github_cta_click` | GitHub CTA in About, footer, professional contact, or open source | `component`, `link_url` |
+| `article_cta_click` | Article LinkedIn CTA | `component`, `link_url` |
+| `article_author_about_click` | Article author-box About link | `component`, `link_url` |
+| `related_article_click` | Related article card/title/read link | `component`, `article_slug`, `link_url` |
+| `article_card_click` | Generic article card/title/read link | `component`, `article_slug`, `link_url` |
+| `article_scroll_depth` | Downward scrolling brings the viewport to 25%, 50%, or 75% of the article body | `article_slug`, `scroll_depth` |
+| `article_completion` | Downward scrolling reaches 90% of the article body | `article_slug`, `scroll_depth` |
 | Web Vitals metric names | `useReportWebVitals` callback | `metric_name`, `metric_value`, `metric_rating`, `metric_navigation_type` |
 
 ## Notes
 
 - `resume_download` is not emitted. The PDF résumé is not a public route until the owner reviews contact exposure.
-- Validate these events locally with `analyticsEnabled=false` in blog settings, or with a non-production measurement id. Do not use production analytics to test.
+- Validate payloads with the local GA stub tests. Live reports that use search terms, UTM values, or clicked text will have no new values for those dimensions. Search-results event counts, click event counts, and controlled click attribution remain available when the manual stream is enabled.
 - Clicks are not recruiter leads. Search Console impressions, citations, and contact events stay separate measures. See `docs/agent-ready-identity/monitoring-runbook.md`.
 - Internal canonical URLs are not modified with UTM parameters.
 - Campaign UTMs should be added only to campaign/source links where appropriate.

@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
-import { buildPaginatedResult, type PaginatedResult } from "@/lib/pagination";
+import { and, asc, desc, eq, exists, inArray, isNotNull, ne, sql, type SQL } from "drizzle-orm";
+import { buildPaginatedResult, normalizePage, type PaginatedResult } from "@/lib/pagination";
 import { db } from "@/db/get-db";
 import { categories } from "@/modules/categories/categories.schema";
 import type { Category } from "@/modules/categories/categories.types";
@@ -8,22 +8,26 @@ import type { Asset } from "@/modules/assets/assets.types";
 import { postTags, posts } from "@/modules/posts/posts.schema";
 import { publishedPostFilter } from "@/modules/posts/posts.repository";
 import type { Post } from "@/modules/posts/posts.types";
+import { publicPostCursorKey } from "@/modules/posts/public-post-cursor";
 import { tags } from "@/modules/tags/tags.schema";
 import type { Tag } from "@/modules/tags/tags.types";
 import {
+  AI_TAGS,
+  CAREER_TAGS,
+  LEADERSHIP_TAGS,
+  POST_CATEGORY_OVERRIDES,
+  STRATEGY_TAGS,
   canonicalizeCategorySlug,
   canonicalizeTag,
   canonicalizeTagList,
   canonicalizeTagSlug,
   EDITORIAL_CATEGORIES,
   getEditorialCategoryBySlug,
-  isEditorialCategorySlug,
   resolveEditorialCategoryForPost,
   toCategoryRecord,
 } from "./editorial-taxonomy";
 import {
   comparePublicPostOrder,
-  findPublicPostNeighbors,
   getPublicPostOrderBy,
 } from "./public-post-order";
 
@@ -78,29 +82,41 @@ export async function listPublishedPostBundlesPaginated(options: {
   pageSize: number;
   excludePostId?: string;
 }): Promise<PaginatedResult<PublicPostBundle>> {
-  const offset = (options.page - 1) * options.pageSize;
-  const where = options.excludePostId
-    ? and(publishedPostFilter(), ne(posts.id, options.excludePostId))
-    : publishedPostFilter();
+  const where = and(
+    publishedPostFilter(),
+    options.excludePostId ? ne(posts.id, options.excludePostId) : undefined
+  )!;
+  return paginatePublishedPosts(where, getPublicPostOrderBy(), options);
+}
 
-  const [rows, totalItems] = await Promise.all([
-    db
-      .select()
-      .from(posts)
-      .where(where)
-      .orderBy(...getPublicPostOrderBy())
-      .limit(options.pageSize)
-      .offset(offset),
-    countPublishedPosts({ excludePostId: options.excludePostId }),
-  ]);
+type PublicPageOptions = { page: number; pageSize: number };
 
-  const items = await Promise.all(rows.map((post) => hydratePostBundle(post)));
-
-  return buildPaginatedResult(items, {
-    page: options.page,
-    pageSize: options.pageSize,
+async function paginatePublishedPosts(
+  where: SQL,
+  orderBy: SQL[],
+  { page, pageSize }: PublicPageOptions
+): Promise<PaginatedResult<PublicPostBundle>> {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(posts)
+    .where(where);
+  const totalItems = Number(row?.count ?? 0);
+  const pagination = buildPaginatedResult<PublicPostBundle>([], {
+    page: normalizePage(page),
+    pageSize,
     totalItems,
   });
+  if (totalItems === 0) return pagination;
+
+  const rows = await db
+    .select()
+    .from(posts)
+    .where(where)
+    .orderBy(...orderBy)
+    .limit(pageSize)
+    .offset((pagination.page - 1) * pageSize);
+
+  return { ...pagination, items: await Promise.all(rows.map(hydratePostBundle)) };
 }
 
 export async function getPublishedPostBundleBySlug(slug: string): Promise<PublicPostBundle | null> {
@@ -114,74 +130,93 @@ export async function getPublishedPostBundleBySlug(slug: string): Promise<Public
   return hydratePostBundle(post);
 }
 
+const defaultPage = { page: 1, pageSize: 12 };
+
 export async function searchPublishedPostBundles(
   query: string,
-  options: { limit?: number; offset?: number } = {}
-): Promise<PublicPostBundle[]> {
+  options: PublicPageOptions = defaultPage
+): Promise<PaginatedResult<PublicPostBundle>> {
   const trimmed = query.trim();
-  if (!trimmed) return [];
+  if (!trimmed) return buildPaginatedResult([], { ...options, totalItems: 0 });
 
-  const rows = await db
-    .select()
-    .from(posts)
-    .where(
-      and(
-        publishedPostFilter(),
-        sql`to_tsvector('english', coalesce(${posts.title}, '') || ' ' || coalesce(${posts.excerpt}, '') || ' ' || coalesce(${posts.contentMarkdown}, '')) @@ plainto_tsquery('english', ${trimmed})`
-      )
-    )
-    .orderBy(desc(posts.publishedAt))
-    .limit(options.limit ?? 12)
-    .offset(options.offset ?? 0);
+  const where = and(
+    publishedPostFilter(),
+    sql`to_tsvector('english', coalesce(${posts.title}, '') || ' ' || coalesce(${posts.excerpt}, '') || ' ' || coalesce(${posts.contentMarkdown}, '')) @@ plainto_tsquery('english', ${trimmed})`
+  )!;
+  return paginatePublishedPosts(where, [desc(posts.publishedAt), asc(posts.id)], options);
+}
 
-  return Promise.all(rows.map((post) => hydratePostBundle(post)));
+function hasAnyTag(tagIds: string[]) {
+  if (tagIds.length === 0) return sql`false`;
+  return exists(
+    db.select({ id: postTags.tagId }).from(postTags)
+      .where(and(eq(postTags.postId, posts.id), inArray(postTags.tagId, tagIds)))
+  );
+}
+
+function tagIdsForSlugs(tagRows: Tag[], slugs: ReadonlySet<string>) {
+  return tagRows.filter((tag) => slugs.has(canonicalizeTag(tag).slug)).map((tag) => tag.id);
+}
+
+/** Matches resolveEditorialCategoryForPost precedence using the canonicalized taxonomy catalogs. */
+async function editorialCategoryExpression() {
+  const [tagRows, categoryRows] = await Promise.all([listAllTags(), listAllCategories()]);
+  const keys = Object.entries(POST_CATEGORY_OVERRIDES).map(
+    ([key, slug]) => sql`when ${key} then ${slug}`
+  );
+  const assignedCategories = EDITORIAL_CATEGORIES.map(({ slug }) => {
+    const categoryIds = categoryRows
+      .filter((category) => canonicalizeCategorySlug(category.slug || category.name) === slug)
+      .map((category) => category.id);
+    return categoryIds.length ? sql`when ${inArray(posts.categoryId, categoryIds)} then ${slug}` : sql.empty();
+  });
+
+  const override = sql`case regexp_replace(${posts.slug}, '^[0-9]{4}-[0-9]{2}-[0-9]{2}-', '')
+    ${sql.join(keys, sql` `)} end`;
+
+  return sql<string>`coalesce(${override}, case
+    when ${hasAnyTag(tagIdsForSlugs(tagRows, AI_TAGS))}
+      or (lower(${posts.title} || ' ' || ${posts.slug}) collate "C") ~ '(^|[^a-z0-9_])(ai|llm|text-to-sql)($|[^a-z0-9_])'
+      then 'ai-engineering'
+    when ${hasAnyTag(tagIdsForSlugs(tagRows, STRATEGY_TAGS))} then 'technology-strategy'
+    when ${hasAnyTag(tagIdsForSlugs(tagRows, LEADERSHIP_TAGS))} then 'engineering-leadership'
+    when ${hasAnyTag(tagIdsForSlugs(tagRows, CAREER_TAGS))} then 'career-reflections'
+    ${sql.join(assignedCategories, sql` `)}
+    else 'software-solution-architecture'
+  end)`;
 }
 
 export async function listPublishedPostBundlesByCategorySlug(
   categorySlug: string,
-  options: { limit?: number; offset?: number } = {}
-): Promise<{ category: Category; posts: PublicPostBundle[] } | null> {
+  options: PublicPageOptions = defaultPage
+): Promise<{ category: Category; result: PaginatedResult<PublicPostBundle> } | null> {
   const canonicalSlug = canonicalizeCategorySlug(categorySlug);
-  if (!isEditorialCategorySlug(canonicalSlug)) {
-    return null;
-  }
+  const editorialCategory = getEditorialCategoryBySlug(canonicalSlug);
+  if (!editorialCategory) return null;
 
-  const category = toCategoryRecord(getEditorialCategoryBySlug(canonicalSlug)!);
-  const bundles = await listPublishedPostBundles({ limit: 1000 });
-  const filtered = bundles.filter((bundle) => bundle.category?.slug === canonicalSlug);
-  const offset = options.offset ?? 0;
-  const limit = options.limit ?? 12;
-
-  return { category, posts: filtered.slice(offset, offset + limit) };
+  const category = toCategoryRecord(editorialCategory);
+  const expression = await editorialCategoryExpression();
+  const where = and(publishedPostFilter(), sql`${expression} = ${canonicalSlug}`)!;
+  const result = await paginatePublishedPosts(where, getPublicPostOrderBy(), options);
+  return { category, result };
 }
 
 export async function listPublishedPostBundlesByTagSlug(
   tagSlug: string,
-  options: { limit?: number; offset?: number } = {}
-): Promise<{ tag: Tag; posts: PublicPostBundle[] } | null> {
+  options: PublicPageOptions = defaultPage
+): Promise<{ tag: Tag; result: PaginatedResult<PublicPostBundle> } | null> {
   const canonicalSlug = canonicalizeTagSlug(tagSlug);
-  const bundles = await listPublishedPostBundles({ limit: 1000 });
-  const filtered = bundles.filter((bundle) =>
-    bundle.tags.some((tag) => tag.slug === canonicalSlug)
-  );
+  if (!canonicalSlug) return null;
+  const tagRows = await listAllTags();
+  const tagIds = tagIdsForSlugs(tagRows, new Set([canonicalSlug]));
+  if (tagIds.length === 0) return null;
 
-  if (filtered.length === 0) {
-    return null;
-  }
+  const where = and(publishedPostFilter(), hasAnyTag(tagIds))!;
+  const result = await paginatePublishedPosts(where, getPublicPostOrderBy(), options);
+  if (result.totalItems === 0) return null;
 
-  const offset = options.offset ?? 0;
-  const limit = options.limit ?? 12;
-  const tag =
-    filtered.flatMap((bundle) => bundle.tags).find((candidate) => candidate.slug === canonicalSlug) ??
-    ({
-      id: `canonical-${canonicalSlug}`,
-      name: canonicalSlug,
-      slug: canonicalSlug,
-      createdAt: new Date(0),
-      updatedAt: new Date(0),
-    } satisfies Tag);
-
-  return { tag, posts: filtered.slice(offset, offset + limit) };
+  const tag = canonicalizeTag(tagRows.find((row) => row.id === tagIds[0])!);
+  return { tag, result };
 }
 
 export async function listPublicTags(): Promise<PopularTag[]> {
@@ -231,46 +266,22 @@ export async function listPopularTags(limit: number): Promise<PopularTag[]> {
 }
 
 export async function listPublicCategories(): Promise<PopularCategory[]> {
-  const bundles = await listPublishedPostBundles({ limit: 1000 });
-  const grouped = new Map<string, PopularCategory>(
-    EDITORIAL_CATEGORIES.map((category) => [
-      category.slug,
-      {
-        ...toCategoryRecord(category),
-        postCount: 0,
-      },
-    ])
-  );
+  const category = await editorialCategoryExpression();
+  const rows = await db.select({
+    category: category.as("editorial_category"),
+    postCount: sql<number>`count(*)::int`,
+    updatedAt: sql<string>`max(${posts.updatedAt})`,
+  }).from(posts).where(publishedPostFilter()).groupBy(sql`"editorial_category"`);
+  const bySlug = new Map(rows.map((row) => [row.category, row]));
 
-  for (const bundle of bundles) {
-    if (!bundle.category) {
-      continue;
-    }
-
-    const existing = grouped.get(bundle.category.slug);
-    if (existing) {
-      existing.postCount += 1;
-      if (bundle.post.updatedAt > existing.updatedAt) {
-        existing.updatedAt = bundle.post.updatedAt;
-      }
-      continue;
-    }
-
-    grouped.set(bundle.category.slug, {
-      ...bundle.category,
-      postCount: 1,
-    });
-  }
-
-  const categoryRank: ReadonlyMap<string, number> = new Map(
-    EDITORIAL_CATEGORIES.map((category, index) => [category.slug, index])
-  );
-
-  return [...grouped.values()].sort(
-    (left, right) =>
-      (categoryRank.get(left.slug) ?? Number.MAX_SAFE_INTEGER) -
-      (categoryRank.get(right.slug) ?? Number.MAX_SAFE_INTEGER)
-  );
+  return EDITORIAL_CATEGORIES.map((entry) => {
+    const stats = bySlug.get(entry.slug);
+    return {
+      ...toCategoryRecord(entry),
+      postCount: stats?.postCount ?? 0,
+      updatedAt: stats ? new Date(stats.updatedAt) : new Date(0),
+    };
+  });
 }
 
 export async function listPopularCategories(limit: number): Promise<PopularCategory[]> {
@@ -289,13 +300,32 @@ export async function listAllCategories(): Promise<Category[]> {
 export async function getPublishedNeighbors(
   currentPostId: string
 ): Promise<{ previous: Post | null; next: Post | null }> {
-  const rows = await db
-    .select()
-    .from(posts)
-    .where(publishedPostFilter())
-    .orderBy(...getPublicPostOrderBy());
+  const now = new Date();
+  const [rank, publishedEpoch, updatedEpoch, id] = publicPostCursorKey(posts);
+  const [current] = await db.select({
+    rank: sql<string>`${rank}::text`,
+    publishedEpoch: sql<string>`${publishedEpoch}::text`,
+    updatedEpoch: sql<string>`${updatedEpoch}::text`,
+    id: posts.id,
+  }).from(posts).where(and(eq(posts.id, currentPostId), publishedPostFilter(now))).limit(1);
+  if (!current) return { previous: null, next: null };
 
-  return findPublicPostNeighbors(rows, currentPostId);
+  const key = sql`(${rank}, ${publishedEpoch}, ${updatedEpoch}, ${id})`;
+  const cursor = sql`(${current.rank}::bigint, ${current.publishedEpoch}::numeric,
+    ${current.updatedEpoch}::numeric, ${current.id}::uuid)`;
+
+  const neighbor = (previous: boolean) => {
+    const order = previous ? desc : asc;
+    return db
+      .select()
+      .from(posts)
+      .where(and(publishedPostFilter(now), previous ? sql`${key} < ${cursor}` : sql`${key} > ${cursor}`))
+      .orderBy(order(rank), order(publishedEpoch), order(updatedEpoch), order(id))
+      .limit(1);
+  };
+
+  const [[previous], [next]] = await Promise.all([neighbor(true), neighbor(false)]);
+  return { previous: previous ?? null, next: next ?? null };
 }
 
 export async function listPublishedPostsForFeed(limit = 50): Promise<PublicPostBundle[]> {
@@ -331,40 +361,60 @@ export async function listRelatedPublishedPostBundles(
 ): Promise<PublicPostBundle[]> {
   const currentCategorySlug = bundle.category?.slug ?? null;
   const currentTagSlugs = new Set(bundle.tags.map((tag) => tag.slug));
-  const currentIsTechnical = currentCategorySlug !== "career-reflections";
-  const seenSlugs = new Set([bundle.post.slug]);
-  const candidates = await listPublishedPostBundles({
-    limit: 1000,
-    excludePostId: bundle.post.id,
+  const [tagRows, categoryRows] = await Promise.all([listAllTags(), listAllCategories()]);
+  const canonicalTagById = new Map(tagRows.map((tag) => [tag.id, canonicalizeTag(tag)]));
+  const categoryById = new Map(categoryRows.map((category) => [category.id, category]));
+  const candidates = await db.select({
+    id: posts.id,
+    slug: posts.slug,
+    title: posts.title,
+    categoryId: posts.categoryId,
+    publicOrder: posts.publicOrder,
+    publishedAt: posts.publishedAt,
+    updatedAt: posts.updatedAt,
+  }).from(posts)
+    .where(and(publishedPostFilter(), ne(posts.id, bundle.post.id)))
+    .orderBy(...getPublicPostOrderBy())
+    .limit(1000);
+
+  if (candidates.length === 0) return [];
+
+  const candidateTags = await db
+    .select({ postId: postTags.postId, tagId: postTags.tagId })
+    .from(postTags)
+    .where(inArray(postTags.postId, candidates.map(({ id }) => id)));
+  const tagsByPost = new Map<string, Tag[]>();
+  for (const { postId, tagId } of candidateTags) {
+    const tag = canonicalTagById.get(tagId);
+    if (!tag?.slug) continue;
+    const postTagList = tagsByPost.get(postId);
+    if (postTagList) postTagList.push(tag);
+    else tagsByPost.set(postId, [tag]);
+  }
+
+  const scored = candidates.flatMap((candidate) => {
+    const tags = tagsByPost.get(candidate.id) ?? [];
+    const category = resolveEditorialCategoryForPost(candidate, categoryById.get(candidate.categoryId ?? ""), tags);
+    if (currentCategorySlug !== "career-reflections" && category.slug === "career-reflections") {
+      return [];
+    }
+    const overlaps = new Set(tags.filter((tag) => currentTagSlugs.has(tag.slug)).map((tag) => tag.slug));
+    const score = (category.slug === currentCategorySlug ? 100 : 0) + overlaps.size * 10;
+    return [{ candidate, score }];
   });
-
-  return candidates
-    .filter((candidate) => {
-      if (seenSlugs.has(candidate.post.slug)) {
-        return false;
-      }
-      seenSlugs.add(candidate.post.slug);
-
-      if (currentIsTechnical && candidate.category?.slug === "career-reflections") {
-        return false;
-      }
-
-      return true;
-    })
-    .map((candidate) => {
-      const overlappingTags = candidate.tags.filter((tag) => currentTagSlugs.has(tag.slug)).length;
-      const sameCategory = currentCategorySlug && candidate.category?.slug === currentCategorySlug;
-      const score = (sameCategory ? 100 : 0) + overlappingTags * 10;
-      return { candidate, score };
-    })
-    .sort((left, right) => {
-      if (right.score !== left.score) {
-        return right.score - left.score;
-      }
-      return comparePublicPostOrder(left.candidate.post, right.candidate.post);
-    })
+  const selectedIds = scored
+    .sort((left, right) => right.score - left.score || comparePublicPostOrder(left.candidate, right.candidate))
     .slice(0, limit)
-    .map((scored) => scored.candidate);
+    .map(({ candidate }) => candidate.id);
+  if (selectedIds.length === 0) return [];
+
+  const selected = await db.select().from(posts)
+    .where(and(publishedPostFilter(), inArray(posts.id, selectedIds)));
+  const selectedById = new Map(selected.map((post) => [post.id, post]));
+  return Promise.all(selectedIds.flatMap((id) => {
+    const post = selectedById.get(id);
+    return post ? [hydratePostBundle(post)] : [];
+  }));
 }
 
 async function hydratePostBundle(post: Post): Promise<PublicPostBundle> {

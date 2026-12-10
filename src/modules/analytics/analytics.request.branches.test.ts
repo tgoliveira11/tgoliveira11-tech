@@ -62,8 +62,22 @@ describe("extractPostViewRequest branches", () => {
 
     expect(extracted.utmMedium).toBe("email");
     expect(extracted.utmCampaign).toBe("launch");
-    expect(extracted.requestMetadata.utmTerm).toBe("term");
-    expect(extracted.requestMetadata.utmContent).toBe("cta");
+    expect(extracted.requestMetadata).not.toHaveProperty("utmTerm");
+    expect(extracted.requestMetadata).not.toHaveProperty("utmContent");
+  });
+
+  it("keeps referrer attribution without persisting credentials, paths, or queries", () => {
+    const request = new Request("https://example.com/api/analytics/post-view", {
+      headers: { referer: "https://name:secret@origin.example/search?q=private#fragment",
+        "user-agent": "CustomBrowser private-agent-data" },
+    });
+
+    const extracted = extractPostViewRequest(request);
+
+    expect(extracted.referrer).toBe("https://origin.example");
+    expect(extracted.referrerHost).toBe("origin.example");
+    expect(extracted.requestMetadata).not.toHaveProperty("userAgent");
+    expect(extracted.userAgentFamily).toBeNull();
   });
 
   it("handles anonymous clients without IP", () => {
@@ -107,7 +121,6 @@ describe("extractPostViewRequest branches", () => {
 
     expect(extracted.ipAddress).toBe("203.0.113.10");
     expect(extracted.requestMetadata.postSlug).toBe("hello-world");
-    expect(extracted.requestMetadata.requestProtocol).toBe("https");
 
     delete process.env.ANALYTICS_STORE_RAW_IP;
   });
@@ -124,9 +137,9 @@ describe("extractPostViewRequest branches", () => {
     expect(extracted.requestMetadata.path).toBeNull();
   });
 
-  it("uses user agent family fallback when browser is unknown", () => {
+  it("discards raw user agent family when browser is unknown", () => {
     const parsed = parseUserAgent("CustomBot/1.0");
-    expect(parsed.userAgentFamily).toBe("CustomBot/1.0");
+    expect(parsed.userAgentFamily).toBeNull();
     expect(parsed.browserName).toBeNull();
   });
 

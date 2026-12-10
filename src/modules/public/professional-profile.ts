@@ -2,16 +2,16 @@
  * Canonical public professional identity.
  *
  * Source: the sanitized résumé extract supplied for this change. Claims are
- * self-reported. The repository-configured site origin stays
- * https://www.tgoliveira11.tech. Emitted canonical URLs use the runtime blog
- * baseUrl so a deployed setting is not overwritten here.
+ * self-reported. Public URLs use the normalized runtime blog origin.
  *
  * Editing: change this module, keep evidence ids referentially valid, and run
  * the professional profile tests. dataUpdatedAt changes only when the public
  * facts change.
  */
 
-export const CONFIGURED_SITE_ORIGIN = "https://www.tgoliveira11.tech";
+import { CANONICAL_ORIGIN, normalizePublicSiteOrigin } from "./site-origin";
+
+export { CANONICAL_ORIGIN as CONFIGURED_SITE_ORIGIN } from "./site-origin";
 export const PROFILE_JSON_PATH = "/profile.json";
 export const PROFESSIONAL_SCHEMA_VERSION = "1.0.0";
 export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-10";
@@ -839,7 +839,7 @@ export const PROFESSIONAL_PROFILE = {
   careerStart: "2001-02",
   dataUpdatedAt: PROFESSIONAL_DATA_UPDATED_AT,
   profiles: {
-    website: CONFIGURED_SITE_ORIGIN,
+    website: CANONICAL_ORIGIN,
     github: "https://github.com/tgoliveira11",
     linkedIn: "https://www.linkedin.com/in/tgoliveira",
   },
@@ -910,12 +910,7 @@ export function formatYearMonth(value: string): string {
 }
 
 export function normalizeOrigin(baseUrl: string): string {
-  const trimmed = baseUrl.trim().replace(/\/$/, "");
-  if (!/^https?:\/\//.test(trimmed)) {
-    throw new Error("Profile base URL must be absolute.");
-  }
-
-  return trimmed;
+  return normalizePublicSiteOrigin(baseUrl);
 }
 
 export function publicKnowsAboutTopics(): string[] {

@@ -1,8 +1,7 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readUploadMaxFileSizeBytes } from "@/lib/env";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import * as postsRepo from "@/modules/posts/posts.repository";
-import { LocalStorageProvider } from "./local-storage-provider";
 import * as repo from "./assets.repository";
 import type { Asset, CreateAssetMetadataInput, UpdateAssetMetadataInput } from "./assets.types";
 import {
@@ -11,10 +10,11 @@ import {
   buildUniqueSafeFilename,
   createAssetMetadataSchema,
   sanitizeFilename,
+  isAllowedImageMimeType,
   updateAssetMetadataSchema,
 } from "./assets.validation";
-import { buildPostAssetStorageKey } from "./storage-keys";
-import { createStorageProvider } from "./storage-provider-factory";
+import { buildAssetDeliveryUrl, buildPostAssetStorageKey } from "./storage-keys";
+import { createBlobStorageProvider, createStorageProvider } from "./storage-provider-factory";
 import type { StorageProvider } from "./storage-provider";
 
 export { buildImageMarkdown } from "./assets.utils";
@@ -22,10 +22,7 @@ export { buildImageMarkdown } from "./assets.utils";
 let storageProvider: StorageProvider | null = null;
 
 export function getStorageProvider(): StorageProvider {
-  if (!storageProvider) {
-    storageProvider = createStorageProvider();
-  }
-  return storageProvider;
+  return storageProvider ?? createStorageProvider();
 }
 
 export function setStorageProvider(provider: StorageProvider): void {
@@ -80,15 +77,13 @@ export async function updateAssetMetadata(
 }
 
 export async function deleteAssetMetadata(id: string): Promise<void> {
-  const asset = await repo.deleteAssetById(id);
-  if (!asset) {
-    throw new NotFoundError("Asset not found");
-  }
+  const asset = await getAssetById(id);
+  await deleteAssetBinary(asset);
+  await repo.deleteAssetById(id);
+}
 
-  const provider = getStorageProvider();
-  if (provider.name === asset.storageProvider) {
-    await provider.delete(asset.storageKey);
-  }
+async function deleteAssetBinary(asset: Asset): Promise<void> {
+  await getAssetStorageProvider(asset.storageProvider)?.delete(asset.storageKey);
 }
 
 export function buildSafeFilename(originalFilename: string): string {
@@ -132,7 +127,7 @@ export async function uploadPostAsset(input: UploadPostAssetInput): Promise<Asse
     input.originalFilename,
     existingAssets.map((asset) => asset.safeFilename)
   );
-  const storageKey = buildPostAssetStorageKey(input.postId, safeFilename);
+  const storageKey = buildPostAssetStorageKey(input.postId, `${randomUUID()}-${safeFilename}`);
 
   const uploaded = await provider.upload({
     storageKey,
@@ -142,24 +137,30 @@ export async function uploadPostAsset(input: UploadPostAssetInput): Promise<Asse
 
   const hash = createHash("sha256").update(input.buffer).digest("hex");
 
-  return createAssetMetadata({
-    postId: input.postId,
-    storageProvider: provider.name,
-    storageKey: uploaded.storageKey,
-    publicUrl: uploaded.publicUrl,
-    originalFilename: input.originalFilename,
-    safeFilename,
-    mimeType,
-    fileSizeBytes: input.buffer.length,
-    altText: input.altText ?? null,
-    caption: input.caption ?? null,
-    hash,
-    createdBy: input.userId,
-  });
+  try {
+    return await createAssetMetadata({
+      postId: input.postId,
+      storageProvider: provider.name,
+      storageKey: uploaded.storageKey,
+      publicUrl: buildAssetDeliveryUrl(uploaded.storageKey),
+      originalFilename: input.originalFilename,
+      safeFilename,
+      mimeType,
+      fileSizeBytes: input.buffer.length,
+      altText: input.altText ?? null,
+      caption: input.caption ?? null,
+      hash,
+      createdBy: input.userId,
+    });
+  } catch (error) {
+    await provider.delete(uploaded.storageKey).catch(() => undefined);
+    throw error;
+  }
 }
 
 export async function deletePostAsset(assetId: string, userId: string): Promise<void> {
   const asset = await getAssetById(assetId);
+  await deleteAssetBinary(asset);
   const post = await postsRepo.findPostById(asset.postId);
 
   if (post) {
@@ -174,7 +175,7 @@ export async function deletePostAsset(assetId: string, userId: string): Promise<
     }
   }
 
-  await deleteAssetMetadata(assetId);
+  await repo.deleteAssetById(assetId);
 }
 
 export async function setPostCoverAsset(
@@ -215,16 +216,34 @@ export async function setPostOgAsset(
   }
 }
 
-export async function readAssetFile(asset: Asset): Promise<Buffer> {
-  if (asset.storageProvider !== "local") {
-    throw new NotFoundError("Asset is not stored locally; use publicUrl for remote assets");
+function getAssetStorageProvider(name: string): StorageProvider | undefined {
+  if (storageProvider?.name === name) return storageProvider;
+  if (name === "local") return createStorageProvider("local");
+  if (name === "vercel-blob-private") return createBlobStorageProvider("private");
+  if (name === "vercel-blob") return createBlobStorageProvider("public");
+}
+
+export async function getAssetDeliveryRecord(path: string[]) {
+  const [namespace, postId] = path;
+  const storageKey = path.join("/");
+  assertSafeStorageKey(storageKey);
+  const isPostKey = namespace === "posts" && path.length === 3
+    && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(postId);
+  const record = await repo.findAssetDeliveryRecord(storageKey, isPostKey ? postId : undefined);
+  if (!record || !isAllowedImageMimeType(record.asset.mimeType)) return;
+  if (record.asset.storageProvider === "local") return record;
+  if (isPostKey && record.asset.storageProvider === "vercel-blob-private") return record;
+}
+
+export async function readAssetFile(asset: Asset): Promise<Buffer | ReadableStream<Uint8Array>> {
+  if (asset.storageProvider !== "local" && asset.storageProvider !== "vercel-blob-private") {
+    throw new NotFoundError("Asset storage is unavailable through this route");
   }
 
-  const provider = getStorageProvider();
-  if (!(provider instanceof LocalStorageProvider)) {
-    throw new NotFoundError("Local storage provider unavailable");
+  const provider = getAssetStorageProvider(asset.storageProvider);
+  if (!provider?.read) {
+    throw new NotFoundError("Asset storage provider unavailable");
   }
-
   return provider.read(asset.storageKey);
 }
 

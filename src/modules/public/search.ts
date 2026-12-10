@@ -1,7 +1,7 @@
 export const PUBLIC_SEARCH_PATH = "/search";
 
-export function normalizeSearchQuery(query: string | undefined | null): string {
-  return (query ?? "").trim();
+export function normalizeSearchQuery(query: string | string[] | undefined | null): string {
+  return (Array.isArray(query) ? query[0] ?? "" : query ?? "").trim();
 }
 
 export function hasSearchQuery(query: string | undefined | null): boolean {

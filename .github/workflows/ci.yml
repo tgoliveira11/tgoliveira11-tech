@@ -17,6 +17,30 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: smoke
+          POSTGRES_PASSWORD: smoke
+          POSTGRES_DB: site_audit_smoke
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U smoke -d site_audit_smoke"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_BASE_URL: http://127.0.0.1:3011
+      NEXTAUTH_URL: http://127.0.0.1:3011
+      NEXTAUTH_SECRET: disposable-ci-smoke-only-not-a-production-secret
+      NEXT_PUBLIC_GA4_MANUAL_ONLY: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+      AUTH_COOKIE_SECURE: "false"
+      EMAIL_PROVIDER: console
+      UPLOAD_PROVIDER: local
+      PUBLIC_POSTS_PAGE_SIZE: "2"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,17 +54,34 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Typecheck
-        run: npm run typecheck
+      - name: Configure disposable database connection
+        env:
+          POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: echo "DATABASE_URL=postgres://smoke:smoke@127.0.0.1:$POSTGRES_PORT/site_audit_smoke" >> "$GITHUB_ENV"
 
-      - name: Lint
-        run: npm run lint
+      - name: Migrate and seed disposable PostgreSQL
+        run: |
+          npm run db:migrate
+          docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U smoke -d site_audit_smoke \
+            < scripts/fixtures/professional-http-smoke.sql
 
-      - name: Test
-        run: npm test
+      - name: Validate
+        run: npm run validate
 
-      - name: Build
-        run: npm run build
+      - name: Smoke test the production build on loopback
+        run: |
+          ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3011 > "$RUNNER_TEMP/site-smoke.log" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/site-smoke.log"' EXIT
+          for _ in {1..30}; do
+            if curl --silent --fail --max-time 2 http://127.0.0.1:3011/profile.json > /dev/null; then
+              npm run smoke:professional -- http://127.0.0.1:3011 --seeded
+              exit
+            fi
+            kill -0 "$app_pid" || exit 1
+            sleep 1
+          done
+          exit 1
 
       - name: npm audit (high+)
         run: npm run audit:security

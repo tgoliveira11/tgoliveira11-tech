@@ -6,5 +6,11 @@
   "adminPath": "/admin",
   "adminStatuses": [302, 303, 307, 308, 401, 403],
   "allowedHosts": ["127.0.0.1", "localhost"],
-  "forbiddenPattern": "gmail\\.com|mailto:|Uruguay"
+  "forbiddenPattern": "gmail\\.com|mailto:|Uruguay",
+  "productionOrigin": "https://www.tgoliveira11.tech",
+  "seeded": {
+    "articlePath": "/blog/2025-01-03-audit-smoke-three",
+    "listingPaths": ["/blog", "/categories/ai-engineering", "/tags/audit-smoke", "/search?q=observability"],
+    "resultPaths": ["/blog/2025-01-03-audit-smoke-three", "/blog/2025-01-02-audit-smoke-two", "/blog/2025-01-01-audit-smoke-one"]
+  }
 }

@@ -35,6 +35,23 @@
   color: var(--ed-ink);
 }
 
+.public-skip-link:focus {
+  position: fixed;
+  inset-block-start: .75rem;
+  inset-inline-start: .75rem;
+  z-index: 30;
+  padding: .65rem 1rem;
+  border-radius: .35rem;
+  background: var(--ed-green);
+  color: var(--ed-on-green);
+  outline: 2px solid var(--ed-green);
+  outline-offset: 3px;
+}
+
+.public-main {
+  scroll-margin-block-start: 4rem;
+}
+
 .editorial-brand {
   display: inline-flex;
   align-items: center;

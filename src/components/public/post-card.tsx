@@ -38,7 +38,7 @@ export function PostCard({
           className={`relative block overflow-hidden bg-[var(--surface-subtle)] ${
             isCompact ? "aspect-[16/9]" : "mb-4 aspect-[16/9] rounded-lg"
           }`}
-          aria-label={`View cover image for ${post.title}`}
+          aria-label={`Read ${post.title}`}
           data-analytics-event={analyticsEvent}
           data-analytics-component={analyticsComponent}
           data-analytics-article-slug={post.slug}
