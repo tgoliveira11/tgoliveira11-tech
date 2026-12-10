@@ -1,3 +1,4 @@
+import "./editorial.css";
 import type { ReactNode } from "react";
 import { GoogleAnalytics } from "@/components/public/google-analytics";
 import { getBlogConfig } from "@/modules/public/blog-config";

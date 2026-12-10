@@ -76,14 +76,16 @@ function ExperienceLink({ id }: { id: (typeof PROFESSIONAL_EXPERIENCE)[number]["
   );
 }
 
-function ContactDetails() {
+function ContactDetails({ showLocation = true }: { showLocation?: boolean }) {
   return (
     <div className="space-y-3">
-      <p>
-        {PROFESSIONAL_PROFILE.location.city}, {PROFESSIONAL_PROFILE.location.country}
-      </p>
-      <p>{PROFESSIONAL_PROFILE.availability.statement}</p>
-      <p>Availability start date: not stated.</p>
+      {showLocation && (
+        <>
+          <p>{PROFESSIONAL_PROFILE.location.city}, {PROFESSIONAL_PROFILE.location.country}</p>
+          <p>{PROFESSIONAL_PROFILE.availability.statement}</p>
+          <p>Availability start date: not stated.</p>
+        </>
+      )}
       <ul className="flex flex-wrap gap-x-4 gap-y-2">
         <li>
           <a
@@ -256,43 +258,35 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
     </article>
   ),
   recruiters: (
-    <div className="space-y-6">
-      <section className="space-y-2">
-        <h2 className="text-xl font-semibold">Current employment</h2>
-        <p>
-          {CURRENT_ROLE.title} at {CURRENT_ROLE.organization}
-        </p>
+    <div className="editorial-recruiter-content">
+      <section className="editorial-role-card">
+        <h2 className="editorial-kicker">Current employment</h2>
+        <p className="editorial-role-title">{CURRENT_ROLE.title}</p>
+        <p className="editorial-role-company">{CURRENT_ROLE.organization}</p>
         <p>{CURRENT_ROLE.summary}</p>
         <p>{CURRENT_ROLE.scopeNote}</p>
       </section>
-      <section>
-        <h2 className="text-lg font-semibold">Roles of interest</h2>
-        <p>These are interests. They are not current employment titles.</p>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          {PROFESSIONAL_PROFILE.targetRoles.map((role) => (
-            <li key={role}>{role}</li>
-          ))}
+      <section className="editorial-recruiter-panel">
+        <h2>Roles of interest</h2>
+        <ul className="editorial-role-list">
+          {PROFESSIONAL_PROFILE.targetRoles.map((role) => <li key={role}>{role}</li>)}
         </ul>
       </section>
-      <section>
-        <h2 className="text-lg font-semibold">Languages and location</h2>
-        <ul>
+      <section className="editorial-recruiter-panel">
+        <h2>Languages and location</h2>
+        <dl className="editorial-language-list">
           {PROFESSIONAL_PROFILE.languages.map((language) => (
-            <li key={language.code}>
-              {language.name} · {language.proficiency}
-            </li>
+            <div key={language.code}><dt>{language.name}</dt><dd>{language.proficiency}</dd></div>
           ))}
-        </ul>
-        <p className="mt-2">
-          {PROFESSIONAL_PROFILE.location.city}, {PROFESSIONAL_PROFILE.location.country}. {PROFESSIONAL_PROFILE.availability.statement}.
-        </p>
+        </dl>
+        <p>{PROFESSIONAL_PROFILE.location.city}, {PROFESSIONAL_PROFILE.location.country}</p>
+        <p>{PROFESSIONAL_PROFILE.availability.statement}.</p>
       </section>
-      <ContactDetails />
-      <p>
-        <a href={PROFILE_JSON_PATH} className={linkClass}>
-          Machine-readable profile (JSON)
-        </a>
-      </p>
+      <section className="editorial-recruiter-panel">
+        <h2>Contact and resources</h2>
+        <ContactDetails showLocation={false} />
+        <a href={PROFILE_JSON_PATH} className={linkClass}>Machine-readable profile (JSON)</a>
+      </section>
     </div>
   ),
   openSource: (
@@ -330,32 +324,45 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
   const structuredData = buildProfessionalPageJsonLd(page, baseUrl);
   const resume = page === "resume";
 
+  const recruiters = page === "recruiters";
+  const profileNav = (
+    <nav aria-label="Professional profile" className="print:hidden">
+      <ul className="flex flex-wrap gap-x-5 gap-y-2">
+        {Object.values(PROFESSIONAL_PAGES).map(({ path, label }) => (
+          <li key={path}>
+            <Link
+              href={path}
+              aria-current={path === details.path ? "page" : undefined}
+              className={linkClass}
+              data-analytics-event="professional_nav_click"
+              data-analytics-component="professional_page"
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+
   return (
-    <PublicPageShell>
-      <header className="space-y-3">
-        <h1 className="text-4xl font-semibold tracking-tight">
+    <PublicPageShell className={recruiters ? "editorial-recruiter" : ""}>
+      <header className={recruiters ? "editorial-recruiter-intro" : "space-y-3"}>
+        {recruiters && <p className="editorial-kicker">Hiring · Engineering leadership</p>}
+        <h1 className={recruiters ? "editorial-display" : "text-4xl font-semibold tracking-tight"}>
           {resume ? PROFESSIONAL_PROFILE.name : details.label}
         </h1>
-        <p className="text-[var(--muted)]">{details.description}</p>
+        <p className={recruiters ? "editorial-lead" : "text-[var(--muted)]"}>{details.description}</p>
+        {recruiters && (
+          <a href={PROFESSIONAL_PROFILE.profiles.linkedIn} className="editorial-button editorial-button-primary"
+            data-analytics-event="linkedin_cta_click" data-analytics-component="professional_contact">
+            Connect on LinkedIn <span aria-hidden="true">↗</span>
+          </a>
+        )}
       </header>
-      <nav aria-label="Professional profile" className="print:hidden">
-        <ul className="flex flex-wrap gap-x-5 gap-y-2">
-          {Object.values(PROFESSIONAL_PAGES).map(({ path, label }) => (
-            <li key={path}>
-              <Link
-                href={path}
-                aria-current={path === details.path ? "page" : undefined}
-                className={linkClass}
-                data-analytics-event="professional_nav_click"
-                data-analytics-component="professional_page"
-              >
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {!recruiters && profileNav}
       {pageContent[page]}
+      {recruiters && <div className="editorial-recruiter-nav">{profileNav}</div>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: stringifyJsonLd(structuredData) }} />
     </PublicPageShell>
   );

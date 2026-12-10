@@ -21,7 +21,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 
 | Route | Status | Notes |
 |-------|--------|-------|
-| `/` | shipped | Home — featured/recent posts |
+| `/` | shipped | Home — professional introduction, selected work, featured insights, and recent posts |
 | `/blog` | shipped | Paginated post index (`PUBLIC_POSTS_PAGE_SIZE`, default 5) |
 | `/blog/[slug]` | shipped | Published post detail with canonical metadata, Open Graph Article tags, Twitter card, and BlogPosting JSON-LD |
 | `/tags`, `/tags/[slug]` | shipped | Tag index and filtered posts |
