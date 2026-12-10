@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { isRemoteAssetUrl } from "@/modules/assets/assets.utils";
 
 export function PostImage({
   src,
@@ -18,8 +17,10 @@ export function PostImage({
 }) {
   const resolvedWidth = width && width > 0 ? width : 1200;
   const resolvedHeight = height && height > 0 ? height : 630;
-  const remote = isRemoteAssetUrl(src);
-  const unoptimized = remote || !width || !height;
+  // Match the static paths in next.config.ts. Managed and legacy asset URLs
+  // go directly to their delivery endpoint, including authenticated previews.
+  const staticImage = (src.startsWith("/images/") || src.startsWith("/_next/static/media/")) && !src.includes("?");
+  const unoptimized = !staticImage || !width || !height;
 
   return (
     <Image

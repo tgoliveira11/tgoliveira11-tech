@@ -76,7 +76,10 @@ function ExperienceLink({ id }: { id: (typeof PROFESSIONAL_EXPERIENCE)[number]["
   );
 }
 
-function ContactDetails({ showLocation = true }: { showLocation?: boolean }) {
+function ContactDetails({ showLocation = true, linkedInSource }: {
+  showLocation?: boolean;
+  linkedInSource?: "recruiter_bottom";
+}) {
   return (
     <div className="space-y-3">
       {showLocation && (
@@ -93,6 +96,7 @@ function ContactDetails({ showLocation = true }: { showLocation?: boolean }) {
             className={linkClass}
             data-analytics-event="linkedin_cta_click"
             data-analytics-component="professional_contact"
+            data-analytics-source={linkedInSource}
           >
             Connect on LinkedIn
           </a>
@@ -284,7 +288,7 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
       </section>
       <section className="editorial-recruiter-panel">
         <h2>Contact and resources</h2>
-        <ContactDetails showLocation={false} />
+        <ContactDetails showLocation={false} linkedInSource="recruiter_bottom" />
         <a href={PROFILE_JSON_PATH} className={linkClass}>Machine-readable profile (JSON)</a>
       </section>
     </div>
@@ -334,7 +338,7 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
               href={path}
               aria-current={path === details.path ? "page" : undefined}
               className={linkClass}
-              data-analytics-event="professional_nav_click"
+              data-analytics-event={path === PROFESSIONAL_PAGES.recruiters.path ? "recruiter_cta_click" : "professional_nav_click"}
               data-analytics-component="professional_page"
             >
               {label}
@@ -355,7 +359,8 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
         <p className={recruiters ? "editorial-lead" : "text-[var(--muted)]"}>{details.description}</p>
         {recruiters && (
           <a href={PROFESSIONAL_PROFILE.profiles.linkedIn} className="editorial-button editorial-button-primary"
-            data-analytics-event="linkedin_cta_click" data-analytics-component="professional_contact">
+            data-analytics-event="linkedin_cta_click" data-analytics-component="professional_contact"
+            data-analytics-source="recruiter_top">
             Connect on LinkedIn <span aria-hidden="true">↗</span>
           </a>
         )}

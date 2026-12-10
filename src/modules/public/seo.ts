@@ -13,6 +13,7 @@ import {
   getPublicSiteTitle,
 } from "./public-site-config";
 import { publicPostPath } from "@/modules/posts/slug";
+import { normalizeProductionPublicUrl, normalizePublicSiteOrigin } from "./site-origin";
 
 const DEFAULT_SEO_IMAGE_PATH = "/opengraph-image";
 const PERSON_IMAGE_PATH = "/images/about/thiago-oliveira.png";
@@ -33,7 +34,7 @@ export type ResolvedPostSeo = {
 
 export function resolvePostSeo(input: PostSeoInput): ResolvedPostSeo {
   const { post } = input.bundle;
-  const baseUrl = input.config.baseUrl.replace(/\/$/, "");
+  const baseUrl = normalizePublicSiteOrigin(input.config.baseUrl);
 
   const title = post.seoTitle?.trim() || post.title;
   const description =
@@ -42,7 +43,9 @@ export function resolvePostSeo(input: PostSeoInput): ResolvedPostSeo {
     getPublicSiteDescription(input.config);
   const ogTitle = post.ogTitle?.trim() || title;
   const ogDescription = post.ogDescription?.trim() || description;
-  const canonicalUrl = post.canonicalUrl?.trim() || `${baseUrl}${publicPostPath(post.slug)}`;
+  const canonicalUrl = post.canonicalUrl?.trim()
+    ? normalizeProductionPublicUrl(post.canonicalUrl.trim())
+    : `${baseUrl}${publicPostPath(post.slug)}`;
 
   return {
     title,
@@ -57,7 +60,7 @@ export function resolvePostSeo(input: PostSeoInput): ResolvedPostSeo {
 
 export async function resolvePostSeoWithImages(input: PostSeoInput): Promise<ResolvedPostSeo> {
   const resolved = resolvePostSeo(input);
-  const baseUrl = input.config.baseUrl.replace(/\/$/, "");
+  const baseUrl = normalizePublicSiteOrigin(input.config.baseUrl);
 
   const ogAssetId = input.bundle.post.ogAssetId ?? input.bundle.post.coverAssetId;
   let ogImageUrl: string | null = null;
@@ -66,7 +69,7 @@ export async function resolvePostSeoWithImages(input: PostSeoInput): Promise<Res
     const asset = await findAssetById(ogAssetId);
     if (asset?.publicUrl) {
       ogImageUrl = asset.publicUrl.startsWith("http")
-        ? asset.publicUrl
+        ? normalizeProductionPublicUrl(asset.publicUrl)
         : `${baseUrl}${asset.publicUrl.startsWith("/") ? "" : "/"}${asset.publicUrl}`;
     }
   }
@@ -75,7 +78,7 @@ export async function resolvePostSeoWithImages(input: PostSeoInput): Promise<Res
 
   if (!ogImageUrl) {
     ogImageUrl = fallbackSeoImage.startsWith("http")
-      ? fallbackSeoImage
+      ? normalizeProductionPublicUrl(fallbackSeoImage)
       : `${baseUrl}${fallbackSeoImage.startsWith("/") ? "" : "/"}${fallbackSeoImage}`;
   }
 
@@ -132,7 +135,7 @@ export function buildPublicAlternates(
   config: BlogConfig,
   canonical: string
 ): Metadata["alternates"] {
-  const baseUrl = config.baseUrl.replace(/\/$/, "");
+  const baseUrl = normalizePublicSiteOrigin(config.baseUrl);
 
   return {
     canonical,
@@ -154,7 +157,7 @@ export function buildPublicPageMetadata(
   const description = input.description;
   const ogTitle = input.ogTitle ?? title;
   const ogDescription = input.ogDescription ?? description;
-  const baseUrl = config.baseUrl.replace(/\/$/, "");
+  const baseUrl = normalizePublicSiteOrigin(config.baseUrl);
   const defaultImage = config.defaultSeoImage ?? DEFAULT_SEO_IMAGE_PATH;
   const siteTitle = getPublicSiteTitle(config);
   const canonicalUrl = `${baseUrl}${input.canonicalPath}`;
@@ -162,7 +165,7 @@ export function buildPublicPageMetadata(
   return {
     title,
     description,
-    metadataBase: new URL(config.baseUrl),
+    metadataBase: new URL(baseUrl),
     alternates: buildPublicAlternates(config, input.canonicalPath),
     openGraph: {
       title: ogTitle,
@@ -246,7 +249,7 @@ export function buildPersonJsonLd(baseUrl: string): Record<string, unknown> {
 }
 
 export function buildWebsiteJsonLd(config: BlogConfig): Record<string, unknown> {
-  const baseUrl = config.baseUrl.replace(/\/$/, "");
+  const baseUrl = normalizePublicSiteOrigin(config.baseUrl);
 
   return {
     "@context": "https://schema.org",
@@ -261,7 +264,7 @@ export function buildWebsiteJsonLd(config: BlogConfig): Record<string, unknown> 
 }
 
 export function buildAboutPageJsonLd(config: BlogConfig): Record<string, unknown>[] {
-  const baseUrl = config.baseUrl.replace(/\/$/, "");
+  const baseUrl = normalizePublicSiteOrigin(config.baseUrl);
 
   return [
     {
@@ -361,7 +364,7 @@ export function stringifyJsonLd(jsonLd: Record<string, unknown> | Record<string,
 export function buildSiteMetadata(config: BlogConfig): Metadata {
   const title = getPublicSiteTitle(config);
   const description = getPublicSiteDescription(config);
-  const baseUrl = config.baseUrl.replace(/\/$/, "");
+  const baseUrl = normalizePublicSiteOrigin(config.baseUrl);
   const defaultImage = config.defaultSeoImage ?? DEFAULT_SEO_IMAGE_PATH;
 
   return {
@@ -370,7 +373,7 @@ export function buildSiteMetadata(config: BlogConfig): Metadata {
       template: `%s | ${title}`,
     },
     description,
-    metadataBase: new URL(config.baseUrl),
+    metadataBase: new URL(baseUrl),
     alternates: buildPublicAlternates(config, "/"),
     openGraph: {
       title,

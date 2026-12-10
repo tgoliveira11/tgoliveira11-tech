@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BlogConfig } from "@/modules/public/blog-config";
 import { buildRobotsTxt, buildSitemapEntries } from "@/modules/public/sitemap";
+import { buildPublicProfileDocument } from "./professional-profile";
 
 const config: BlogConfig = {
   title: "PostForge",
@@ -53,5 +54,19 @@ describe("sitemap and robots helpers", () => {
     expect(robots).toContain("Sitemap: https://example.com/sitemap.xml");
     expect(robots).toContain("# https://example.com/profile.json");
     expect(robots).not.toContain("Disallow: /profile.json");
+  });
+
+  it("publishes the same www origin in the sitemap, robots and professional profile with an apex setting", () => {
+    const apex = { ...config, baseUrl: "https://tgoliveira11.tech" };
+    const entries = buildSitemapEntries({ config: apex, posts: [], tags: [], categories: [] });
+    const robots = buildRobotsTxt(apex);
+    const profile = buildPublicProfileDocument(apex.baseUrl);
+    const origin = "https://www.tgoliveira11.tech";
+
+    expect(entries.every(({ url }) => new URL(url).origin === origin)).toBe(true);
+    expect(robots).toContain(`Sitemap: ${origin}/sitemap.xml`);
+    expect(robots).toContain(`# ${origin}/profile.json`);
+    expect(profile.id).toBe(`${origin}/#person`);
+    expect(Object.values(profile.resources).every((url) => new URL(url).origin === origin)).toBe(true);
   });
 });

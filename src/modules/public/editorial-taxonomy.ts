@@ -339,7 +339,7 @@ export function getPostTaxonomyKey(post: Pick<Post, "slug" | "title">): string {
   return slugKey || kebabCaseTaxonomyValue(post.title);
 }
 
-const POST_CATEGORY_OVERRIDES: Record<string, EditorialCategorySlug> = {
+export const POST_CATEGORY_OVERRIDES: Record<string, EditorialCategorySlug> = {
   "what-breaks-first-when-text-to-sql-moves-from-demo-to-production": "ai-engineering",
   "text-to-sql-from-demo-to-production": "ai-engineering",
   "stack-overflow-ai": "ai-engineering",
@@ -374,7 +374,7 @@ const POST_CATEGORY_OVERRIDES: Record<string, EditorialCategorySlug> = {
   "universal-energy-into-personal-achievements": "career-reflections",
 };
 
-const AI_TAGS = new Set([
+export const AI_TAGS = new Set([
   "ai-engineering",
   "ai-tools",
   "agentic-ai",
@@ -388,7 +388,7 @@ const AI_TAGS = new Set([
   "text-to-sql",
 ]);
 
-const STRATEGY_TAGS = new Set([
+export const STRATEGY_TAGS = new Set([
   "b2b-platform",
   "digital-transformation",
   "entrepreneurship",
@@ -401,7 +401,7 @@ const STRATEGY_TAGS = new Set([
   "technology-strategy",
 ]);
 
-const LEADERSHIP_TAGS = new Set([
+export const LEADERSHIP_TAGS = new Set([
   "corporate-culture",
   "engineering-leadership",
   "leadership",
@@ -414,7 +414,7 @@ const LEADERSHIP_TAGS = new Set([
   "workplace-culture",
 ]);
 
-const CAREER_TAGS = new Set([
+export const CAREER_TAGS = new Set([
   "career-advancement",
   "career-growth",
   "career-journey",

@@ -1,5 +1,4 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { readUploadLocalDir, readUploadPublicBaseUrl } from "@/lib/env";
 import { assertSafeStorageKey } from "@/modules/assets/assets.validation";
@@ -29,8 +28,15 @@ export class LocalStorageProvider implements StorageProvider {
   async upload(input: StorageUploadInput): Promise<StorageUploadResult> {
     assertSafeStorageKey(input.storageKey);
     const filePath = this.resolvePath(input.storageKey);
-    await mkdir(path.dirname(filePath), { recursive: true });
-    await writeFile(filePath, input.buffer);
+    const parent = path.dirname(filePath);
+    await mkdir(parent, { recursive: true });
+    const publicDir = path.resolve("public");
+    const publicRoot = await realpath(publicDir).catch(() => publicDir);
+    const resolvedParent = await realpath(parent);
+    if (resolvedParent === publicRoot || resolvedParent.startsWith(publicRoot + path.sep)) {
+      throw new Error("Uploads require a local directory outside the public web root");
+    }
+    await writeFile(filePath, input.buffer, { flag: "wx" });
 
     return {
       storageKey: input.storageKey,

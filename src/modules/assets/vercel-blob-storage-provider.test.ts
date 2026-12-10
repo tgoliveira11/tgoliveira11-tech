@@ -28,7 +28,7 @@ describe("VercelBlobStorageProvider", () => {
   it("uploads and deletes with OIDC credentials", async () => {
     putMock.mockResolvedValue({
       pathname: "posts/post-1/photo.png",
-      url: "https://abc.public.blob.vercel-storage.com/posts/post-1/photo.png",
+      url: "https://abc.private.blob.vercel-storage.com/posts/post-1/photo.png",
     });
 
     const provider = new VercelBlobStorageProvider({
@@ -57,10 +57,10 @@ describe("VercelBlobStorageProvider", () => {
     });
   });
 
-  it("uploads with public access and returns Blob URL metadata", async () => {
+  it("uploads with private access and returns only the controlled application URL", async () => {
     putMock.mockResolvedValue({
       pathname: "posts/post-1/photo.png",
-      url: "https://abc.public.blob.vercel-storage.com/posts/post-1/photo.png",
+      url: "https://abc.private.blob.vercel-storage.com/posts/post-1/photo.png",
     });
 
     const provider = new VercelBlobStorageProvider("test-token");
@@ -74,7 +74,7 @@ describe("VercelBlobStorageProvider", () => {
       "posts/post-1/photo.png",
       expect.any(Buffer),
       expect.objectContaining({
-        access: "public",
+        access: "private",
         contentType: "image/png",
         token: "test-token",
         addRandomSuffix: false,
@@ -82,9 +82,9 @@ describe("VercelBlobStorageProvider", () => {
     );
     expect(result).toEqual({
       storageKey: "posts/post-1/photo.png",
-      publicUrl: "https://abc.public.blob.vercel-storage.com/posts/post-1/photo.png",
+      publicUrl: "/api/assets/posts/post-1/photo.png",
     });
-    expect(provider.name).toBe("vercel-blob");
+    expect(provider.name).toBe("vercel-blob-private");
   });
 
   it("rejects path traversal in storage keys", async () => {

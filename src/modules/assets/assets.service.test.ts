@@ -164,20 +164,36 @@ describe("assets service", () => {
   });
 
   it("deleteAssetMetadata throws when asset is missing", async () => {
-    deleteAssetByIdMock.mockResolvedValueOnce(undefined);
+    findAssetByIdMock.mockResolvedValueOnce(undefined);
 
     await expect(deleteAssetMetadata(assetId)).rejects.toBeInstanceOf(NotFoundError);
   });
 
-  it("deleteAssetMetadata skips storage delete for mismatched provider", async () => {
-    deleteAssetByIdMock.mockResolvedValueOnce({
-      ...sampleAsset,
-      storageProvider: "vercel-blob",
-    });
+  it("retains the asset record and cover references when storage deletion fails", async () => {
+    mockProvider.delete.mockRejectedValueOnce(new Error("storage unavailable"));
 
-    await deleteAssetMetadata(assetId);
+    await expect(deletePostAsset(assetId, userId)).rejects.toThrow("storage unavailable");
 
-    expect(mockProvider.delete).not.toHaveBeenCalled();
+    expect(updatePostByIdMock).not.toHaveBeenCalled();
+    expect(deleteAssetByIdMock).not.toHaveBeenCalled();
+
+    await deletePostAsset(assetId, userId);
+
+    expect(mockProvider.delete).toHaveBeenCalledTimes(2);
+    expect(deleteAssetByIdMock).toHaveBeenCalledWith(assetId);
+  });
+
+  it("retains the registry when legacy public store credentials are unavailable", async () => {
+    vi.stubEnv("BLOB_STORE_ID", "");
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "");
+    findAssetByIdMock.mockResolvedValueOnce({ ...sampleAsset, storageProvider: "vercel-blob" });
+
+    try {
+      await expect(deletePostAsset(assetId, userId)).rejects.toThrow(/legacy public Vercel Blob credentials/i);
+      expect(deleteAssetByIdMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("assertAssetBelongsToPost rejects foreign assets", async () => {
@@ -322,9 +338,9 @@ describe("assets service", () => {
     await expect(setPostOgAsset(postId, assetId, userId)).rejects.toBeInstanceOf(NotFoundError);
   });
 
-  it("readAssetFile rejects when active provider is not local storage", async () => {
+  it("readAssetFile uses the provider for the stored asset", async () => {
     setStorageProvider(mockProvider as never);
 
-    await expect(readAssetFile(sampleAsset)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(readAssetFile(sampleAsset)).resolves.toEqual(Buffer.from("data"));
   });
 });

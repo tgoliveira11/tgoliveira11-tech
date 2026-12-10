@@ -22,7 +22,7 @@ describe("analytics request extraction", () => {
     expect(extracted.referrerHost).toBe("google.com");
     expect(extracted.utmSource).toBe("newsletter");
     expect(extracted.country).toBe("US");
-    expect(extracted.region).toBe("CA");
+    expect(extracted.referrer).toBe("https://google.com");
     expect(extracted.city).toBe("San Francisco");
     expect(extracted.browserName).toBe("Chrome");
     expect(extracted.osName).toBe("macOS");

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { professionalContextLinks } from "@/modules/public/professional-profile";
+import { PROFESSIONAL_PAGES, professionalContextLinks } from "@/modules/public/professional-profile";
 
 export function ProfessionalContextLinks({
   categorySlug,
@@ -19,7 +19,7 @@ export function ProfessionalContextLinks({
             <Link
               href={link.href}
               className="text-[var(--primary)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-              data-analytics-event="professional_nav_click"
+              data-analytics-event={link.href === PROFESSIONAL_PAGES.recruiters.path ? "recruiter_cta_click" : "professional_nav_click"}
               data-analytics-component="article_professional_context"
             >
               {link.label}

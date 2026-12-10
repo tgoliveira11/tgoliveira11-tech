@@ -19,7 +19,7 @@ export function FeaturedPostCard({ bundle, label }: { bundle: PublicPostBundle; 
           <Link
             href={postHref}
             className="relative block aspect-[16/10] overflow-hidden bg-[var(--surface-subtle)] lg:aspect-auto lg:min-h-[20rem]"
-            aria-label={`View cover image for ${post.title}`}
+            aria-label={`Read ${post.title}`}
             data-analytics-event="home_featured_insight_click"
             data-analytics-component="featured_insights"
             data-analytics-article-slug={post.slug}

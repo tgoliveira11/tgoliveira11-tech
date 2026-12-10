@@ -2,14 +2,14 @@
 
 import { Suspense, useCallback, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import Script from "next/script";
 import { useReportWebVitals } from "next/web-vitals";
+import { isValidSlug } from "@/modules/posts/slug";
+import { parsePublicHttpUrl } from "@/modules/public/site-origin";
 
 type GtagArguments =
   | ["js", Date]
-  | ["config", string, Record<string, unknown>?]
-  | ["event", string, Record<string, unknown>?];
-
+  | ["config", string, Record<string, unknown>]
+  | ["event", string, Record<string, unknown>];
 type WebVitalsMetric = Parameters<Parameters<typeof useReportWebVitals>[0]>[0];
 type SearchParamsLike = Pick<URLSearchParams, "get">;
 
@@ -22,6 +22,33 @@ const PROFESSIONAL_PAGE_PATHS = new Set([
   "/open-source",
   "/contact",
 ]);
+const PUBLIC_PAGE_PATHS = new Set([
+  "/", "/blog", "/categories", "/tags", "/search", "/about", ...PROFESSIONAL_PAGE_PATHS,
+]);
+const CLICK_EVENTS = new Set([
+  "home_explore_work_click", "home_featured_insight_click", "about_cta_click",
+  "about_work_cta_click", "about_selected_work_click", "linkedin_cta_click",
+  "professional_nav_click", "recruiter_cta_click", "github_cta_click",
+  "article_cta_click", "article_author_about_click", "related_article_click", "article_card_click",
+]);
+const CLICK_COMPONENTS = new Set([
+  "home_hero", "site_nav", "site_footer", "professional_page", "professional_contact",
+  "open_source", "post_card", "article_author_box", "about_cta", "featured_insights",
+  "article_professional_context", "about_selected_work", "related_articles",
+]);
+const CLICK_SOURCES = new Set(["recruiter_top", "recruiter_bottom"]);
+const OUTBOUND_DESTINATIONS = new Set([
+  "https://www.linkedin.com/in/tgoliveira",
+  "https://github.com/tgoliveira11",
+  "https://github.com/tgoliveira11/postforge",
+  "https://github.com/tgoliveira11/tgoliveira11-tech",
+  "https://github.com/tgoliveira11/next-secure-auth-starter",
+]);
+const VITAL_NAMES = new Set(["CLS", "FCP", "FID", "INP", "LCP", "TTFB"]);
+const VITAL_RATINGS = new Set(["good", "needs-improvement", "poor"]);
+const NAVIGATION_TYPES = new Set([
+  "navigate", "reload", "back-forward", "back-forward-cache", "prerender", "restore",
+]);
 
 declare global {
   interface Window {
@@ -29,6 +56,7 @@ declare global {
     gtag?: (...args: GtagArguments) => void;
     __googleAnalyticsInitialized?: Record<string, boolean>;
     __googleAnalyticsPreviousLocation?: string;
+    __googleAnalyticsReferrer?: string;
     tgoTrackPublicEvent?: (
       eventName: string,
       parameters?: Record<string, unknown>
@@ -36,37 +64,37 @@ declare global {
   }
 }
 
-type GoogleAnalyticsProps = {
-  measurementId: string;
-  enabled?: boolean;
-};
+function publicAnalyticsPath(pathname: string): string | null {
+  if (PUBLIC_PAGE_PATHS.has(pathname)) {
+    return pathname;
+  }
 
-function getInitScript(measurementId: string): string {
-  const encodedMeasurementId = JSON.stringify(measurementId);
+  const match = /^\/(blog|categories|tags)\/([^/]+)$/.exec(pathname);
+  return match && match[2].length <= 200 && isValidSlug(match[2]) ? pathname : null;
+}
 
-  return `
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = window.gtag || function gtag(){ window.dataLayer.push(arguments); };
-    window.__googleAnalyticsInitialized = window.__googleAnalyticsInitialized || {};
-    if (!window.__googleAnalyticsInitialized[${encodedMeasurementId}]) {
-      window.gtag("js", new Date());
-      window.gtag("config", ${encodedMeasurementId}, {
-        send_page_view: false,
-        transport_type: "beacon"
-      });
-      window.__googleAnalyticsInitialized[${encodedMeasurementId}] = true;
-    }
-  `;
+function documentReferrerOrigin(): string {
+  return parsePublicHttpUrl(document.referrer)?.origin ?? "";
+}
+
+function pageContext(pathname = window.location.pathname) {
+  const pagePath = publicAnalyticsPath(pathname) ?? "/404";
+  return {
+    page_location: `${window.location.origin}${pagePath}`,
+    page_path: pagePath,
+    page_referrer: window.__googleAnalyticsReferrer ?? documentReferrerOrigin(),
+    page_title: pagePath.startsWith("/blog/") ? "Article" : pagePath,
+  };
 }
 
 function ensureGoogleAnalytics(measurementId: string): void {
-  window.dataLayer = window.dataLayer || [];
-  window.gtag =
-    window.gtag ||
-    ((...args: GtagArguments) => {
-      window.dataLayer?.push(args);
-    });
-  window.__googleAnalyticsInitialized = window.__googleAnalyticsInitialized || {};
+  window.dataLayer ??= [];
+  window.gtag ??= function gtag() {
+    // The Google tag consumes queued arguments objects before the script is ready.
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer?.push(arguments);
+  };
+  window.__googleAnalyticsInitialized ??= {};
 
   if (window.__googleAnalyticsInitialized[measurementId]) {
     return;
@@ -74,68 +102,177 @@ function ensureGoogleAnalytics(measurementId: string): void {
 
   window.gtag("js", new Date());
   window.gtag("config", measurementId, {
+    ...pageContext(),
     send_page_view: false,
     transport_type: "beacon",
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
   });
   window.__googleAnalyticsInitialized[measurementId] = true;
 }
 
-function getUtmParameters(searchParams: SearchParamsLike): Record<string, string> {
-  const entries = [
-    "utm_source",
-    "utm_medium",
-    "utm_campaign",
-    "utm_term",
-    "utm_content",
-  ] as const;
-  const output: Record<string, string> = {};
-
-  for (const key of entries) {
-    const value = searchParams.get(key)?.trim();
-    if (value) {
-      output[key] = value;
-    }
+export function loadGoogleAnalytics(measurementId: string): void {
+  ensureGoogleAnalytics(measurementId);
+  if (document.getElementById("google-analytics-src")) {
+    return;
   }
 
-  return output;
+  const script = document.createElement("script");
+  script.id = "google-analytics-src";
+  script.async = true;
+  script.referrerPolicy = "no-referrer";
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+  document.head.append(script);
 }
 
-function trackPublicEvent(
+function emitEvent(
   measurementId: string,
   eventName: string,
-  parameters: Record<string, unknown> = {}
+  fields: Record<string, unknown> = {},
+  context = pageContext(),
 ): void {
   ensureGoogleAnalytics(measurementId);
-
   window.gtag?.("event", eventName, {
+    ...fields,
+    ...context,
     send_to: measurementId,
     transport_type: "beacon",
-    page_location: window.location.href,
-    page_path: `${window.location.pathname}${window.location.search}`,
-    page_title: document.title,
-    ...getUtmParameters(new URLSearchParams(window.location.search)),
-    ...parameters,
   });
 }
 
-function shouldTrackEntryArticle(pathname: string, pageReferrer?: string): boolean {
-  if (!/^\/blog\/[^/]+/.test(pathname)) {
+function shouldTrackEntryArticle(pathname: string, referrer: string): boolean {
+  if (!pathname.startsWith("/blog/")) {
     return false;
   }
 
+  const isInternal = parsePublicHttpUrl(referrer)?.origin === window.location.origin;
   try {
     if (window.sessionStorage.getItem("tgo_entry_article_tracked")) {
       return false;
     }
-
-    const referrerUrl = pageReferrer ? new URL(pageReferrer) : null;
-    const isInternalReferrer = referrerUrl?.origin === window.location.origin;
     window.sessionStorage.setItem("tgo_entry_article_tracked", "true");
-
-    return !isInternalReferrer;
   } catch {
-    return !pageReferrer;
+    // Private browsing can disable storage. Avoid repeat entry events.
+    return !referrer;
   }
+
+  return !isInternal;
+}
+
+export function trackGoogleAnalyticsNavigation(
+  measurementId: string,
+  pathname: string,
+  searchParams: SearchParamsLike,
+): void {
+  const previousLocation = window.__googleAnalyticsPreviousLocation || document.referrer;
+  window.__googleAnalyticsReferrer = window.__googleAnalyticsPreviousLocation || documentReferrerOrigin();
+  const context = pageContext(pathname);
+  ensureGoogleAnalytics(measurementId);
+
+  // Apply the same safe defaults to SDK lifecycle events between app events.
+  window.gtag?.("config", measurementId, {
+    ...context,
+    update: true,
+    send_page_view: false,
+  });
+  emitEvent(measurementId, "page_view", {}, context);
+  window.__googleAnalyticsPreviousLocation = context.page_location;
+
+  if (context.page_path === "/search" && searchParams.get("q")?.trim()) {
+    emitEvent(measurementId, "view_search_results", {}, context);
+  }
+  if (context.page_path === "/about") {
+    emitEvent(measurementId, "about_page_visit", {}, context);
+  }
+  if (PROFESSIONAL_PAGE_PATHS.has(context.page_path)) {
+    emitEvent(measurementId, "professional_page_view", {}, context);
+  }
+  if (shouldTrackEntryArticle(context.page_path, previousLocation)) {
+    emitEvent(measurementId, "entry_article", { article_path: context.page_path }, context);
+  }
+}
+
+function controlledValue(value: unknown, values: ReadonlySet<string>): string | undefined {
+  return typeof value === "string" && values.has(value) ? value : undefined;
+}
+
+function clickDestination(href: string | undefined): string | undefined {
+  if (!href) {
+    return undefined;
+  }
+
+  // The DOM anchor supplies an absolute URL. Only public destinations are reported.
+  const url = parsePublicHttpUrl(href);
+  if (!url) {
+    return undefined;
+  }
+
+  const destination = `${url.origin}${url.pathname}`;
+  if (url.origin === window.location.origin && publicAnalyticsPath(url.pathname)) {
+    return destination;
+  }
+
+  return OUTBOUND_DESTINATIONS.has(destination) ? destination : undefined;
+}
+
+export function trackGoogleAnalyticsClick(measurementId: string, href: string, data: DOMStringMap): void {
+  const eventName = controlledValue(data.analyticsEvent, CLICK_EVENTS);
+  if (!eventName) {
+    return;
+  }
+
+  const linkUrl = clickDestination(href);
+  const articleSlug = linkUrl?.startsWith(`${window.location.origin}/blog/`)
+    ? new URL(linkUrl).pathname.slice("/blog/".length)
+    : undefined;
+
+  emitEvent(measurementId, eventName, {
+    link_url: linkUrl,
+    article_slug: articleSlug,
+    component: controlledValue(data.analyticsComponent, CLICK_COMPONENTS),
+    source: controlledValue(data.analyticsSource, CLICK_SOURCES),
+  });
+}
+
+export function trackGoogleAnalyticsArticleEvent(
+  measurementId: string,
+  eventName: string,
+  parameters: Record<string, unknown> = {},
+): void {
+  const context = pageContext();
+  if (!context.page_path.startsWith("/blog/")) {
+    return;
+  }
+
+  const depth = parameters.scroll_depth;
+  const validDepth = eventName === "article_scroll_depth"
+    ? depth === 25 || depth === 50 || depth === 75
+    : eventName === "article_completion" && typeof depth === "number" &&
+      Number.isInteger(depth) && depth >= 0 && depth <= 100;
+
+  if (validDepth) {
+    emitEvent(measurementId, eventName, {
+      article_slug: context.page_path.slice("/blog/".length),
+      scroll_depth: depth,
+    }, context);
+  }
+}
+
+export function trackGoogleAnalyticsWebVitals(measurementId: string, metric: WebVitalsMetric): void {
+  if (!VITAL_NAMES.has(metric.name) || !Number.isFinite(metric.value) || !Number.isFinite(metric.delta)) {
+    return;
+  }
+
+  emitEvent(measurementId, metric.name, {
+    event_category: "Web Vitals",
+    metric_delta: metric.delta,
+    metric_name: metric.name,
+    metric_navigation_type: controlledValue(metric.navigationType, NAVIGATION_TYPES),
+    metric_rating: controlledValue(metric.rating, VITAL_RATINGS),
+    metric_value: metric.value,
+    non_interaction: true,
+    value: Math.round(metric.name === "CLS" ? metric.value * 1000 : metric.value),
+  });
 }
 
 function GoogleAnalyticsRouteEvents({ measurementId }: { measurementId: string }) {
@@ -143,131 +280,41 @@ function GoogleAnalyticsRouteEvents({ measurementId }: { measurementId: string }
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (!pathname) {
-      return;
-    }
-
-    ensureGoogleAnalytics(measurementId);
-
-    const queryString = searchParams.toString();
-    const pagePath = queryString ? `${pathname}?${queryString}` : pathname;
-    const pageLocation = `${window.location.origin}${pagePath}`;
-    const pageReferrer = window.__googleAnalyticsPreviousLocation || document.referrer || undefined;
-    const utmParameters = getUtmParameters(searchParams);
-
-    window.gtag?.("event", "page_view", {
-      page_location: pageLocation,
-      page_path: pagePath,
-      page_referrer: pageReferrer,
-      page_title: document.title,
-      send_to: measurementId,
-      ...utmParameters,
-    });
-    window.__googleAnalyticsPreviousLocation = pageLocation;
-
-    const searchTerm = searchParams.get("q")?.trim();
-    if (pathname === "/search" && searchTerm) {
-      window.gtag?.("event", "view_search_results", {
-        page_location: pageLocation,
-        search_term: searchTerm,
-        send_to: measurementId,
-        ...utmParameters,
-      });
-    }
-
-    if (pathname === "/about") {
-      trackPublicEvent(measurementId, "about_page_visit", {
-        page_location: pageLocation,
-        ...utmParameters,
-      });
-    }
-
-    if (PROFESSIONAL_PAGE_PATHS.has(pathname)) {
-      trackPublicEvent(measurementId, "professional_page_view", {
-        page_location: pageLocation,
-        page_path: pathname,
-        ...utmParameters,
-      });
-    }
-
-    if (shouldTrackEntryArticle(pathname, pageReferrer)) {
-      trackPublicEvent(measurementId, "entry_article", {
-        article_path: pathname,
-        page_location: pageLocation,
-        page_referrer: pageReferrer,
-        ...utmParameters,
-      });
+    if (pathname) {
+      trackGoogleAnalyticsNavigation(measurementId, pathname, searchParams);
     }
   }, [measurementId, pathname, searchParams]);
 
   return null;
 }
 
-function GoogleAnalyticsConversionEvents({ measurementId }: { measurementId: string }) {
+function GoogleAnalyticsBrowserEvents({ measurementId }: { measurementId: string }) {
   useEffect(() => {
+    loadGoogleAnalytics(measurementId);
     window.tgoTrackPublicEvent = (eventName, parameters) => {
-      trackPublicEvent(measurementId, eventName, parameters);
+      trackGoogleAnalyticsArticleEvent(measurementId, eventName, parameters);
     };
 
     function handleTrackedClick(event: MouseEvent) {
-      const target =
-        event.target instanceof Element
-          ? event.target.closest<HTMLElement>("[data-analytics-event]")
-          : null;
-      const eventName = target?.dataset.analyticsEvent?.trim();
-      if (!target || !eventName) {
-        return;
+      const target = event.target instanceof Element
+        ? event.target.closest("[data-analytics-event]")
+        : null;
+      if (target instanceof HTMLAnchorElement) {
+        trackGoogleAnalyticsClick(measurementId, target.href, target.dataset);
       }
-
-      const href =
-        target instanceof HTMLAnchorElement
-          ? target.href
-          : target.getAttribute("href") ?? undefined;
-
-      trackPublicEvent(measurementId, eventName, {
-        event_label: target.dataset.analyticsLabel || target.textContent?.trim(),
-        link_url: href,
-        link_text: target.textContent?.trim(),
-        component: target.dataset.analyticsComponent,
-        article_slug: target.dataset.analyticsArticleSlug,
-        source: target.dataset.analyticsSource,
-        file: target.dataset.analyticsFile,
-      });
     }
 
     document.addEventListener("click", handleTrackedClick, { capture: true });
 
     return () => {
       document.removeEventListener("click", handleTrackedClick, { capture: true });
-      if (window.tgoTrackPublicEvent) {
-        delete window.tgoTrackPublicEvent;
-      }
+      delete window.tgoTrackPublicEvent;
     };
   }, [measurementId]);
 
-  return null;
-}
-
-function GoogleAnalyticsWebVitals({ measurementId }: { measurementId: string }) {
   const reportWebVitals = useCallback(
-    (metric: WebVitalsMetric) => {
-      ensureGoogleAnalytics(measurementId);
-
-      window.gtag?.("event", metric.name, {
-        event_category: "Web Vitals",
-        event_label: metric.id,
-        metric_delta: metric.delta,
-        metric_id: metric.id,
-        metric_name: metric.name,
-        metric_navigation_type: metric.navigationType,
-        metric_rating: metric.rating,
-        metric_value: metric.value,
-        non_interaction: true,
-        send_to: measurementId,
-        value: Math.round(metric.name === "CLS" ? metric.value * 1000 : metric.value),
-      });
-    },
-    [measurementId]
+    (metric: WebVitalsMetric) => trackGoogleAnalyticsWebVitals(measurementId, metric),
+    [measurementId],
   );
 
   useReportWebVitals(reportWebVitals);
@@ -277,28 +324,22 @@ function GoogleAnalyticsWebVitals({ measurementId }: { measurementId: string }) 
 export function GoogleAnalytics({
   measurementId,
   enabled = true,
-}: GoogleAnalyticsProps) {
-  if (!enabled) {
+}: {
+  measurementId: string;
+  enabled?: boolean;
+}) {
+  // Enhanced Measurement is configured at the data stream and can send its
+  // own history/search events. Require confirmation of a manual-only stream.
+  if (!enabled || process.env.NEXT_PUBLIC_GA4_MANUAL_ONLY !== "true") {
     return null;
   }
 
   return (
     <>
-      <Script
-        id="google-analytics-src"
-        src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
-        strategy="afterInteractive"
-      />
-      <Script
-        id="google-analytics-init"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{ __html: getInitScript(measurementId) }}
-      />
       <Suspense fallback={null}>
         <GoogleAnalyticsRouteEvents measurementId={measurementId} />
       </Suspense>
-      <GoogleAnalyticsConversionEvents measurementId={measurementId} />
-      <GoogleAnalyticsWebVitals measurementId={measurementId} />
+      <GoogleAnalyticsBrowserEvents measurementId={measurementId} />
     </>
   );
 }

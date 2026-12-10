@@ -37,6 +37,7 @@ import {
   listPublishedPostBundlesByTagSlug,
   listPublishedPostBundlesPaginated,
   listPublishedPostsWithPublicOrder,
+  listRelatedPublishedPostBundles,
   listPublishedSlugs,
   searchPublishedPostBundles,
 } from "@/modules/public/public-posts.repository";
@@ -82,15 +83,20 @@ describe("public posts repository extended", () => {
 
   it("listPublishedPostBundlesPaginated returns paginated bundles", async () => {
     const post = makePost("post-1");
+    const pageQuery = createChain([post], "offset");
     selectMock
-      .mockReturnValueOnce({ from: vi.fn(() => createChain([post], "offset")) })
-      .mockReturnValueOnce({ from: vi.fn(() => createChain([{ count: 1 }], "where")) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([{ count: 21 }], "where")) })
+      .mockReturnValueOnce({ from: vi.fn(() => pageQuery) })
       .mockReturnValueOnce({ from: vi.fn(() => createChain([], "orderBy")) });
 
-    const result = await listPublishedPostBundlesPaginated({ page: 1, pageSize: 10 });
+    const result = await listPublishedPostBundlesPaginated({ page: 99999, pageSize: 10 });
 
     expect(result.items).toHaveLength(1);
-    expect(result.totalItems).toBe(1);
+    expect(result.totalItems).toBe(21);
+    expect(result.page).toBe(3);
+    expect(result.hasNextPage).toBe(false);
+    expect(pageQuery.offset).toHaveBeenCalledWith(20);
+    expect(pageQuery.limit).toHaveBeenCalledWith(10);
   });
 
   it("getPublishedPostBundleBySlug returns null when missing", async () => {
@@ -111,18 +117,22 @@ describe("public posts repository extended", () => {
   });
 
   it("searchPublishedPostBundles returns empty for blank query", async () => {
-    await expect(searchPublishedPostBundles("   ")).resolves.toEqual([]);
+    await expect(searchPublishedPostBundles("   ")).resolves.toMatchObject({ items: [], totalItems: 0 });
   });
 
   it("searchPublishedPostBundles hydrates search results", async () => {
     const post = makePost("post-1");
+    const pageQuery = createChain([post], "offset");
     selectMock
-      .mockReturnValueOnce({ from: vi.fn(() => createChain([post], "offset")) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([{ count: 21 }], "where")) })
+      .mockReturnValueOnce({ from: vi.fn(() => pageQuery) })
       .mockReturnValueOnce({ from: vi.fn(() => createChain([], "orderBy")) });
 
-    const bundles = await searchPublishedPostBundles("hello");
+    const result = await searchPublishedPostBundles("hello", { page: 2, pageSize: 10 });
 
-    expect(bundles).toHaveLength(1);
+    expect(result.items).toHaveLength(1);
+    expect(result.totalItems).toBe(21);
+    expect(pageQuery.offset).toHaveBeenCalledWith(10);
   });
 
   it("listPublishedPostBundlesByCategorySlug returns null when category missing", async () => {
@@ -142,16 +152,24 @@ describe("public posts repository extended", () => {
     };
     const post = makePost("post-1", { categoryId: "cat-1" });
 
+    const pageQuery = createChain([post], "offset");
     selectMock
-      .mockReturnValueOnce({ from: vi.fn(() => createChain([post], "offset")) })
-      .mockReturnValueOnce({ from: vi.fn(() => createChain([category], "limit")) })
       .mockReturnValueOnce({ from: vi.fn(() => createChain([], "orderBy")) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([category], "orderBy")) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([{ count: 26 }], "where")) })
+      .mockReturnValueOnce({ from: vi.fn(() => pageQuery) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([category], "limit")) })
       .mockReturnValueOnce({ from: vi.fn(() => createChain([], "orderBy")) });
 
-    const result = await listPublishedPostBundlesByCategorySlug("software-solution-architecture");
+    const result = await listPublishedPostBundlesByCategorySlug("software-solution-architecture", {
+      page: 3, pageSize: 12,
+    });
 
     expect(result?.category.name).toBe("Software & Solution Architecture");
-    expect(result?.posts).toHaveLength(1);
+    expect(result?.result.items).toHaveLength(1);
+    expect(result?.result.totalItems).toBe(26);
+    expect(pageQuery.offset).toHaveBeenCalledWith(24);
+    expect(pageQuery.limit).toHaveBeenCalledWith(12);
   });
 
   it("listPublishedPostBundlesByTagSlug returns null when tag missing", async () => {
@@ -170,15 +188,52 @@ describe("public posts repository extended", () => {
     };
     const post = makePost("post-1");
 
+    const pageQuery = createChain([post], "offset");
     selectMock
-      .mockReturnValueOnce({ from: vi.fn(() => createChain([post], "offset")) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([tag], "orderBy")) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([], "where")) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([{ count: 21 }], "where")) })
+      .mockReturnValueOnce({ from: vi.fn(() => pageQuery) })
       .mockReturnValueOnce({ from: vi.fn(() => createChain([{ tag }], "orderBy")) });
 
-    const result = await listPublishedPostBundlesByTagSlug("typescript");
+    const result = await listPublishedPostBundlesByTagSlug("typescript", { page: 2, pageSize: 10 });
 
     expect(result?.tag.slug).toBe("typescript");
     expect(result?.tag.name).toBe("typescript");
-    expect(result?.posts).toHaveLength(1);
+    expect(result?.result.items).toHaveLength(1);
+    expect(result?.result.totalItems).toBe(21);
+    expect(pageQuery.offset).toHaveBeenCalledWith(10);
+    expect(pageQuery.limit).toHaveBeenCalledWith(10);
+  });
+
+  it("hydrates only selected related posts and retains editorial ranking", async () => {
+    const current = makePost("current");
+    const first = makePost("first", { title: "AI article", publicOrder: 1 });
+    const selected = makePost("selected", { publicOrder: 2 });
+    const excluded = makePost("excluded", { slug: "a-letter-to-my-past-self", publicOrder: 3 });
+    const candidateQuery = createChain([first, selected, excluded]);
+    const selection = { id: "editorial-architecture", slug: "software-solution-architecture",
+      name: "Architecture", description: null, createdAt: new Date(0), updatedAt: new Date(0) };
+
+    selectMock
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([], "orderBy")) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([], "orderBy")) })
+      .mockReturnValueOnce({ from: vi.fn(() => candidateQuery) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([], "where")) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([selected], "where")) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([], "orderBy")) });
+
+    const related = await listRelatedPublishedPostBundles({
+      post: current,
+      category: selection,
+      tags: [],
+      coverAsset: null,
+    }, 1);
+
+    expect(related.map(({ post }) => post.id)).toEqual(["selected"]);
+    expect(selectMock.mock.calls[2]?.[0]).not.toHaveProperty("contentMarkdown");
+    expect(candidateQuery.limit).toHaveBeenCalledWith(1000);
+    expect(selectMock).toHaveBeenCalledTimes(6);
   });
 
   it("listPublicTags and listPopularTags slice results", async () => {
@@ -206,9 +261,9 @@ describe("public posts repository extended", () => {
   });
 
   it("listPublicCategories and listPopularCategories slice results", async () => {
-    selectMock
-      .mockReturnValueOnce({ from: vi.fn(() => createChain([], "offset")) })
-      .mockReturnValueOnce({ from: vi.fn(() => createChain([], "offset")) });
+    for (let query = 0; query < 6; query += 1) {
+      selectMock.mockReturnValueOnce({ from: vi.fn(() => createChain([])) });
+    }
 
     const all = await listPublicCategories();
     expect(all).toHaveLength(5);

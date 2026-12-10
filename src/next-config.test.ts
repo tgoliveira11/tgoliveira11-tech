@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { hasLocalMatch } from "next/dist/shared/lib/match-local-pattern";
+import { hasRemoteMatch } from "next/dist/shared/lib/match-remote-pattern";
 import nextConfig from "../next.config";
 
 describe("Next public deployment configuration", () => {
+  it("keeps visibility-controlled assets outside the image optimizer cache", () => {
+    const { domains = [], localPatterns, remotePatterns = [] } = nextConfig.images ?? {};
+    const managedPath = "/api/assets/posts/post-id/cover.png";
+
+    expect(hasLocalMatch(localPatterns, managedPath)).toBe(false);
+    expect(hasRemoteMatch(domains, remotePatterns, new URL(managedPath, "https://www.tgoliveira11.tech"))).toBe(false);
+    expect(hasLocalMatch(localPatterns, "/images/covers/static.png")).toBe(true);
+  });
+
   it("redirects the apex hostname to the canonical www origin", async () => {
     const redirects = await nextConfig.redirects?.();
 
@@ -11,7 +22,7 @@ describe("Next public deployment configuration", () => {
           source: "/:path*",
           destination: "https://www.tgoliveira11.tech/:path*",
           permanent: true,
-          has: [expect.objectContaining({ type: "host", value: "tgoliveira11.tech" })],
+          has: [expect.objectContaining({ type: "host", value: "tgoliveira11\\.tech" })],
         }),
       ])
     );

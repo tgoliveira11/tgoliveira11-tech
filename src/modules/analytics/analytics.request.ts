@@ -21,9 +21,7 @@ export type ExtractedPostViewRequest = {
   osName: string | null;
   deviceType: string;
   country: string | null;
-  region: string | null;
   city: string | null;
-  acceptLanguage: string | null;
   utmSource: string | null;
   utmMedium: string | null;
   utmCampaign: string | null;
@@ -31,18 +29,8 @@ export type ExtractedPostViewRequest = {
   ipAddress: string | null;
   sessionHash: string;
   requestMetadata: {
-    utmTerm: string | null;
-    utmContent: string | null;
-    browserVersion: string | null;
-    osVersion: string | null;
-    deviceVendor: string | null;
-    deviceModel: string | null;
-    userAgent: string | null;
-    timezone: string | null;
     path: string | null;
     postSlug: string | null;
-    requestHost: string | null;
-    requestProtocol: string | null;
     eventSource: string;
   };
 };
@@ -137,7 +125,7 @@ export function parseUserAgent(userAgent: string | null): ParsedUserAgent {
     osName = "Linux";
   }
 
-  const userAgentFamily = browserName ?? ua.split(" ")[0] ?? null;
+  const userAgentFamily = browserName;
 
   return {
     userAgentFamily,
@@ -151,11 +139,22 @@ export function parseUserAgent(userAgent: string | null): ParsedUserAgent {
   };
 }
 
+function minimizeReferrer(referrer: string | null): string | null {
+  if (!referrer?.trim()) return null;
+  try {
+    const url = new URL(referrer);
+    if (url.protocol === "http:" || url.protocol === "https:") return url.origin;
+  } catch {
+    // Keep the Unknown attribution bucket for malformed referrers.
+  }
+  return "unknown";
+}
+
 export function extractPostViewRequest(
   request: Request,
   options: { postSlug?: string | null } = {}
 ): ExtractedPostViewRequest {
-  const referrer = request.headers.get("referer");
+  const referrer = minimizeReferrer(request.headers.get("referer"));
   const userAgent = request.headers.get("user-agent");
   const parsedUa = parseUserAgent(userAgent);
   const clientIp = readClientIp(request);
@@ -176,9 +175,7 @@ export function extractPostViewRequest(
     osName: parsedUa.osName,
     deviceType: parsedUa.deviceType,
     country: request.headers.get("x-vercel-ip-country"),
-    region: request.headers.get("x-vercel-ip-country-region"),
     city: request.headers.get("x-vercel-ip-city"),
-    acceptLanguage: request.headers.get("accept-language"),
     utmSource: readUtmParam(request, "utm_source"),
     utmMedium: readUtmParam(request, "utm_medium"),
     utmCampaign: readUtmParam(request, "utm_campaign"),
@@ -186,18 +183,8 @@ export function extractPostViewRequest(
     ipAddress: storeRawIp && clientIp ? clientIp : null,
     sessionHash: buildAnalyticsSessionHash(request),
     requestMetadata: {
-      utmTerm: readUtmParam(request, "utm_term"),
-      utmContent: readUtmParam(request, "utm_content"),
-      browserVersion: parsedUa.browserVersion,
-      osVersion: parsedUa.osVersion,
-      deviceVendor: parsedUa.deviceVendor,
-      deviceModel: parsedUa.deviceModel,
-      userAgent,
-      timezone: request.headers.get("x-vercel-ip-timezone"),
       path: requestUrl?.pathname ?? null,
       postSlug: options.postSlug ?? null,
-      requestHost: requestUrl?.host ?? request.headers.get("host"),
-      requestProtocol: requestUrl?.protocol.replace(":", "") ?? null,
       eventSource: "client",
     },
   };

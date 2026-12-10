@@ -1,3 +1,4 @@
+import { normalizePublicSiteOrigin } from "./site-origin";
 import { CURRENT_ROLE, PROFILE_JSON_PATH, PROFESSIONAL_PAGES, PROFESSIONAL_PROFILE, PROFESSIONAL_PROJECTS, PUBLIC_IDENTITY_FACTS } from "./professional-profile";
 import type { BlogConfig } from "./blog-config";
 import { ABOUT_PAGE_CONTENT, ABOUT_PAGE_PATH } from "./about-content";
@@ -18,7 +19,7 @@ export type AiDiscoverySource = {
 };
 
 function baseUrl(config: BlogConfig): string {
-  return config.baseUrl.replace(/\/$/, "");
+  return normalizePublicSiteOrigin(config.baseUrl);
 }
 
 function absoluteUrl(config: BlogConfig, path: string): string {

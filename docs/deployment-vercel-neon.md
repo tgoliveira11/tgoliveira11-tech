@@ -16,7 +16,7 @@ Guide for deploying a blog created from the PostForge template on **Vercel** wit
 │  Neon PostgreSQL                                            │
 │  └─ posts, assets metadata, auth (secure-auth), blog data   │
 ├─────────────────────────────────────────────────────────────┤
-│  Vercel Blob (public store)                                 │
+│  Vercel Blob (private store)                                 │
 │  └─ image binaries at https://...blob.vercel-storage.com/   │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -54,9 +54,9 @@ PostForge ships with **`UPLOAD_PROVIDER=vercel-blob`** so template users get dur
 
 Vercel Blob support reuses existing `assets` table fields:
 
-- `storageProvider` — `"local"` or `"vercel-blob"`
-- `storageKey` — pathname (`posts/{postId}/{safeFilename}`)
-- `publicUrl` — `/api/assets/...` or `https://...blob.vercel-storage.com/...`
+- `storageProvider` — `"local"` or `"vercel-blob-private"` for new uploads. Legacy public objects retain `"vercel-blob"`.
+- `storageKey` — pathname (`posts/{postId}/{uuid}-{safeFilename}` for new uploads)
+- `publicUrl` — `/api/assets/...` for managed assets. Legacy public assets retain their direct URLs.
 
 No schema changes. No new migration. Existing asset rows remain valid.
 
@@ -101,21 +101,10 @@ Vercel does not run migrations automatically.
 
 1. Open your Vercel project → **Storage**.
 2. Click **Create Database** or **Connect Store** → choose **Blob**.
-3. Create a store with **public** access (blog images are served via public URLs).
-4. **Connect** the store to your project.
+3. Create a store with **private** access and connect it to your project.
+4. Set `BLOB_PRIVATE_STORE_ID` to the private store's ID. Use `BLOB_PRIVATE_READ_WRITE_TOKEN` as the server-side fallback when runtime OIDC is unavailable.
 
-Vercel adds **`BLOB_STORE_ID`** to the connected environments and supplies a short-lived **`VERCEL_OIDC_TOKEN`** at runtime.
-
-### Confirm the OIDC connection
-
-1. Vercel project → **Settings → Environment Variables**.
-2. Verify `BLOB_STORE_ID` exists for **Production** (and Preview/Development when needed).
-3. Do not persist or commit `VERCEL_OIDC_TOKEN`; Vercel injects it into the runtime.
-
-If the store ID is missing:
-
-- Re-connect the Blob store to the project
-- Or create the store from the same Vercel team/account as the project
+Vercel injects a short-lived `VERCEL_OIDC_TOKEN` when OIDC is enabled. If the site already uses a public store, keep it for existing direct image URLs. See the [rollout instructions](STORAGE_STRATEGY.md#rollout-for-existing-sites).
 
 ---
 
@@ -137,7 +126,7 @@ AUTH_COOKIE_SECURE=true
 
 # Storage (Vercel Blob)
 UPLOAD_PROVIDER=vercel-blob
-BLOB_STORE_ID=<set-by-vercel-when-blob-connected>
+BLOB_PRIVATE_STORE_ID=<private-blob-store-id>
 UPLOAD_MAX_FILE_SIZE_BYTES=5242880
 
 # Email (Resend — each blog owner uses their own account/domain)
@@ -168,7 +157,7 @@ Push to `main` or click **Redeploy** after env vars are set.
 
 - [ ] `/login` and `/admin` work with `ADMIN_EMAIL`
 - [ ] Upload an image in the post editor
-- [ ] Asset `publicUrl` is `https://...blob.vercel-storage.com/...`
+- [ ] Asset `publicUrl` begins with `/api/assets/` and works in the admin preview
 - [ ] Set cover image and publish a post
 - [ ] Public post at `/blog/<slug>` renders the image
 - [ ] Delete an asset — confirm it is removed from admin
@@ -178,17 +167,12 @@ Push to `main` or click **Redeploy** after env vars are set.
 
 ## 8. Manual upload test (Vercel production)
 
-1. Connect or create a Vercel Blob store (public access).
-2. Confirm `BLOB_STORE_ID` in each connected Vercel environment.
-3. Set `UPLOAD_PROVIDER=vercel-blob`.
-4. Redeploy.
-5. Login to `/admin`.
-6. Open a post → upload an image.
-7. Confirm `publicUrl` contains `blob.vercel-storage.com`.
-8. Set as cover image.
-9. Publish → open `/blog/<slug>` → image renders.
-10. Delete the asset → confirm admin UI updates.
-11. (Optional) Verify blob removed in Vercel Storage dashboard.
+1. Connect a private store and set `BLOB_PRIVATE_STORE_ID` or `BLOB_PRIVATE_READ_WRITE_TOKEN`.
+2. Set `UPLOAD_PROVIDER=vercel-blob` and deploy the compatible build.
+3. Upload an image to a draft. Confirm the application URL works for an admin and returns HTTP 404 anonymously.
+4. Set the image as a cover and publish. Confirm the public page and image both render.
+5. Unpublish, recheck anonymous access, then delete the asset.
+6. For existing sites, check a known published image from the old public store.
 
 Markdown references are **not** rewritten on delete — existing UI warning applies.
 
@@ -238,7 +222,7 @@ Then in Vercel env:
 
 ```env
 UPLOAD_PROVIDER=vercel-blob
-BLOB_STORE_ID=<from-connected-vercel-blob-store>
+BLOB_PRIVATE_STORE_ID=<private-blob-store-id>
 UPLOAD_MAX_FILE_SIZE_BYTES=5242880
 ```
 
@@ -247,7 +231,7 @@ Redeploy.
 **What happens to existing assets:**
 
 - Old local assets keep `/api/assets/...` URLs in the database — they still work if files exist on disk
-- New uploads use Vercel Blob public URLs
+- New uploads are stored privately and use `/api/assets/...`
 - No DB migration expected
 
 See also [UPGRADING_FROM_POSTFORGE.md](UPGRADING_FROM_POSTFORGE.md).
@@ -269,9 +253,8 @@ See also [UPGRADING_FROM_POSTFORGE.md](UPGRADING_FROM_POSTFORGE.md).
 
 ### Images upload but do not render on public site
 
-- Check `publicUrl` starts with `https://`
-- Confirm Blob store has **public** access
-- Check browser network tab for 404 on image URL
+- Check whether the image uses a legacy direct URL or the managed `/api/assets/...` route
+- For managed assets, verify the owning post is published and the private store credentials are available
 
 ### Old `/api/assets/...` images broken after switching to Blob
 
@@ -280,8 +263,8 @@ See also [UPGRADING_FROM_POSTFORGE.md](UPGRADING_FROM_POSTFORGE.md).
 
 ### `GET /api/assets/...` returns 404 in production
 
-- Normal when `UPLOAD_PROVIDER=vercel-blob` — new assets use direct Blob URLs
-- `/api/assets` only serves **local** provider files
+- An anonymous request needs a published owning article and registered asset metadata
+- For private Blob, confirm the configured private store contains the pathname
 
 ### Build passes but `db:migrate` not run
 
@@ -301,7 +284,7 @@ See also [UPGRADING_FROM_POSTFORGE.md](UPGRADING_FROM_POSTFORGE.md).
 | Upload service | `src/modules/assets/assets.service.ts` |
 | Package | `@vercel/blob` |
 
-Tests: 145 passing (factory, Blob mocks, path traversal, remote URL detection).
+Tests: See the focused asset and API route tests.
 
 ---
 

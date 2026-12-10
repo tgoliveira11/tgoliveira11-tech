@@ -33,11 +33,23 @@ describe("site header admin convenience link", () => {
     const headerSource = readSource("src/components/public/site-header.tsx");
     const navSource = readSource("src/components/public/site-nav.tsx");
 
-    expect(navSource).toContain("Toggle navigation");
+    expect(navSource).toContain('{isOpen ? "Close" : "Menu"}');
+    expect(navSource).not.toContain('aria-label="Toggle navigation"');
     expect(navSource).toContain("aria-expanded");
     expect(navSource).toContain("md:hidden");
     expect(navSource).toContain("absolute left-4 right-4 top-full");
     expect(headerSource).toContain("grid-cols-[minmax(0,1fr)_auto]");
+  });
+
+  it("places a keyboard-visible native skip link before the header and targets focusable main content", () => {
+    const source = readSource("src/components/public/public-layout.tsx");
+    const link = source.indexOf('<a href="#main-content"');
+
+    expect(link).toBeGreaterThanOrEqual(0);
+    expect(link).toBeLessThan(source.indexOf("<SiteHeader"));
+    expect(source).toContain("sr-only focus:not-sr-only");
+    expect(source).toContain('<main id="main-content" tabIndex={-1}');
+    expect(readSource("src/app/(public)/editorial.css")).toMatch(/\.public-main\s*\{\s*scroll-margin-block-start:/);
   });
 
   it("shows the theme toggle only from the desktop navigation breakpoint", () => {

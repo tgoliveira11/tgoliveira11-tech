@@ -14,14 +14,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Paginate category, tag, and search results and limit the database work needed to select related and adjacent articles.
 - Redesigned the homepage, public navigation, and recruiter page around professional positioning, selected work, and faster access to hiring information.
 
 - Public positioning now follows the résumé: Engineering Lead at TELUS Digital, with Engineering Leader / Engineering Management as the headline. Director-level titles are role interests, not the current job title.
 - Homepage, About, author cards, sitemap, `llms.txt`, and `llms-full.txt` use that same profile. Repository canonical origin stays `https://www.tgoliveira11.tech`.
 - Open-source copy follows the 2026-12-10 public README review: PostForge is the template and upstream, this repository is the site, and next-secure-auth-starter is the secure-auth monorepo with a reference consumer-demo.
 
+### Fixed
+
+- Align public metadata, discovery files, and redirects on the production `www` origin. Redirect archive pages beyond the available results to the last page.
+- Make the public skip link, mobile menu name, and article cover labels work with keyboard and assistive technology navigation. Track recruiter links consistently and distinguish the two LinkedIn placements on the recruiter page.
+- Measure scroll milestones and completion against the article body after downward scrolling begins.
+
 ### Security
 
+- Keep new draft uploads behind authenticated editor access and serve them publicly only while their owning post is published.
+- Exclude raw search text and unsafe referral URLs from GA4 reporting. Enable GA4 only after configuring the property for manual collection.
+- Reduce first-party post-view referrers to origins and stop persisting browser and OS version details while retaining existing report dimensions.
 - Patched dependency advisories with the smallest compatible versions, starting at Next.js 16.4.5. Outpost is pinned to `2.1.1` and Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2053679ad72f87bd9` from `next-secure-auth-starter` (`packages/secure-auth`), because the published `0.13.0` tarball still depends on Zod 3. `dist/` is gitignored and built by `scripts/build-secure-auth.mjs` before `dev`, `db:generate`, `db:studio`, `typecheck`, test, and `build`. Full and production `npm audit` then report 0 findings. `npm audit fix --force` was not used.
 
 - Recorded the reviewed PostForge `0.1.2` ancestry without replacing the blog's site-specific SEO, analytics, authentication, branding, and content implementations, allowing future upstream sync runs to compare only new template commits.

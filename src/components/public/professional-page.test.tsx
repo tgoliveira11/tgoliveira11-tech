@@ -1,7 +1,24 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { HomeHero } from "@/components/public/home-hero";
+import { ProfessionalContextLinks } from "@/components/public/professional-context-links";
 import { ProfessionalPageBody } from "@/components/public/professional-page-view";
+import { SiteFooter } from "@/components/public/site-footer";
+import { SiteNav } from "@/components/public/site-nav";
+import type { BlogConfig } from "@/modules/public/blog-config";
 import { PROFESSIONAL_PAGES } from "@/modules/public/professional-profile";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/experience" }));
+
+const config: BlogConfig = {
+  title: "Site",
+  description: "Test site",
+  baseUrl: "https://example.com",
+  postsPerPage: 5,
+  rssEnabled: true,
+  analyticsEnabled: false,
+  defaultSeoImage: "",
+};
 
 describe("professional pages server html", () => {
   it("renders employment, skills, projects, and recruiter interests without a script runtime", () => {
@@ -37,5 +54,33 @@ describe("professional pages server html", () => {
     for (const page of Object.values(PROFESSIONAL_PAGES)) {
       expect(experience).toContain(`href="${page.path}"`);
     }
+  });
+
+  it("assigns exactly one recruiter event to each entry link", () => {
+    const placements = [
+      [renderToStaticMarkup(<HomeHero primaryPostsHref="/blog" />), "home_hero"],
+      [renderToStaticMarkup(<SiteNav />), "site_nav"],
+      [renderToStaticMarkup(<SiteFooter config={config} />), "site_footer"],
+      [renderToStaticMarkup(<ProfessionalPageBody page="experience" baseUrl={config.baseUrl} />), "professional_page"],
+      [renderToStaticMarkup(<ProfessionalContextLinks categorySlug="engineering-leadership" />), "article_professional_context"],
+    ];
+
+    for (const [html, component] of placements) {
+      const links = html.match(/<a\b[^>]*href="\/recruiters"[^>]*>/g) ?? [];
+      expect(links).toHaveLength(1);
+      expect(links[0]?.match(/data-analytics-event="[^"]+"/g)).toEqual(['data-analytics-event="recruiter_cta_click"']);
+      expect(links[0]).toContain(`data-analytics-component="${component}"`);
+    }
+  });
+
+  it("keeps the LinkedIn event name while distinguishing recruiter positions", () => {
+    const recruiters = renderToStaticMarkup(<ProfessionalPageBody page="recruiters" baseUrl={config.baseUrl} />);
+    const links = recruiters.match(/<a\b[^>]*data-analytics-event="linkedin_cta_click"[^>]*>/g) ?? [];
+    expect(links).toHaveLength(2);
+    expect(links[0]).toContain('data-analytics-source="recruiter_top"');
+    expect(links[1]).toContain('data-analytics-source="recruiter_bottom"');
+
+    const contact = renderToStaticMarkup(<ProfessionalPageBody page="contact" baseUrl={config.baseUrl} />);
+    expect(contact).not.toContain('data-analytics-source="recruiter_');
   });
 });

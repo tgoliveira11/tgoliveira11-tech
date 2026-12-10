@@ -1,3 +1,7 @@
+import { redirect } from "next/navigation";
+import { PublicPagination } from "@/components/public/public-pagination";
+import { readPublicPostsPageSize } from "@/lib/env";
+import { buildPublicPagePath, normalizePage } from "@/lib/pagination";
 import Link from "next/link";
 import { PublicLayout } from "@/components/public/public-layout";
 import { PublicPageHero } from "@/components/public/public-page-hero";
@@ -18,28 +22,35 @@ import {
 } from "@/modules/public/search";
 import { buildPublicPageMetadata } from "@/modules/public/seo";
 
-export async function generateMetadata() {
+type PageProps = { searchParams: Promise<{ q?: string | string[]; page?: string | string[] }> };
+
+export async function generateMetadata({ searchParams }: PageProps) {
+  const { q } = await searchParams;
   const config = await getBlogConfig();
-  return buildPublicPageMetadata(config, {
+  const metadata = buildPublicPageMetadata(config, {
     title: "Search",
     description: "Search published articles.",
     canonicalPath: "/search",
   });
+  return normalizeSearchQuery(q) ? { ...metadata, robots: { index: false, follow: true } } : metadata;
 }
 
 export default async function SearchPage({
   searchParams,
-}: {
-  searchParams: Promise<{ q?: string }>;
-}) {
+}: PageProps) {
   const params = await searchParams;
   const query = normalizeSearchQuery(params.q);
   const config = await getBlogConfig();
   const searching = hasSearchQuery(query);
+  const page = normalizePage(params.page);
   const [results, recentPosts] = await Promise.all([
-    searching ? searchPublishedPostBundles(query) : Promise.resolve([]),
+    searching ? searchPublishedPostBundles(query, { page, pageSize: readPublicPostsPageSize() }) : null,
     searching ? Promise.resolve([]) : listPublishedPostBundles({ limit: 6 }),
   ]);
+
+  if (page !== (results?.page ?? 1)) {
+    redirect(buildPublicPagePath("/search", results?.page ?? 1, query ? { q: query } : undefined));
+  }
 
   return (
     <PublicLayout config={config}>
@@ -52,16 +63,16 @@ export default async function SearchPage({
           <SearchForm defaultQuery={query} />
         </PublicPageHero>
 
-        {searching ? (
+        {results ? (
           <section aria-labelledby="search-results-heading">
             <h2 id="search-results-heading" className="sr-only">
               Search results
             </h2>
             <p className="mb-6 text-sm text-[var(--muted)]">
-              {formatSearchResultLabel(results.length, query)}
+              {formatSearchResultLabel(results.totalItems, query)}
             </p>
-            {results.length > 0 ? (
-              <PostList posts={results} />
+            {results.items.length > 0 ? (
+              <PostList posts={results.items} />
             ) : (
               <PublicEmptyState
                 title="No results found"
@@ -75,6 +86,7 @@ export default async function SearchPage({
                 </Link>
               </PublicEmptyState>
             )}
+            <PublicPagination basePath="/search" page={results.page} totalPages={results.totalPages} query={{ q: query }} />
           </section>
         ) : (
           <section aria-labelledby="search-guidance-heading">

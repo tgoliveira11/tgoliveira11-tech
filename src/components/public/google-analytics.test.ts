@@ -1,44 +1,218 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { GOOGLE_ANALYTICS_MEASUREMENT_ID } from "@/modules/public/google-analytics";
+import {
+  GoogleAnalytics,
+  loadGoogleAnalytics,
+  trackGoogleAnalyticsArticleEvent,
+  trackGoogleAnalyticsClick,
+  trackGoogleAnalyticsNavigation,
+  trackGoogleAnalyticsWebVitals,
+} from "./google-analytics";
+
+const measurementId = "G-LOCALTEST";
 
 function readSource(relativePath: string): string {
   return readFileSync(resolve(process.cwd(), relativePath), "utf8");
 }
 
-describe("Google Analytics public wiring", () => {
-  it("uses the requested GA4 measurement id", () => {
-    expect(GOOGLE_ANALYTICS_MEASUREMENT_ID).toBe("G-XJ5W80DYKL");
-  });
+function stubBrowser(location: string, referrer: string) {
+  const gtag = vi.fn();
+  const scriptElement = {};
+  const document = {
+    referrer,
+    title: "A page title that repeats private@example.test",
+    getElementById: vi.fn(() => null),
+    createElement: vi.fn(() => scriptElement),
+    head: { append: vi.fn() },
+  };
+  const storage = new Map();
+  const browser = {
+    location: new URL(location),
+    gtag,
+    sessionStorage: {
+      getItem: (key: string) => storage.get(key),
+      setItem: (key: string, value: string) => storage.set(key, value),
+    },
+  };
+  vi.stubGlobal("window", browser);
+  vi.stubGlobal("document", document);
 
+  const events = () => gtag.mock.calls.filter(([command]) => command === "event");
+  return { browser, document, events, gtag, scriptElement };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe("Google Analytics public wiring", () => {
   it("loads GA only from the public route group layout", () => {
     const publicLayout = readSource("src/app/(public)/layout.tsx");
     const rootLayout = readSource("src/app/layout.tsx");
 
+    expect(GOOGLE_ANALYTICS_MEASUREMENT_ID).toBe("G-XJ5W80DYKL");
     expect(publicLayout).toContain("GoogleAnalytics");
     expect(publicLayout).toContain("config.analyticsEnabled");
     expect(rootLayout).not.toContain("GoogleAnalytics");
   });
 
-  it("tracks SPA page views, site search, conversions, UTM values, and web vitals", () => {
-    const source = readSource("src/components/public/google-analytics.tsx");
-    const postViewTracker = readSource("src/components/public/post-view-tracker.tsx");
+  it("requires explicit confirmation of a manual-only stream", () => {
+    vi.stubEnv("NEXT_PUBLIC_GA4_MANUAL_ONLY", "");
+    expect(GoogleAnalytics({ measurementId })).toBeNull();
+    vi.stubEnv("NEXT_PUBLIC_GA4_MANUAL_ONLY", "true");
+    expect(GoogleAnalytics({ measurementId, enabled: false })).toBeNull();
+    expect(GoogleAnalytics({ measurementId })).not.toBeNull();
+  });
 
-    expect(source).toContain("googletagmanager.com/gtag/js");
-    expect(source).toContain("send_page_view: false");
-    expect(source).toContain('"page_view"');
-    expect(source).toContain('"view_search_results"');
-    expect(source).toContain('"about_page_visit"');
-    expect(source).toContain('"professional_page_view"');
-    expect(source).toContain('"entry_article"');
-    expect(source).toContain("data-analytics-event");
-    expect(source).toContain("analyticsSource");
-    expect(source).toContain("analyticsFile");
-    expect(source).toContain("utm_campaign");
-    expect(source).toContain("useReportWebVitals");
-    expect(source).toContain("metric_rating");
-    expect(postViewTracker).toContain('"article_scroll_depth"');
-    expect(postViewTracker).toContain('"article_completion"');
+  it("seeds sanitized SDK context before loading the tag and suppresses the request referrer", () => {
+    const { document, gtag, scriptElement } = stubBrowser(
+      "https://example.test/search?q=private%40example.test#private-fragment",
+      "https://referrer.test/private-path?q=private%40example.test",
+    );
+
+    loadGoogleAnalytics(measurementId);
+    expect(gtag).toHaveBeenCalledWith("config", measurementId, expect.objectContaining({
+      page_path: "/search",
+      page_location: "https://example.test/search",
+      page_referrer: "https://referrer.test",
+      send_page_view: false,
+    }));
+    expect(document.head.append).toHaveBeenCalledWith(expect.objectContaining({
+      id: "google-analytics-src",
+      src: "https://www.googletagmanager.com/gtag/js?id=G-LOCALTEST",
+      referrerPolicy: "no-referrer",
+    }));
+    expect(gtag.mock.invocationCallOrder.at(-1)).toBeLessThan(document.head.append.mock.invocationCallOrder[0]);
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain("private");
+
+    document.getElementById.mockReturnValueOnce(scriptElement as never);
+    loadGoogleAnalytics(measurementId);
+    expect(document.head.append).toHaveBeenCalledOnce();
+  });
+
+  it("tracks query-page views without copying search, UTM, fragment, or title text", () => {
+    const { browser, events, gtag } = stubBrowser(
+      "https://example.test/search?q=private%40example.test&utm_term=private#private-fragment",
+      "https://example.test/search?q=private-previous",
+    );
+
+    trackGoogleAnalyticsNavigation(measurementId, "/search", browser.location.searchParams);
+    browser.location = new URL("https://example.test/about?q=private-about#private");
+    trackGoogleAnalyticsNavigation(measurementId, "/about", browser.location.searchParams);
+    browser.location = new URL("https://example.test/recruiters?q=private-recruiter");
+    trackGoogleAnalyticsNavigation(measurementId, "/recruiters", browser.location.searchParams);
+
+    expect(events().map(([, name, fields]) => [name, fields.page_path, fields.page_referrer])).toEqual([
+      ["page_view", "/search", "https://example.test"],
+      ["view_search_results", "/search", "https://example.test"],
+      ["page_view", "/about", "https://example.test/search"],
+      ["about_page_visit", "/about", "https://example.test/search"],
+      ["page_view", "/recruiters", "https://example.test/about"],
+      ["professional_page_view", "/recruiters", "https://example.test/about"],
+    ]);
+    expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/private|search_term|utm_|\?/);
+  });
+
+  it("keeps entry attribution for external referrers and sends only safe URL components", () => {
+    const { browser, events, gtag } = stubBrowser(
+      "https://example.test/blog/hello-world?q=private-location",
+      "https://referrer.test/private-path?private-search",
+    );
+
+    trackGoogleAnalyticsNavigation(measurementId, browser.location.pathname, browser.location.searchParams);
+    trackGoogleAnalyticsNavigation(measurementId, browser.location.pathname, browser.location.searchParams);
+
+    expect(events().map(([, name]) => name)).toEqual(["page_view", "entry_article", "page_view"]);
+    expect(events()[1][2]).toMatchObject({
+      article_path: "/blog/hello-world",
+      page_referrer: "https://referrer.test",
+    });
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain("private");
+  });
+
+  it.each(["javascript:private", "https://name:private@referrer.test/path", "private"])(
+    "omits an invalid referrer %s and buckets unknown paths",
+    (referrer) => {
+      const { events } = stubBrowser("https://example.test/private?q=secret", referrer);
+      trackGoogleAnalyticsNavigation(measurementId, "/private", new URLSearchParams("q=secret"));
+
+      expect(events()).toEqual([
+        ["event", "page_view", expect.objectContaining({
+          page_location: "https://example.test/404",
+          page_referrer: "",
+        })],
+      ]);
+    },
+  );
+
+  it("keeps approved click attribution without sending DOM text, private hrefs, or arbitrary metadata", () => {
+    const { events, gtag } = stubBrowser("https://example.test/search?q=private", "");
+
+    trackGoogleAnalyticsClick(measurementId, "https://www.linkedin.com/in/tgoliveira?private=1#private", {
+      analyticsEvent: "linkedin_cta_click",
+      analyticsComponent: "professional_contact",
+      analyticsSource: "recruiter_bottom",
+      analyticsLabel: "private label",
+      analyticsFile: "private file",
+    });
+    trackGoogleAnalyticsClick(measurementId, "https://example.test/blog/hello-world?private=1", {
+      analyticsEvent: "article_card_click",
+      analyticsArticleSlug: "private slug",
+      analyticsComponent: "invalid_private",
+    });
+    trackGoogleAnalyticsClick(measurementId, "https://external.test/private", {
+      analyticsEvent: "github_cta_click",
+      analyticsSource: "private source",
+    });
+    trackGoogleAnalyticsClick(measurementId, "https://example.test/search?private", {
+      analyticsEvent: "private_event",
+    });
+
+    expect(events()).toEqual([
+      ["event", "linkedin_cta_click", expect.objectContaining({
+        link_url: "https://www.linkedin.com/in/tgoliveira",
+        component: "professional_contact",
+        source: "recruiter_bottom",
+        page_location: "https://example.test/search",
+      })],
+      ["event", "article_card_click", expect.objectContaining({
+        link_url: "https://example.test/blog/hello-world",
+        article_slug: "hello-world",
+        component: undefined,
+      })],
+      ["event", "github_cta_click", expect.objectContaining({ link_url: undefined, source: undefined })],
+    ]);
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain("private");
+  });
+
+  it("sanitizes programmatic article and web-vitals event context", () => {
+    const { events, gtag } = stubBrowser("https://example.test/blog/hello-world?private=1", "");
+
+    trackGoogleAnalyticsArticleEvent(measurementId, "article_scroll_depth", {
+      scroll_depth: 50, article_slug: "private slug", search_term: "private search",
+      page_location: "private override",
+    });
+    trackGoogleAnalyticsArticleEvent(measurementId, "article_completion", { scroll_depth: "private depth" });
+    trackGoogleAnalyticsWebVitals(measurementId, {
+      name: "CLS", value: 0.02, delta: 0.02, id: "private id", entries: [],
+      rating: "good", navigationType: "navigate",
+    });
+
+    expect(events()).toEqual([
+      ["event", "article_scroll_depth", expect.objectContaining({
+        scroll_depth: 50,
+        article_slug: "hello-world",
+        page_location: "https://example.test/blog/hello-world",
+      })],
+      ["event", "CLS", expect.objectContaining({
+        metric_value: 0.02,
+        metric_rating: "good",
+        page_location: "https://example.test/blog/hello-world",
+      })],
+    ]);
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain("private");
   });
 });

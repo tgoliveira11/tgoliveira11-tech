@@ -1,3 +1,4 @@
+import { normalizePublicSiteOrigin } from "./site-origin";
 import type { BlogConfig } from "./blog-config";
 import type { PublicPostBundle } from "./public-posts.repository";
 import { getPublicSiteDescription, getPublicSiteTitle } from "./public-site-config";
@@ -13,7 +14,7 @@ function escapeXml(value: string): string {
 }
 
 export function buildRssXml(config: BlogConfig, bundles: PublicPostBundle[]): string {
-  const baseUrl = config.baseUrl.replace(/\/$/, "");
+  const baseUrl = normalizePublicSiteOrigin(config.baseUrl);
   const siteTitle = getPublicSiteTitle(config);
   const siteDescription = getPublicSiteDescription(config);
   const items = bundles
