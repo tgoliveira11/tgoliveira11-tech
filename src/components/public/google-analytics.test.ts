@@ -30,6 +30,7 @@ describe("Google Analytics public wiring", () => {
     expect(source).toContain('"page_view"');
     expect(source).toContain('"view_search_results"');
     expect(source).toContain('"about_page_visit"');
+    expect(source).toContain('"professional_page_view"');
     expect(source).toContain('"entry_article"');
     expect(source).toContain("data-analytics-event");
     expect(source).toContain("analyticsSource");

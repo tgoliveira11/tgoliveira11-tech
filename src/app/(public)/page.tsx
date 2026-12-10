@@ -10,11 +10,17 @@ import {
   getHomePagePosts,
   getHomePageTopics,
 } from "@/modules/public/public-posts.service";
-import { buildSiteMetadata } from "@/modules/public/seo";
+import { PROFESSIONAL_PROFILE } from "@/modules/public/professional-profile";
+import { buildPublicPageMetadata } from "@/modules/public/seo";
 
 export async function generateMetadata() {
   const config = await getBlogConfig();
-  return buildSiteMetadata(config);
+  const title = `${PROFESSIONAL_PROFILE.name} | ${PROFESSIONAL_PROFILE.headline}`;
+
+  return {
+    ...buildPublicPageMetadata(config, { title, description: PROFESSIONAL_PROFILE.summary, canonicalPath: "/" }),
+    title: { absolute: title },
+  };
 }
 
 export default async function HomePage() {

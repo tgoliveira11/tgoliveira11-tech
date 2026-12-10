@@ -1,3 +1,5 @@
+import { ABOUT_PAGE_PATH } from "./about-content";
+import { PROFESSIONAL_DATA_UPDATED_AT, PROFESSIONAL_PAGES } from "./professional-profile";
 import type { MetadataRoute } from "next";
 import type { BlogConfig } from "./blog-config";
 import { publicPostPath } from "@/modules/posts/slug";
@@ -18,6 +20,12 @@ export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitema
     { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/tags`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     { url: `${baseUrl}/categories`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
+    ...[ABOUT_PAGE_PATH, ...Object.values(PROFESSIONAL_PAGES).map(({ path }) => path)].map((path) => ({
+      url: `${baseUrl}${path}`,
+      lastModified: new Date(`${PROFESSIONAL_DATA_UPDATED_AT}T00:00:00.000Z`),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     { url: `${baseUrl}/search`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
   ];
 
@@ -57,6 +65,7 @@ Disallow: /api/account
 # AI-readable public content maps
 # ${baseUrl}/llms.txt
 # ${baseUrl}/llms-full.txt
+# ${baseUrl}/profile.json
 
 Sitemap: ${baseUrl}/sitemap.xml
 `;

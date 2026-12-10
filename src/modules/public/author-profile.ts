@@ -1,3 +1,5 @@
+import { CURRENT_ROLE, PROFESSIONAL_PROFILE, PUBLIC_IDENTITY_FACTS } from "./professional-profile";
+
 export type PublicProfileLink = {
   label: string;
   href: string;
@@ -5,13 +7,11 @@ export type PublicProfileLink = {
 
 /** Public author identity and profile links for the blog surface. */
 export const PUBLIC_AUTHOR_PROFILE = {
-  name: "Thiago Goulart de Oliveira",
-  fullName: "Thiago Goulart de Oliveira",
-  title: "Engineering Director",
-  location: "Santos, Brazil",
-  github: "https://github.com/tgoliveira11",
-  linkedIn: "https://www.linkedin.com/in/tgoliveira",
-  website: "https://www.tgoliveira11.tech",
+  name: PROFESSIONAL_PROFILE.name,
+  fullName: PROFESSIONAL_PROFILE.name,
+  title: CURRENT_ROLE.title,
+  location: `${PROFESSIONAL_PROFILE.location.city}, ${PROFESSIONAL_PROFILE.location.country}`,
+  ...PROFESSIONAL_PROFILE.profiles,
 } as const;
 
 export type HomeHeroHighlight = {
@@ -20,12 +20,12 @@ export type HomeHeroHighlight = {
 };
 
 export const HOME_HERO_CONTENT = {
-  eyebrow: "Engineering Director · AI Platforms · Cloud & Solution Architecture",
-  title: "Thiago Goulart de Oliveira",
-  subtitle:
-    "I write about building production AI systems, scalable architectures, engineering organizations, and technology-driven products.",
-  secondaryParagraph:
-    "The articles here focus on enterprise AI platforms, agentic systems, software and solution architecture, product engineering, technology strategy, and engineering leadership.",
+  eyebrow: PROFESSIONAL_PROFILE.headline,
+  title: PROFESSIONAL_PROFILE.name,
+  roleLine: `${CURRENT_ROLE.title} at ${CURRENT_ROLE.organization}`,
+  subtitle: PROFESSIONAL_PROFILE.summary,
+  secondaryParagraph: CURRENT_ROLE.summary,
+  facts: PUBLIC_IDENTITY_FACTS,
   highlights: [
     {
       title: "Enterprise AI Platforms",

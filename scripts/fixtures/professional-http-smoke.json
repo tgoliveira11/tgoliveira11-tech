@@ -1,0 +1,10 @@
+{
+  "htmlPages": ["/", "/about", "/experience", "/skills", "/projects", "/resume", "/recruiters", "/contact", "/open-source"],
+  "textRoutes": ["/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt", "/rss.xml"],
+  "profilePath": "/profile.json",
+  "experienceCount": 8,
+  "adminPath": "/admin",
+  "adminStatuses": [302, 303, 307, 308, 401, 403],
+  "allowedHosts": ["127.0.0.1", "localhost"],
+  "forbiddenPattern": "gmail\\.com|mailto:|Uruguay"
+}

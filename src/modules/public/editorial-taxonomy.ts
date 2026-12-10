@@ -1,16 +1,15 @@
+import { CURRENT_ROLE, PROFESSIONAL_PROFILE } from "./professional-profile";
 import type { Category } from "@/modules/categories/categories.types";
 import type { Post } from "@/modules/posts/posts.types";
 import { normalizeSlug } from "@/modules/posts/slug";
 import type { Tag } from "@/modules/tags/tags.types";
 
-export const SITE_NAME = "Thiago Goulart de Oliveira";
-export const PROFESSIONAL_HEADLINE =
-  "Engineering Director · AI Platforms · Cloud & Solution Architecture";
+export const SITE_NAME = PROFESSIONAL_PROFILE.name;
+export const PROFESSIONAL_HEADLINE = PROFESSIONAL_PROFILE.headline;
 export const SITE_INTRODUCTION =
   "I write about building production AI systems, scalable architectures, engineering organizations, and technology-driven products.";
-export const PROFESSIONAL_AUTHOR_TITLE = "Engineering Director";
-export const PROFESSIONAL_AUTHOR_SUMMARY =
-  "Thiago Goulart de Oliveira is an Engineering Director working across enterprise AI platforms, agentic systems, cloud architecture, product engineering, and engineering leadership.";
+export const PROFESSIONAL_AUTHOR_TITLE = CURRENT_ROLE.title;
+export const PROFESSIONAL_AUTHOR_SUMMARY = PROFESSIONAL_PROFILE.summary;
 export const LINKEDIN_CTA_LABEL = "Continue the discussion on LinkedIn.";
 
 export const EDITORIAL_CATEGORIES = [

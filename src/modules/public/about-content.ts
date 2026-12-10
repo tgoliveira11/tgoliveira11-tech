@@ -1,3 +1,4 @@
+import { CURRENT_ROLE, PROFESSIONAL_PROFILE } from "./professional-profile";
 import { PUBLIC_AUTHOR_PROFILE, PUBLIC_PROFILE_LINKS } from "./author-profile";
 
 /** Repo-specific About page content for tgoliveira11-tech. */
@@ -5,27 +6,25 @@ export const ABOUT_PAGE_PATH = "/about" as const;
 
 export const ABOUT_PROFILE_IMAGE = {
   src: "/images/about/thiago-oliveira.png",
-  alt: "Portrait of Thiago Goulart de Oliveira, Engineering Director.",
+  alt: "Portrait of Thiago Goulart de Oliveira.",
   width: 1122,
   height: 1402,
 } as const;
 
 export const ABOUT_PAGE_CONTENT = {
   metadata: {
-    title: "About Thiago Goulart de Oliveira | Engineering Director & AI Platform Leader",
-    description:
-      "Engineering Director with 24+ years of experience in enterprise AI platforms, solution architecture, cloud-native systems, product engineering, and engineering leadership.",
-    ogTitle: "Thiago Goulart de Oliveira — Engineering Director",
+    title: "About and professional background",
+    description: PROFESSIONAL_PROFILE.summary,
+    ogTitle: `${PROFESSIONAL_PROFILE.name} | ${PROFESSIONAL_PROFILE.headline}`,
     ogDescription:
       "Engineering leadership, enterprise AI platforms, cloud and solution architecture, product engineering, and technology strategy.",
   },
   hero: {
     eyebrow: "ABOUT",
     headline: "Engineering leadership grounded in architecture, product, and business.",
-    subheadline:
-      "I am an Engineering Director with 24+ years of experience across software engineering, solution architecture, product development, cloud platforms, entrepreneurship, and engineering management.",
-    location: "Based in Brazil. Working with distributed and international teams across the Americas.",
-    role: PUBLIC_AUTHOR_PROFILE.title,
+    subheadline: PROFESSIONAL_PROFILE.summary,
+    location: `${PUBLIC_AUTHOR_PROFILE.location}. ${PROFESSIONAL_PROFILE.availability.statement}.`,
+    role: `${CURRENT_ROLE.title} at ${CURRENT_ROLE.organization}`,
   },
   intro: [
     "I currently lead the architecture and engineering delivery of enterprise AI products, including conversational and agent-based systems that combine LLM orchestration, structured data, APIs, Text-to-SQL, and cloud-native deployment.",
@@ -37,7 +36,7 @@ export const ABOUT_PAGE_CONTENT = {
     paragraphs: [
       "My career has developed at the intersection of engineering, architecture, product, and business.",
       "I started as a software engineer, moved into solution architecture and project leadership, and later became Managing Director of a technology company and its B2B mobility product. That experience expanded my responsibilities beyond software: product strategy, operations, commercial priorities, fundraising, organizational growth, customer commitments, and the consequences of technical decisions.",
-      "I later returned to hands-on architecture and engineering consulting, designing cloud, integration, and data solutions across AWS, Azure, and Oracle Cloud Infrastructure. Today, I lead engineering work around enterprise AI platforms and agentic systems.",
+      "I later returned to architecture and engineering consulting, designing cloud, integration, and data solutions across AWS, Azure, Google Cloud Platform, and Oracle Cloud Infrastructure. Today, I lead engineering work around enterprise AI platforms and agentic systems.",
       "This path shaped how I approach technology leadership. I value technical depth, but I do not treat architecture as an isolated technical exercise. Systems must be secure, operable, financially responsible, understandable by the teams building them, and connected to a real business outcome.",
     ],
   },
@@ -45,7 +44,7 @@ export const ABOUT_PAGE_CONTENT = {
     {
       title: "Enterprise AI Platforms",
       description:
-        "Conversational AI, agentic systems, LLM orchestration, Text-to-SQL, governed enterprise data, evaluation, observability, and production reliability.",
+        "Conversational and agentic AI, LLM orchestration, Text-to-SQL, structured data, APIs, and production readiness.",
     },
     {
       title: "Engineering Leadership",
@@ -66,7 +65,7 @@ export const ABOUT_PAGE_CONTENT = {
   careerProgression: {
     heading: "A career built through multiple perspectives",
     sequence:
-      "Software Engineer -> Technical Lead -> Solutions Architect -> Project Manager -> Managing Director -> Senior Solutions Architect -> Engineering Director",
+      "Software Engineer -> Technical Lead -> Solutions Architect -> Project Manager -> Managing Director -> Senior Solutions Architect -> Engineering Lead",
     description:
       "Each role added a different operating context: building software, designing solutions, leading delivery, owning product and business consequences, and guiding engineering work across enterprise AI and architecture.",
   },
@@ -97,7 +96,7 @@ export const ABOUT_PAGE_CONTENT = {
       id: "cloud-data-delivery",
       title: "Cloud, data, and delivery",
       items: [
-        "AWS, Microsoft Azure, and Oracle Cloud Infrastructure",
+        "GCP, AWS, Microsoft Azure, and Oracle Cloud Infrastructure",
         "Cloud-native deployment",
         "Structured enterprise data",
         "Data governance",
@@ -162,14 +161,7 @@ export const ABOUT_PAGE_CONTENT = {
   },
   preview: {
     title: "About Thiago",
-    description:
-      "Engineering Director working across enterprise AI platforms, agentic systems, cloud architecture, product engineering, and engineering leadership.",
+    description: PROFESSIONAL_PROFILE.summary,
     ctaLabel: "View professional background",
   },
 } as const;
-
-export const ABOUT_SITEMAP_ENTRY = {
-  path: ABOUT_PAGE_PATH,
-  changeFrequency: "monthly" as const,
-  priority: 0.7,
-};

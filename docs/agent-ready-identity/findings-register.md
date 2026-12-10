@@ -1,0 +1,12 @@
+# Findings register
+
+| ID | Finding | Status |
+|----|---------|--------|
+| F1 | On 2026-12-10 the unchanged lockfile audited as 2 critical, 10 high, 14 moderate, 1 low (27). The minimum compatible upgrades left 3 high Zod findings inside Outpost 1.2.0 and secure-auth 0.5.0. | Cleared in the uncommitted tree. Outpost is exact `2.1.1` (Zod `4.6.7`). secure-auth is the Git source at `140a68792a96a19ddf2a17f2053679ad72f87bd9`, which already declares Zod 4, rebuilt locally with Zod `4.6.7` and peer Outpost `2.1.1`. The published `0.13.0` tarball still depends on Zod 3 and was not installed. On Node 20.20.2, `npm audit` and `npm audit --omit=dev` both report 0. `audit-after.json` keeps the earlier 3-high result. `audit-final.json` is the cleared result. |
+| F2 | Production home and About canonical and `og:url` use `https://tgoliveira11.tech`. The www entry returned HTTP 200. Sitemap, robots, and `llms.txt` in the saved production responses also use the apex host. | Recorded. Repository origin preserved. Deployed `baseUrl` not changed. |
+| F3 | Previous public copy said Engineering Director and Santos. The résumé says Engineering Lead and São Paulo. | Corrected in the uncommitted diff. |
+| F4 | PDF résumé and any email address on it remain outside the repo and outside routes. | Blocked on owner review. |
+| F5 | OpenAI Web Search baseline, 2026-12-10. The seven exact `ANONYMOUS_DISCOVERY_QUERIES` were run one at a time. Locale was not exposed. Answers were short. The full name and the domain appeared in 0/7 exposed result sets. No citation of this site. Rank and factual accuracy were not measurable from those responses. | Observed baseline only. It does not show that this uncommitted diff changes live rankings. Re-run after deployment and indexing. Local `matchDiscoveryTerms` remains term presence, not a rank. |
+| F6 | Public READMEs for PostForge, tgoliveira11-tech, and next-secure-auth-starter were reviewed via GitHub on 2026-12-10. The third README identifies that repository as the secure-auth monorepo with a reference consumer-demo. | Descriptions, usage, and evidence updated. `liveMetadataChecked` stays false: stars, license, and commit metadata were not re-fetched. |
+| F7 | `formatYearMonth` initially read the month as the year because the regular expression did not capture the year. | Fixed. Test expects `Jan 2025`. |
+| F8 | Codex draft JSON-LD used ProfilePage, while `seo.test.ts` still expected a top-level Person and the title Engineering Director. | Test updated to ProfilePage and the résumé job title. |

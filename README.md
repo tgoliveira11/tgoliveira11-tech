@@ -8,7 +8,7 @@ This repository powers Thiago Goulart de Oliveira's professional website and tec
 
 The site has three primary objectives:
 
-1. Present Thiago's current professional positioning as an Engineering Director.
+1. Present Thiago's current role as Engineering Lead - AI Platforms & Agentic Systems at TELUS Digital, with Engineering Leader / Engineering Management as the public positioning. Director-level titles are role interests, not the current job title.
 2. Publish practical, evidence-based technical and leadership content.
 3. Provide hiring managers, recruiters, engineers, and technology leaders with a clear view of his experience, thinking, and selected work.
 
@@ -81,12 +81,12 @@ These strategic articles are published on the public site:
 
 | Area | Implementation |
 |---|---|
-| Application framework | Next.js 16.2.11 App Router with React 19.2.4 |
+| Application framework | Next.js 16.4.5 App Router with React 19.2.4 |
 | Language | TypeScript 5.9.3 |
 | Package manager | npm with `package-lock.json`; CI installs with `npm ci` |
 | Content model | PostgreSQL with Drizzle ORM; DB-backed posts, revisions, categories, tags, assets, redirects, analytics, and blog settings |
 | Styling | Tailwind CSS 4.3.3 via `@tailwindcss/postcss`, global design tokens in `src/app/globals.css`, plus secure-auth and Outpost package styles |
-| Authentication | `@tgoliveira/secure-auth` 0.5.0, NextAuth integration, app-specific cookies, 2FA/passkey-capable account surfaces, and admin authorization |
+| Authentication | Local secure-auth build from `next-secure-auth-starter` commit `140a68792a96a19ddf2a17f2053679ad72f87bd9`, Outpost 2.1.1, NextAuth integration, app-specific cookies, 2FA/passkey-capable account surfaces, and admin authorization |
 | Analytics | Google Analytics 4 measurement `G-XJ5W80DYKL` on public routes plus DB-backed post-view analytics |
 | SEO | Next metadata, canonical URLs, Open Graph/Twitter metadata, BlogPosting/Website/Person/Breadcrumb JSON-LD, dynamic sitemap, robots, RSS, and AI-readable `llms.txt` endpoints |
 | Deployment | Documented Vercel deployment with managed PostgreSQL, Neon production notes, Vercel Blob support, and manual database migrations |

@@ -39,17 +39,25 @@ Defined in `package.json`:
 | --- | --- |
 | `esbuild@^0.28.1` | Patches GHSA-67mh-4wv8-2f99 and GHSA-gv7w-rqvm-qjhr. `drizzle-kit@0.31.10` still bundles older esbuild transitively. |
 | `drizzle-kit → @esbuild-kit/esm-loader → tsx` | Removes deprecated `@esbuild-kit/*` chain ([drizzle-orm#4852](https://github.com/drizzle-team/drizzle-orm/issues/4852)). Upstream fix lands in `drizzle-kit@beta` (Drizzle v1). |
-| `postcss@^8.5.10` | Patches GHSA-qx2v-qp2m-jg93. Next.js 16.2.x still vendors `postcss@8.4.31`; fixed in Next 16.3+ preview/canary. Override is build-time only. |
+| `postcss@^8.5.23` | Kept. Next.js 16.4.5 already depends on `postcss@8.5.23`. |
+| `sharp@0.35.5` | Smallest 0.35 release outside the audited range below 0.35.5. |
 | `uuid@^11.1.1` | Patches GHSA-w5hq-g745-h8pq. `next-auth@4.24.14` still depends on `uuid@^8.3.2`. |
+| `js-yaml@4.3.2`, `cross-spawn@7.1.2`, `source-map-js@1.2.2`, `baseline-browser-mapping@2.11.0`, `browserslist@4.28.7`, `vite@8.1.6`, `@simplewebauthn/server@13.3.2` | Smallest patched versions inside the ranges already accepted by their parents. |
+| `undici@6.29.1` under `@vercel/blob`, `undici@7.30.1` under `cheerio` | Keeps the two major lines separate. |
+| `css-what@8.1.0` under `cheerio` | No patched 6.x release. Validated with the existing Cheerio tests and the local HTTP smoke. Cheerio was not downgraded. |
+| `typescript-eslint@8.73.0` and `minimatch@11.0.10` | 8.73.0 is the first 8.x release that accepts Minimatch 11. 11.0.10 is the first 11.0 release outside 11.0.6–11.0.9. |
+| `brace-expansion@1.1.21` below 1.1.21, and `@5.0.12` below 5.0.12 | Patches the 1.x copy. Minimatch 11.0.10 resolved Brace Expansion 5.1.4 through its own `^5.0.12` range. |
 
 Remove overrides when upstream packages ship fixed versions on the versions PostForge uses.
 
 ## Updating `@tgoliveira/secure-auth`
 
-1. Check peer dependencies in the new release (`drizzle-orm`, `next`, `next-auth`, `react`).
-2. Bump the package version in `package.json`.
-3. Align peers (for example `drizzle-orm@^0.45.2` for `0.1.10-internal`).
-4. Run `npm install` (no `--legacy-peer-deps`).
+The app depends on `file:vendor/secure-auth`, not the published npm tarball. Provenance is `vendor/secure-auth/PROVENANCE.md`.
+
+1. Replace that directory from a pinned commit of `packages/secure-auth` in `next-secure-auth-starter`. Keep `LICENSE` and update `PROVENANCE.md`.
+2. Keep Zod at an exact `>=4.6.6` release and the Outpost peer on the exact Outpost version this app installs.
+3. Do not commit `vendor/secure-auth/dist`. `npm run dev`, `npm run db:generate`, `npm run db:studio`, and the validate scripts build it.
+4. Run `npm install` so the root lockfile records the toolchain (`tsup`, `@types/qrcode`) and the package dependencies.
 5. Run the validation commands above.
 6. Smoke-test login, register, and `/admin` access.
 
