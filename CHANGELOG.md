@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Resolve private Blob OIDC credentials from the current Vercel Function request so managed assets can be delivered in production.
+
 - Align public metadata, discovery files, and redirects on the production `www` origin. Redirect archive pages beyond the available results to the last page.
 - Make the public skip link, mobile menu name, and article cover labels work with keyboard and assistive technology navigation. Track recruiter links consistently and distinguish the two LinkedIn placements on the recruiter page.
 - Measure scroll milestones and completion against the article body after downward scrolling begins.

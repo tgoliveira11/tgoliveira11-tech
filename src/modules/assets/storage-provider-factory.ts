@@ -1,9 +1,9 @@
+import { getVercelOidcTokenSync } from "@vercel/oidc";
 import {
   readBlobReadWriteToken,
   readEnv,
   readBlobStoreId,
   readUploadProvider,
-  readVercelOidcToken,
   type UploadProviderName,
 } from "@/lib/env";
 import { LocalStorageProvider } from "./local-storage-provider";
@@ -33,10 +33,10 @@ export function createStorageProvider(providerName?: UploadProviderName): Storag
 }
 
 export function createBlobStorageProvider(access: "public" | "private") {
-  const oidcToken = readVercelOidcToken();
   const storeId = access === "private" ? readEnv("BLOB_PRIVATE_STORE_ID") : readBlobStoreId();
-  if (oidcToken && storeId) {
-    return new VercelBlobStorageProvider({ oidcToken, storeId }, access);
+  if (storeId) {
+    const oidcToken = resolveOidcToken();
+    if (oidcToken) return new VercelBlobStorageProvider({ oidcToken, storeId }, access);
   }
 
   const token = access === "private"
@@ -51,4 +51,13 @@ export function createBlobStorageProvider(access: "public" | "private") {
       ? "Vercel Blob credentials are required for uploads: set BLOB_PRIVATE_STORE_ID with Vercel OIDC or BLOB_PRIVATE_READ_WRITE_TOKEN"
       : "Legacy public Vercel Blob credentials are unavailable"
   );
+}
+
+function resolveOidcToken(): string | undefined {
+  try {
+    return getVercelOidcTokenSync().trim() || undefined;
+  } catch {
+    // Outside a Vercel request, use only the explicitly configured store-specific fallback.
+    return undefined;
+  }
 }

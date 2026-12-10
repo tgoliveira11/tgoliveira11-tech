@@ -73,6 +73,7 @@
     "@tgoliveira/outpost": "2.1.1",
     "@tgoliveira/secure-auth": "file:vendor/secure-auth",
     "@vercel/blob": "^2.4.0",
+    "@vercel/oidc": "5.1.0",
     "@vercel/speed-insights": "^2.0.0",
     "cheerio": "^1.2.0",
     "drizzle-orm": "^0.45.2",

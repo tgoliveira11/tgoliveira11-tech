@@ -12,7 +12,7 @@ New assets store an application URL such as `/api/assets/posts/{postId}/{uuid}-p
 |---|---|---|
 | `UPLOAD_PROVIDER` | `local` | `vercel-blob` |
 | Upload location | `UPLOAD_LOCAL_DIR`, default `./storage/uploads` | Dedicated private Blob store |
-| OIDC | — | `BLOB_PRIVATE_STORE_ID` with runtime `VERCEL_OIDC_TOKEN` |
+| OIDC | — | `BLOB_PRIVATE_STORE_ID` with Vercel Function request OIDC |
 | Token fallback | — | `BLOB_PRIVATE_READ_WRITE_TOKEN` |
 | Metadata provider | `local` | `vercel-blob-private` |
 

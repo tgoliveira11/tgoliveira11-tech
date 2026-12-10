@@ -13,7 +13,6 @@ import {
   readUploadMaxFileSizeBytes,
   readUploadProvider,
   readUploadPublicBaseUrl,
-  readVercelOidcToken,
   requireEnv,
 } from "@/lib/env";
 
@@ -150,12 +149,10 @@ describe("upload configuration readers", () => {
     process.env.UPLOAD_PROVIDER = "vercel-blob";
     process.env.BLOB_READ_WRITE_TOKEN = "token";
     process.env.BLOB_STORE_ID = "store-1";
-    process.env.VERCEL_OIDC_TOKEN = "oidc-token";
 
     expect(readUploadProvider()).toBe("vercel-blob");
     expect(readBlobReadWriteToken()).toBe("token");
     expect(readBlobStoreId()).toBe("store-1");
-    expect(readVercelOidcToken()).toBe("oidc-token");
   });
 
   it("ignores the masked value emitted by Vercel CLI pulls", () => {
