@@ -72,3 +72,29 @@ test("builds when the last deployed commit is missing from a shallow clone", (t)
   assert.equal(decide(undefined, clone), 1);
   assert.equal(decide("", clone), 1);
 });
+
+test("ignores a PostForge lock update alone or with internal Markdown", (t) => {
+  const { commit, decide } = fixture(t);
+  commit({ "postforge.lock.json": '{"version":"v0.1.7"}' });
+  assert.equal(decide(), 0);
+  commit({ "docs/workflow.md": "Updated sync procedure" });
+  assert.equal(decide(), 0);
+});
+
+test("builds when an app change precedes a PostForge lock update", (t) => {
+  const { commit, decide } = fixture(t);
+  commit({ "src/app.ts": "unshipped application change" });
+  commit({ "postforge.lock.json": '{"version":"v0.1.7"}' });
+  assert.equal(decide(), 1);
+});
+
+test("builds unrelated policy and dependency lockfile edits", (t) => {
+  const { commit, decide } = fixture(t);
+  const policyChange = commit({
+    "postforge.lock.json": '{"version":"v0.1.7"}',
+    "scripts/vercel-ignore-build.mjs": "// unrelated policy change",
+  });
+  assert.equal(decide(), 1);
+  commit({ "package-lock.json": "{}" });
+  assert.equal(decide(policyChange), 1);
+});

@@ -67,20 +67,23 @@ release scope. Record partial or unavailable GitHub coverage in the deploy
 handoff. The [curation procedure](docs/open-source-portfolio.md) includes the
 candidate scan and the fallback when custom agents are unavailable.
 
-### Vercel builds for documentation-only changes
+### Vercel builds for internal documentation and PostForge sync metadata
 
 [`vercel.json`](vercel.json) runs the
 [Ignored Build Step script](scripts/vercel-ignore-build.mjs). Preview builds
 remain skipped. For production, the script skips a build only when every
 changed path since the last successful deployment is `AGENTS.md`, `README.md`,
-`CONTRIBUTING.md`, or a Markdown file under `docs/`.
+`CONTRIBUTING.md`, a Markdown file under `docs/`, or `postforge.lock.json`. The policy installation
+merge has an exception bound to the exact deployed parent and file set. Until
+the next successful deployment, the comparison starts from that metadata-only
+merge so its policy files do not trigger later lock-only builds.
 
 The baseline is Vercel's `VERCEL_GIT_PREVIOUS_SHA`. Comparing against that
 deployment keeps earlier unshipped changes in scope, even if the latest merge
-only touches documentation. A mixed diff or an unavailable baseline follows
+only touches documentation or the PostForge lockfile. A diff with production changes or an unavailable baseline follows
 the normal build path.
 
-Keep automatic builds enabled for documentation-only merges. GitHub CI still
+Keep automatic builds enabled for documentation and PostForge lock-only merges. GitHub CI still
 runs. After merging, check the Vercel status for the exact merge commit and
 confirm it reports **Canceled by Ignored Build Step**. The rule can also be
 tested locally with `node --test scripts/vercel-ignore-build.test.mjs`.
