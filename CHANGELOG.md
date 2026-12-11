@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Keep Secure Auth database diagnostics out of the public health response and enforce the configuration override allowlist when loading saved overrides.
+
+### Fixed
+
+- Harden local smoke requests and Secure Auth build and test fixtures.
+
 ## [0.1.4] - 2026-12-11
 
 ### Fixed
