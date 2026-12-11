@@ -23,7 +23,9 @@ maintainer still reviews whether the decision and the exported diff are correct.
 
 The [sync workflow](../.github/workflows/sync-upstream.yml) checks the latest
 stable PostForge release every day at 12:23 UTC, on manual dispatch, and on a
-`postforge-release` repository dispatch. It fetches only that upstream tag
+`postforge-release` repository dispatch. A versioned notification tag
+(`postforge-release/vX.Y.Z`) provides a second trigger when GitHub accepts
+the dispatch without starting Actions. It fetches only that upstream tag
 without overwriting local tags and processes the exact commit. The update uses
 a three-way patch from the locked commit and requires the release manifest
 and consumer allowlist to agree on every exported path. It opens or updates
