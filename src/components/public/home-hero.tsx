@@ -14,7 +14,7 @@ export function HomeHero({ primaryPostsHref }: { primaryPostsHref: string }) {
           I lead teams building agentic systems for production.
         </p>
         <p className="editorial-muted">
-          {CURRENT_ROLE.title} at <strong>{CURRENT_ROLE.organization}</strong>.
+          {CURRENT_ROLE.title}.
         </p>
         <div className="editorial-actions">
           <Link href="/projects" className="editorial-button editorial-button-primary"
