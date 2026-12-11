@@ -52,16 +52,15 @@ Remove overrides when upstream packages ship fixed versions on the versions Post
 
 ## Updating `@tgoliveira/secure-auth`
 
-The app depends on `file:vendor/secure-auth`, not the published npm tarball. Provenance is `vendor/secure-auth/PROVENANCE.md`.
+The site pins the published `@tgoliveira/secure-auth@0.13.1` npm tarball.
+The root lockfile records the registry URL and integrity. Site-specific auth
+configuration, templates, routes, and Outpost integration live in the app.
 
-1. Replace that directory from a pinned commit of `packages/secure-auth` in `next-secure-auth-starter`. Keep `LICENSE` and update `PROVENANCE.md`.
-2. Keep Zod at an exact `>=4.6.6` release and the Outpost peer on the exact Outpost version this app installs.
-3. Do not commit `vendor/secure-auth/dist`. `npm run dev`, `npm run db:generate`, `npm run db:studio`, and the validate scripts build it.
-4. Run `npm install` so the root lockfile records the toolchain (`tsup`, `@types/qrcode`) and the package dependencies.
-5. Run the validation commands above.
-6. Smoke-test login, register, and `/admin` access.
-
-Auth logic lives in the package — do not reimplement it in PostForge.
+For future upgrades, pin the published version, review its release notes and
+peer requirements, and run the validation and audit commands above. Check
+Drizzle schema drift and smoke-test login, registration, and unauthenticated
+admin access. Migration `0007_secure_auth_013_outpost_2.sql` already covers the
+auth schema used by version 0.13.1.
 
 ## Peer dependency conflicts
 
