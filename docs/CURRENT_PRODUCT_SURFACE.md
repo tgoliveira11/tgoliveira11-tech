@@ -178,7 +178,7 @@ API security env vars: see [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md).
 | `ci.yml` → job `validate` | push/PR `main` | shipped, includes HTTP smoke against seeded disposable PostgreSQL |
 | `branch-name.yml` | PR `main` | shipped |
 | `release.yml` | manual `workflow_dispatch` | shipped |
-| `sync-upstream.yml` | weekly + manual | shipped |
+| `postforge-release-sync.yml` | release notification, daily polling, and manual | shipped |
 | `codeql.yml`, `gitleaks.yml`, `semgrep.yml`, `dependency-review.yml`, `zap-baseline.yml` | various | shipped |
 
 ---
