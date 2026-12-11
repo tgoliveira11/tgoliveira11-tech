@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Use the official Secure Auth 0.13.1 npm package while retaining the site's authentication configuration and existing database schema.
+
+### Security
+
 - Keep Secure Auth database diagnostics out of the public health response and enforce the configuration override allowlist when loading saved overrides.
 
 ### Fixed

@@ -3,8 +3,6 @@
 # dependencies
 /node_modules
 vendor/**/node_modules
-vendor/secure-auth/dist/
-vendor/secure-auth/.cache/
 /.pnp
 .pnp.*
 .yarn/*
