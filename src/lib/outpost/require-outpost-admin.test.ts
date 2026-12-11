@@ -33,7 +33,7 @@ describe("requireOutpostAdmin", () => {
   it("throws when session is missing", async () => {
     getServerSessionMock.mockResolvedValue(null);
 
-    await expect(requireOutpostAdmin(new Request("http://localhost"))).rejects.toThrow(
+    await expect(requireOutpostAdmin()).rejects.toThrow(
       /Authentication required/
     );
     expect(bootstrapMock).toHaveBeenCalled();
@@ -42,7 +42,7 @@ describe("requireOutpostAdmin", () => {
   it("throws when session user has no id", async () => {
     getServerSessionMock.mockResolvedValue({ user: { email: "a@b.com" } });
 
-    await expect(requireOutpostAdmin(new Request("http://localhost"))).rejects.toThrow(
+    await expect(requireOutpostAdmin()).rejects.toThrow(
       /Authentication required/
     );
   });
@@ -51,7 +51,7 @@ describe("requireOutpostAdmin", () => {
     getServerSessionMock.mockResolvedValue({ user: { id: "u1", email: "a@b.com" } });
     isAuthorizedAdminMock.mockResolvedValue(false);
 
-    await expect(requireOutpostAdmin(new Request("http://localhost"))).rejects.toThrow(
+    await expect(requireOutpostAdmin()).rejects.toThrow(
       /Admin access required/
     );
   });
@@ -61,7 +61,7 @@ describe("requireOutpostAdmin", () => {
       user: { id: "admin-1", email: "admin@example.com", role: "admin" },
     });
 
-    await expect(requireOutpostAdmin(new Request("http://localhost"))).resolves.toEqual({
+    await expect(requireOutpostAdmin()).resolves.toEqual({
       actor: "admin-1",
     });
   });

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-11
+
+### Fixed
+
+- Align release preparation and recovery with PostForge, and harden the theme bootstrap and test fixtures.
+
 ### Added
 
 - Attribute Open source portfolio clicks to the repository selected in GA4.
@@ -52,7 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep new draft uploads behind authenticated editor access and serve them publicly only while their owning post is published.
 - Exclude raw search text and unsafe referral URLs from GA4 reporting. Enable GA4 only after configuring the property for manual collection.
 - Reduce first-party post-view referrers to origins and stop persisting browser and OS version details while retaining existing report dimensions.
-- Patched dependency advisories with the smallest compatible versions, starting at Next.js 16.4.5. Outpost is pinned to `2.1.1` and Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2053679ad72f87bd9` from `next-secure-auth-starter` (`packages/secure-auth`), because the published `0.13.0` tarball still depends on Zod 3. `dist/` is gitignored and built by `scripts/build-secure-auth.mjs` before `dev`, `db:generate`, `db:studio`, `typecheck`, test, and `build`. Full and production `npm audit` then report 0 findings. `npm audit fix --force` was not used.
+- Patched dependency advisories with the smallest compatible versions, starting at Next.js 16.4.5. Outpost is pinned to `2.1.1` and
+
+Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2053679ad72f87bd9` from `next-secure-auth-starter` (`packages/secure-auth`), because the published `0.13.0` tarball still depends on Zod 3. `dist/` is gitignored and built by `scripts/build-secure-auth.mjs` before `dev`, `db:generate`, `db:studio`, `typecheck`, test, and `build`. Full and production `npm audit` then report 0 findings. `npm audit fix --force` was not used.
 
 - Recorded the reviewed PostForge `0.1.2` ancestry without replacing the blog's site-specific SEO, analytics, authentication, branding, and content implementations, allowing future upstream sync runs to compare only new template commits.
 - Prefer short-lived Vercel OIDC credentials for Blob uploads and deletes while retaining `BLOB_READ_WRITE_TOKEN` as a compatibility fallback.
@@ -152,8 +160,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Local dev on port `3011`; Docker Postgres on host port `5434`.
 - Upstream sync from [tgoliveira11/postforge](https://github.com/tgoliveira11/postforge).
 
-[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.1.4...HEAD
 [0.1.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.2
 [0.1.3]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.3
+[0.1.4]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.4

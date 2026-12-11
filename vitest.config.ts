@@ -4,7 +4,9 @@ import path from "node:path";
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "scripts/prepare-release.test.mjs"],
+    // Release tests temporarily rewrite metadata in the working tree.
+    fileParallelism: false,
     setupFiles: ["./vitest.setup.ts"],
     coverage: {
       provider: "v8",

@@ -100,11 +100,11 @@ import {
   resolveImportUserId,
 } from "./github-pages-writer";
 
-const tempFiles: string[] = [];
+const tempDirectories: string[] = [];
 
 afterEach(() => {
-  for (const filePath of tempFiles.splice(0)) {
-    fs.rmSync(filePath, { force: true });
+  for (const filePath of tempDirectories.splice(0)) {
+    fs.rmSync(filePath, { recursive: true, force: true });
   }
 });
 
@@ -259,9 +259,10 @@ describe("github-pages writer", () => {
   });
 
   it("uploads local images through the asset service", async () => {
-    const imagePath = path.join(os.tmpdir(), `postforge-writer-image-${Date.now()}.png`);
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "postforge-writer-image-"));
+    tempDirectories.push(directory);
+    const imagePath = path.join(directory, "fixture.png");
     fs.writeFileSync(imagePath, "fake-image", "utf8");
-    tempFiles.push(imagePath);
 
     const writer = createDatabaseImportWriter("user-1");
     const result = await writer.uploadLocalImage({

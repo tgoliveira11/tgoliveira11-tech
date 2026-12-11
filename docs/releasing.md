@@ -44,64 +44,32 @@ The release workflow enforces all three in one run, or completes missing pieces 
 **File:** `.github/workflows/release.yml`  
 **Trigger:** Actions → **Release** → **Run workflow**
 
-### Inputs
+### Publishing with a protected main branch
 
-| Input | Description |
-|-------|-------------|
-| `version` | `auto` (default), `patch`, `minor`, `major`, or exact `X.Y.Z` |
-| `recovery` | `true` to retry tag/release for current `VERSION` without bump |
+The Release workflow uses the PostForge version rules. Its `version` input
+accepts `auto` (the default), `patch`, `minor`, `major`, or an exact `X.Y.Z`.
+An empty `[Unreleased]` with `auto` reuses the current version and completes
+a missing tag or GitHub Release.
 
-### New release (normal path)
+1. Confirm `[Unreleased]` has notes and the intended code has passed CI.
+2. Prepare the version in a release branch with
+   `node scripts/prepare-release.mjs --bump patch`. Review the version,
+   package metadata and changelog in a PR.
+3. After the metadata PR is merged and CI passes, dispatch **Release** on
+   `main` with `version: auto`. The workflow creates the annotated tag and
+   the GitHub Release for the already prepared version.
+4. Verify that the tag points to the intended commit and the GitHub Release
+   contains the corresponding changelog section.
 
-1. Ensure `## [Unreleased]` in `CHANGELOG.md` has notes for this release.
-2. Merge all PRs to `main`.
-3. Run workflow with `recovery: false` and desired `version` bump.
-4. Workflow:
-   - Runs `scripts/prepare-release.mjs` (reads `[Unreleased]`, bumps `VERSION`, rolls changelog, syncs `package.json`).
-   - If files changed: commits `chore(release): X.Y.Z` to `main` as `github-actions[bot]`.
-   - Creates annotated tag `vX.Y.Z` and pushes it.
-   - Creates GitHub Release **tgoliveira11-tech X.Y.Z** with notes from `## [X.Y.Z]` (fallback: `--generate-notes`).
+For an unprotected branch configuration, the workflow can also prepare
+and commit new metadata itself. Keep the site deployment procedure
+separate from recording a version.
 
-### Recovery mode
-
-Use when a previous release run failed **after** the version bump commit but **before** tag or GitHub Release was created.
-
-1. Confirm `VERSION` already reflects the intended release.
-2. Ensure `## [Unreleased]` is **empty** (content already rolled to `## [X.Y.Z]`).
-3. Run workflow with **`recovery: true`**.
-4. Workflow reuses current `VERSION`, skips bump, creates missing tag and/or GitHub Release.
-
-### Fail-fast cases
-
-| Situation | Result |
-|-----------|--------|
-| `patch` / `minor` / `major` / `X.Y.Z` with empty `[Unreleased]` | Workflow fails with clear message — use recovery or add notes |
-| Recovery with non-empty `[Unreleased]` | Fails — use normal release |
-| Invalid `VERSION` or changelog structure | Fails in `prepare-release.mjs` |
-
----
-
-## Local dry-run
+For a read-only preview, run:
 
 ```bash
-# Inspect what auto-bump would pick (does not write files in recovery)
-node scripts/prepare-release.mjs --bump auto
-
-# Extract notes for an existing version section
-node scripts/prepare-release.mjs extract-notes 0.1.0
+node scripts/prepare-release.mjs --bump auto --dry-run
 ```
-
-> Local `prepare-release.mjs` **writes files** on a normal (non-recovery) run. Use a throwaway branch or revert afterward.
-
----
-
-## First release bootstrap
-
-If `VERSION` is `0.1.0` but no `v0.1.0` tag exists:
-
-1. Ensure `CHANGELOG.md` has `## [0.1.0] - YYYY-MM-DD`.
-2. Leave `## [Unreleased]` with only the new infrastructure notes (or empty).
-3. Run **recovery** to create `v0.1.0` tag + GitHub Release, **or** run a normal `0.1.1` release after filling `[Unreleased]`.
 
 ---
 
