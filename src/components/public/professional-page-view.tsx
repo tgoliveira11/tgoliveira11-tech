@@ -361,12 +361,15 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
           <div className="flex flex-wrap gap-3">
             <a
               href="https://calendar.app.google/2A6jcwsf55462cQS9"
+              target="_blank"
+              rel="noopener"
               className="editorial-button editorial-button-primary"
               data-analytics-event="recruiter_booking_click"
               data-analytics-component="professional_contact"
               data-analytics-source="recruiter_top"
             >
               Book a 27-minute intro <span aria-hidden="true">↗</span>
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
             <a href={PROFESSIONAL_PROFILE.profiles.linkedIn} className="editorial-button editorial-button-secondary"
               data-analytics-event="linkedin_cta_click" data-analytics-component="professional_contact"
