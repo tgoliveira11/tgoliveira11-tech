@@ -54,6 +54,9 @@ jobs:
       - name: Test Vercel build-skip rules
         run: node --test scripts/vercel-ignore-build.test.mjs
 
+      - name: Test PostForge release synchronization
+        run: node --test scripts/postforge-sync.test.mjs
+
       - name: Install dependencies
         run: npm ci
 

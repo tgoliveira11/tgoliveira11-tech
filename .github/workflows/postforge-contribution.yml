@@ -1,0 +1,32 @@
+name: PostForge contribution decision
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  postforge-decision:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a disposition for candidate shared paths
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          PR=$(jq -r '.pull_request.number' "$GITHUB_EVENT_PATH")
+          PATHS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
+            --jq '.[] | (.filename, .previous_filename // empty)')
+          if ! grep -E '^(src/(lib|modules)/|scripts/(postforge/|vercel-ignore-build\.mjs$))' <<< "$PATHS" >/dev/null; then
+            exit 0
+          fi
+          if ! jq -er '.pull_request.body // ""' "$GITHUB_EVENT_PATH" \
+            | grep -E '^PostForge: (local|already-shared|candidate)([[:blank:]]+-[[:blank:]]+[^[:space:]].*)?[[:space:]]*$' >/dev/null; then
+            echo '::error::Add PostForge: local, PostForge: already-shared, or PostForge: candidate to the PR description.'
+            exit 1
+          fi
