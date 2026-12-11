@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { get } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import fixture from "./fixtures/professional-http-smoke.json" with { type: "json" };
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const fixture = JSON.parse(readFileSync(path.join(root, "scripts/fixtures/professional-http-smoke.json"), "utf8"));
 const args = process.argv.slice(2);
 const seeded = args.includes("--seeded");
 const base = args.find((arg) => arg !== "--seeded") ?? "http://127.0.0.1:3011";
