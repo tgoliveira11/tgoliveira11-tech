@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Lead the About page actions with case studies and articles, followed by LinkedIn and GitHub links.
+
 - Shorten the home hero role line to the job title.
 
 - Lead the homepage with engineering leadership, make article and navigation destinations explicit, and surface the résumé beside recruiter contact actions.

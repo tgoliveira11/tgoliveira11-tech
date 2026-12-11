@@ -22,7 +22,8 @@ This site uses the existing GA4 public integration and does not add a second pag
 | `home_explore_work_click` | Home hero primary CTA | `component`, `link_url` |
 | `home_featured_insight_click` | Featured Insight card/title/read link | `component`, `article_slug`, `link_url` |
 | `about_cta_click` | Home hero About CTA | `component`, `link_url` |
-| `about_work_cta_click` | About page work CTA | `component`, `link_url` |
+| `about_cta_click` | About hero articles CTA to /blog | `component`, `link_url` |
+| `about_work_cta_click` | About hero case studies CTA to /projects. Before this change it pointed to /blog. | `component`, `link_url` |
 | `about_selected_work_click` | About selected work article card | `component`, `article_slug`, `link_url` |
 | `linkedin_cta_click` | LinkedIn CTA in hero, About, footer, or professional pages | `component`, `link_url`, `source` on Recruiters (`recruiter_top` or `recruiter_bottom`) |
 | `professional_page_view` | View of `/experience`, `/skills`, `/projects`, `/resume`, `/recruiters`, `/open-source`, or `/contact` | `page_location`, `page_path` |
