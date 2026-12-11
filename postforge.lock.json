@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "source": "tgoliveira11/postforge",
-  "version": "v0.1.6",
-  "sha": "f391b0a6222eef448bf21861f6407e80fbb6e421",
+  "version": "v0.1.7",
+  "sha": "d4a2ab1a04c1d440e56b6e9b3175966cfa944e36",
   "allowedPaths": [
     "scripts/postforge/docs-only.mjs"
   ]
