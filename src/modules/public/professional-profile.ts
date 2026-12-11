@@ -9,12 +9,14 @@
  * facts change.
  */
 
+import { OPEN_SOURCE_PROJECTS, type OpenSourceProject } from "./open-source-portfolio";
 import { CANONICAL_ORIGIN, normalizePublicSiteOrigin } from "./site-origin";
 
+export { OPEN_SOURCE_PROJECTS } from "./open-source-portfolio";
 export { CANONICAL_ORIGIN as CONFIGURED_SITE_ORIGIN } from "./site-origin";
 export const PROFILE_JSON_PATH = "/profile.json";
 export const PROFESSIONAL_SCHEMA_VERSION = "1.0.0";
-export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-10";
+export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-11";
 
 const YEAR_MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
@@ -103,18 +105,6 @@ export type ProfessionalProject = {
   relatedWritingId: string | null;
 };
 
-export type OpenSourceProject = {
-  id: string;
-  name: string;
-  url: string;
-  role: "owner";
-  description: string;
-  usage: string;
-  evidenceId: string;
-  liveMetadataChecked: boolean;
-  readmeReviewedOn: string;
-};
-
 export type ProfessionalPageKey =
   | "experience"
   | "skills"
@@ -179,9 +169,13 @@ export const PROFESSIONAL_EVIDENCE = [
   { id: "ev-writing-b2b", kind: "writing", label: PUBLISHED_WRITING.b2bMobility.label, href: PUBLISHED_WRITING.b2bMobility.path, scope: PUBLISHED_WRITING.b2bMobility.relationship },
   { id: "ev-writing-architecture", kind: "writing", label: PUBLISHED_WRITING.architectureScope.label, href: PUBLISHED_WRITING.architectureScope.path, scope: PUBLISHED_WRITING.architectureScope.relationship },
   { id: "ev-writing-observability", kind: "writing", label: PUBLISHED_WRITING.agenticObservability.label, href: PUBLISHED_WRITING.agenticObservability.path, scope: PUBLISHED_WRITING.agenticObservability.relationship },
-  { id: "ev-repo-postforge", kind: "repository", label: "PostForge repository", href: "https://github.com/tgoliveira11/postforge", scope: "Public README reviewed on 2026-12-10. Markdown publishing template and the upstream remote for this site. Not described as a hosted product with third-party customers." },
-  { id: "ev-repo-site", kind: "repository", label: "This website repository", href: "https://github.com/tgoliveira11/tgoliveira11-tech", scope: "Public README reviewed on 2026-12-10. Repository that builds this website." },
-  { id: "ev-repo-secure-auth", kind: "repository", label: "secure-auth monorepo", href: "https://github.com/tgoliveira11/next-secure-auth-starter", scope: "Public README reviewed on 2026-12-10. The README identifies the repository as the secure-auth monorepo with a reference consumer-demo. This site uses a local build of secure-auth from commit 140a68792a96a19ddf2a17f2053679ad72f87bd9, pinned to Zod 4.6.7 and Outpost 2.1.1. No external customer deployment is claimed." },
+  ...OPEN_SOURCE_PROJECTS.map((project) => ({
+    id: project.evidenceId,
+    kind: "repository" as const,
+    label: `${project.name} repository`,
+    href: project.url,
+    scope: `Public README and GitHub repository metadata reviewed on ${project.readmeReviewedOn}. ${project.usage}`,
+  })),
   { id: "ev-education-anhembi", kind: "education", label: "Management Processes, Universidade Anhembi Morumbi, 2018", href: null, scope: "Completed program named on the résumé." },
   { id: "ev-education-fei", kind: "education", label: "Engineering studies, FEI", href: null, scope: "Incomplete studies named on the résumé." },
   { id: "ev-cert-api-designer", kind: "certification", label: "API Designer", href: null, scope: "Selected certification named on the résumé." },
@@ -788,42 +782,6 @@ export const PROFESSIONAL_PROJECTS = [
   },
 ] as const satisfies readonly ProfessionalProject[];
 
-export const OPEN_SOURCE_PROJECTS = [
-  {
-    id: "postforge",
-    name: "PostForge",
-    url: "https://github.com/tgoliveira11/postforge",
-    role: "owner",
-    description: "Markdown publishing application template used as the upstream base for this site.",
-    usage: "Template and upstream repository. This site is an independent application based on it, not a claim that PostForge is a hosted product with third-party customers.",
-    evidenceId: "ev-repo-postforge",
-    liveMetadataChecked: false,
-    readmeReviewedOn: "2026-12-10",
-  },
-  {
-    id: "professional-site",
-    name: "tgoliveira11-tech",
-    url: "https://github.com/tgoliveira11/tgoliveira11-tech",
-    role: "owner",
-    description: "The Next.js application that runs this website.",
-    usage: "Personal professional site. It is not a reusable template claim beyond the PostForge upstream.",
-    evidenceId: "ev-repo-site",
-    liveMetadataChecked: false,
-    readmeReviewedOn: "2026-12-10",
-  },
-  {
-    id: "secure-auth-starter",
-    name: "secure-auth",
-    url: "https://github.com/tgoliveira11/next-secure-auth-starter",
-    role: "owner",
-    description: "The public README identifies this repository as the secure-auth monorepo and includes a reference consumer-demo.",
-    usage: "This website uses a local build of secure-auth from commit 140a68792a96a19ddf2a17f2053679ad72f87bd9 in that repository, pinned to Zod 4.6.7 and Outpost 2.1.1. The consumer-demo is a reference application in that repository. No external production customer is claimed.",
-    evidenceId: "ev-repo-secure-auth",
-    liveMetadataChecked: false,
-    readmeReviewedOn: "2026-12-10",
-  },
-] as const satisfies readonly OpenSourceProject[];
-
 export const PROFESSIONAL_PROFILE = {
   name: "Thiago Goulart de Oliveira",
   alternateNames: ["Thiago Goulart", "tgoliveira11"],
@@ -881,7 +839,7 @@ export const PROFESSIONAL_PAGES = {
   projects: { path: "/projects", label: "Projects", description: "Self-reported professional case studies in enterprise AI, multi-cloud architecture, SaaS modernization, mobility, and payments." },
   resume: { path: "/resume", label: "Resume", description: "Résumé for Thiago Goulart de Oliveira, engineering and delivery leader based in São Paulo." },
   recruiters: { path: "/recruiters", label: "For recruiters", description: "Current role, role interests, languages, and remote eligibility for Thiago Goulart de Oliveira." },
-  openSource: { path: "/open-source", label: "Open source", description: "Public repositories owned by Thiago Goulart de Oliveira, with template, site, and starter use distinguished." },
+  openSource: { path: "/open-source", label: "Open source", description: "Selected public projects by Thiago Goulart de Oliveira, with repository licenses, project context, and independently verifiable external contributions." },
   contact: { path: "/contact", label: "Contact", description: "LinkedIn and GitHub for Thiago Goulart de Oliveira." },
 } as const satisfies Record<ProfessionalPageKey, { path: string; label: string; description: string }>;
 

@@ -26,3 +26,13 @@ This fork (**tgoliveira11-tech**) uses a conservative branch/PR/release model. R
 
 See [Engineering agents](docs/engineering-agents.md) for responsibilities and task routing.
 Use the project agents when the user requests delegation or the task warrants independent implementation and review under the applicable client instructions. Keep assignments bounded and avoid overlapping file ownership. Small, single-area changes can stay with the primary agent.
+
+
+## Before publishing the site
+
+Before a production-triggering merge, a direct production deploy, or a manual
+Vercel redeploy, run the read-only `open-source-curator` agent. Review its
+evidence and integrate substantiated portfolio updates into the authorized
+release scope. Record partial or unavailable GitHub coverage in the deploy
+handoff. The [curation procedure](docs/open-source-portfolio.md) includes the
+candidate scan and the fallback when custom agents are unavailable.

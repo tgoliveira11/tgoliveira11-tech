@@ -9,6 +9,7 @@ This project uses the Outpost workflow of bounded assignments, independent verif
 | `discoverability` | SEO, professional profile endpoints, GA4 instrumentation and read-only analytics inspection | Assigned metadata or analytics paths when implementing |
 | `security-reviewer` | Defensive review of authentication, privacy, dependencies, and data exposure | Read only |
 | `ux-reviewer` | Independent review of public site hierarchy, navigation, and visitor journeys on desktop and mobile | Read only |
+| `open-source-curator` | Verify owned public projects and external contributions before site publication | Read only |
 | `quality-engineer` | Acceptance checks, local smoke tests, and regression analysis | Read only |
 | `technical-reviewer` | Final review of the integrated diff, architecture tradeoffs, and evidence | Read only |
 

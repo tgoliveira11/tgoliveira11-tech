@@ -80,7 +80,7 @@ export const professionalCanonSchema = z.object({
     url: z.string().url(),
     role: z.literal("owner"),
     liveMetadataChecked: z.boolean(),
-  })).length(3),
+  })).min(1),
 });
 
 export const publicProfileDocumentSchema = z.object({

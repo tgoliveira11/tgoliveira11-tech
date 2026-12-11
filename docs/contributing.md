@@ -74,7 +74,7 @@ Trivial docs-only changes may skip `validate`.
 2. Open a PR against `main` with **`gh pr create`** only when the owner asks (include summary + test plan).
 3. Do **not** merge, approve, or push to `main` without explicit owner approval.
 4. Prefer **squash merge**.
-5. Address review feedback on the same branch.
+5. Address review feedback on the same branch. Before a merge that publishes the site, run the [open-source portfolio review](open-source-portfolio.md#before-production-publishing).
 6. After merge:
    ```bash
    git checkout main && git pull
