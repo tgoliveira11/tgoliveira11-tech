@@ -78,6 +78,7 @@ jobs:
           for _ in {1..30}; do
             if curl --silent --fail --max-time 2 http://127.0.0.1:3011/profile.json > /dev/null; then
               npm run smoke:professional -- http://127.0.0.1:3011 --seeded
+              npm run smoke:analytics -- http://127.0.0.1:3011
               exit
             fi
             kill -0 "$app_pid" || exit 1

@@ -19,9 +19,8 @@ This site uses the existing GA4 public integration and does not add a second pag
 | `view_search_results` | Public search results visit with a nonblank query | Sanitized page context |
 | `about_page_visit` | `/about` route view | `page_location` |
 | `entry_article` | First session entry on `/blog/[slug]` from external/no referrer | `article_path`, `page_referrer` |
-| `home_explore_work_click` | Home hero primary CTA | `component`, `link_url` |
+| `home_explore_work_click` | Home hero article CTA. The original event name is retained for continuity. | `component`, `link_url` |
 | `home_featured_insight_click` | Featured Insight card/title/read link | `component`, `article_slug`, `link_url` |
-| `about_cta_click` | Home hero About CTA | `component`, `link_url` |
 | `about_cta_click` | About hero articles CTA to /blog | `component`, `link_url` |
 | `about_work_cta_click` | About hero case studies CTA to /projects. Before this change it pointed to /blog. | `component`, `link_url` |
 | `about_selected_work_click` | About selected work article card | `component`, `article_slug`, `link_url` |
@@ -29,6 +28,7 @@ This site uses the existing GA4 public integration and does not add a second pag
 | `professional_page_view` | View of `/experience`, `/skills`, `/projects`, `/resume`, `/recruiters`, `/open-source`, or `/contact` | `page_location`, `page_path` |
 | `case_study_index_click` | Activation of a case study link in the Projects index | `case_study_id`, `component` (`case_study_index`), `link_url` |
 | `professional_nav_click` | Professional navigation in the hero, footer, professional pages, or article context | `component`, `link_url` |
+| `recruiter_booking_click` | Recruiters page booking CTA | `component` (`professional_contact`), `source` (`recruiter_top`), page context. The calendar URL is omitted. |
 | `recruiter_cta_click` | “For recruiters” links in the hero, navigation, footer, professional pages, and article context | `component`, `link_url` |
 | `github_cta_click` | GitHub CTA in About, footer, professional contact, or Open source | `component`, `link_url`; `repository_id` on owned project links on Open source |
 | `article_cta_click` | Article LinkedIn CTA | `component`, `link_url` |
@@ -37,7 +37,14 @@ This site uses the existing GA4 public integration and does not add a second pag
 | `article_card_click` | Generic article card/title/read link | `component`, `article_slug`, `link_url` |
 | `article_scroll_depth` | Downward scrolling brings the viewport to 25%, 50%, or 75% of the article body | `article_slug`, `scroll_depth` |
 | `article_completion` | Downward scrolling reaches 90% of the article body | `article_slug`, `scroll_depth` |
-| Web Vitals metric names | `useReportWebVitals` callback | `metric_name`, `metric_value`, `metric_rating`, `metric_navigation_type` |
+| `CLS`, `FCP`, `INP`, `LCP`, `TTFB` | Current Next.js `useReportWebVitals` callback | `metric_name`, `metric_value`, `metric_rating`, `metric_navigation_type` |
+
+## Local verification
+
+- `npm run smoke:analytics -- http://127.0.0.1:3011` requires the seeded local professional preview. It reads rendered links on all fixture routes and sends each through the application click handler to an in-memory collector. It checks all 15 click events, source and destination handling, one event per activation, and known case study and repository identifiers. CI runs it with the professional HTTP smoke test.
+- `src/components/public/google-analytics.test.ts` covers route events, privacy boundaries, article event payloads, and each of the five Web Vitals reported by the installed Next.js version. The allowlist also accepts the legacy `FID` name. The current Next.js callback does not produce it.
+- `src/components/public/post-view-tracker.test.ts` exercises scrolling, one-time depth milestones, completion, and the local article view request. The first-party `post_view` event uses `POST /api/analytics/post-view` and the site's analytics database. The route and service tests cover acceptance and persistence policy.
+- This inventory covers events emitted by the application. Google tag lifecycle events and Vercel Speed Insights are provider-managed. Results from the mock collector verify site instrumentation and payloads. GA4 processing and organic reporting are checked separately.
 
 ## Notes
 
