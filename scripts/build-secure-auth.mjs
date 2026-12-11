@@ -48,8 +48,12 @@ if (existsSync(qrcodeTypes)) {
 const digest = hash.digest("hex");
 const stampPath = join(pkgDir, "dist/.build-stamp");
 
-if (existsSync(stampPath) && readFileSync(stampPath, "utf8") === digest) {
-  process.exit(0);
+try {
+  if (readFileSync(stampPath, "utf8") === digest) {
+    process.exit(0);
+  }
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
 }
 
 const result = spawnSync("npm", ["run", "build"], {

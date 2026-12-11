@@ -130,7 +130,7 @@ Requires secure-auth session + (`ADMIN_EMAIL` match **or** `users.role = admin`)
 | `/api/auth/verify-email/*` | shipped | |
 | `/api/auth/passkey/login/*` | shipped | |
 | `/api/auth/password-policy` | shipped | |
-| `/api/auth/package-health` | shipped | Health check |
+| `/api/auth/package-health` | shipped | Health check with a generic 503 when the database is unavailable |
 | `/api/account` | shipped | GET / DELETE |
 | `/api/account/auth-status` | shipped | |
 | `/api/account/change-password` | shipped | |

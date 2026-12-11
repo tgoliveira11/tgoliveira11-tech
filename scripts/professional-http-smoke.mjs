@@ -1,17 +1,16 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { get } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import fixture from "./fixtures/professional-http-smoke.json" with { type: "json" };
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const fixture = JSON.parse(readFileSync(path.join(root, "scripts/fixtures/professional-http-smoke.json"), "utf8"));
 const args = process.argv.slice(2);
 const seeded = args.includes("--seeded");
 const base = args.find((arg) => arg !== "--seeded") ?? "http://127.0.0.1:3011";
 const baseUrl = new URL(base);
-assert(fixture.allowedHosts.includes(baseUrl.hostname), `Refusing non-local host ${baseUrl.hostname}`);
+assert(["127.0.0.1", "localhost"].includes(baseUrl.hostname), `Refusing non-local host ${baseUrl.hostname}`);
 
 assert.equal(baseUrl.protocol, "http:", "Use a loopback HTTP preview");
 const expectedOrigin = seeded ? fixture.productionOrigin : baseUrl.origin;
@@ -20,7 +19,9 @@ const { load } = createRequire(path.join(root, "package.json"))("cheerio");
 const forbidden = new RegExp(fixture.forbiddenPattern, "i");
 function request(route, headers = {}) {
   assert(route.startsWith("/") && !route.startsWith("//"), `Expected a local path: ${route}`);
-  return fetch(baseUrl.origin + route, {
+  const url = new URL(route, baseUrl);
+  assert.equal(url.origin, baseUrl.origin, "Request must stay on the loopback preview");
+  return fetch(url, {
     headers: { "User-Agent": "Twitterbot", ...headers },
     redirect: "manual",
     signal: AbortSignal.timeout(15_000),
