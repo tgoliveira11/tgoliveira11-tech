@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { load } from "cheerio";
+import { trackGoogleAnalyticsClick } from "../src/components/public/google-analytics";
+import fixture from "./fixtures/professional-http-smoke.json";
+
+const measurementId = "G-LOCALTEST";
+
+async function main() {
+  const base = new URL(process.argv[2] ?? "http://127.0.0.1:3011");
+  assert.equal(base.protocol, "http:");
+  assert(fixture.allowedHosts.includes(base.hostname), "Use a loopback preview");
+
+  const routes = [...fixture.htmlPages, ...fixture.seeded.listingPaths, fixture.seeded.articlePath];
+  const tested = new Set<string>();
+  let activations = 0;
+
+  for (const route of routes) {
+    const location = new URL(route, base);
+    const response = await fetch(location, { redirect: "manual", signal: AbortSignal.timeout(15_000) });
+    assert.equal(response.status, 200, route);
+
+    const html = load(await response.text());
+    const capture: { name: string; fields: Record<string, unknown> }[] = [];
+    Object.assign(globalThis, {
+      document: { referrer: "" },
+      window: {
+        location,
+        gtag(command: string, name: string, fields: Record<string, unknown>) {
+          if (command === "event") capture.push({ name, fields });
+        },
+      },
+    });
+
+    for (const anchor of html("a[data-analytics-event]").toArray()) {
+      const link = html(anchor);
+      const analyticsEvent = link.attr("data-analytics-event");
+      const analyticsComponent = link.attr("data-analytics-component");
+      const analyticsSource = link.attr("data-analytics-source");
+      const href = link.attr("href");
+      assert(href && analyticsEvent && analyticsComponent, route);
+      const destination = new URL(href, location);
+      const before = capture.length;
+      trackGoogleAnalyticsClick(measurementId, destination.href, {
+        analyticsEvent, analyticsComponent, analyticsSource,
+      });
+      assert.equal(capture.length, before + 1, `${route}: ${analyticsEvent} must emit once`);
+      const { name, fields } = capture[before];
+      assert.equal(name, analyticsEvent);
+      assert.equal(fields.component, analyticsComponent);
+      assert.equal(fields.page_path, location.pathname);
+      assert.equal(fields.send_to, measurementId);
+      assert.equal(fields.source, analyticsSource);
+      if (name === "recruiter_booking_click") {
+        assert.equal(fields.link_url, undefined, "The external booking URL stays out of analytics");
+      } else {
+        assert.equal(fields.link_url, destination.origin + destination.pathname);
+      }
+      if (name === "case_study_index_click") {
+        assert.equal(fields.case_study_id, destination.hash.slice(1));
+      }
+      if (name === "github_cta_click" && analyticsComponent === "open_source") {
+        assert.equal(fields.repository_id, destination.pathname.slice(1));
+      }
+      if (destination.origin === base.origin && destination.pathname.startsWith("/blog/")) {
+        assert.equal(fields.article_slug, destination.pathname.slice("/blog/".length));
+      }
+
+      tested.add(name);
+      activations++;
+    }
+  }
+
+  assert.deepEqual([...tested].sort(), [
+    "about_cta_click", "about_selected_work_click", "about_work_cta_click",
+    "article_author_about_click", "article_card_click", "article_cta_click",
+    "case_study_index_click", "github_cta_click", "home_explore_work_click",
+    "home_featured_insight_click", "linkedin_cta_click", "professional_nav_click",
+    "recruiter_booking_click", "recruiter_cta_click", "related_article_click",
+  ]);
+  console.log(`Checked ${activations} rendered anchors across ${routes.length} routes and ${tested.size} click events with a local collector.`);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

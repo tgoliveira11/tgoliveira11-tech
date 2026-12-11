@@ -261,6 +261,48 @@ describe("Google Analytics public wiring", () => {
     expect(JSON.stringify(gtag.mock.calls)).not.toContain("private");
   });
 
+  it.each(["/experience", "/skills", "/projects", "/resume", "/recruiters", "/open-source", "/contact"])(
+    "tracks the professional page view for %s",
+    (path) => {
+      const { events } = stubBrowser(`https://example.test${path}`, "");
+      trackGoogleAnalyticsNavigation(measurementId, path, new URLSearchParams());
+      expect(events().map(([, name]) => name)).toEqual(["page_view", "professional_page_view"]);
+      expect(events()[1]?.[2]).toMatchObject({ page_path: path });
+    },
+  );
+
+  it("tracks the About visit without duplicating its page view", () => {
+    const { events } = stubBrowser("https://example.test/about", "");
+    trackGoogleAnalyticsNavigation(measurementId, "/about", new URLSearchParams());
+    expect(events().map(([, name]) => name)).toEqual(["page_view", "about_page_visit"]);
+  });
+
+  it.each(["CLS", "FCP", "INP", "LCP", "TTFB"] as const)("emits the active %s Web Vital", (name) => {
+    const { events } = stubBrowser("https://example.test/", "");
+    trackGoogleAnalyticsWebVitals(measurementId, {
+      name, value: 0.02, delta: 0.02, id: "local-metric", entries: [],
+      rating: "good", navigationType: "navigate",
+    });
+    expect(events()).toEqual([["event", name, expect.objectContaining({
+      metric_name: name, metric_value: 0.02, non_interaction: true,
+    })]]);
+  });
+
+  it("emits the article milestones and completion using the current article", () => {
+    const { events } = stubBrowser("https://example.test/blog/fixture-article", "");
+    for (const depth of [25, 50, 75]) {
+      trackGoogleAnalyticsArticleEvent(measurementId, "article_scroll_depth", { scroll_depth: depth });
+    }
+    trackGoogleAnalyticsArticleEvent(measurementId, "article_completion", { scroll_depth: 94 });
+
+    expect(events().map(([, name, fields]) => [name, fields.article_slug, fields.scroll_depth])).toEqual([
+      ["article_scroll_depth", "fixture-article", 25],
+      ["article_scroll_depth", "fixture-article", 50],
+      ["article_scroll_depth", "fixture-article", 75],
+      ["article_completion", "fixture-article", 94],
+    ]);
+  });
+
   it("sanitizes programmatic article and web-vitals event context", () => {
     const { events, gtag } = stubBrowser("https://example.test/blog/hello-world?private=1", "");
 
