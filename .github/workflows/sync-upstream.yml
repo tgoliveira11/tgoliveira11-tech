@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [postforge-release]
+  create:
   schedule:
     - cron: "23 12 * * *"
 
@@ -17,6 +18,9 @@ concurrency:
 
 jobs:
   sync:
+    if: >-
+      github.event_name != 'create' ||
+      (github.event.ref_type == 'tag' && startsWith(github.event.ref, 'postforge-release/v'))
     runs-on: ubuntu-latest
     env:
       UPSTREAM_REPO: tgoliveira11/postforge

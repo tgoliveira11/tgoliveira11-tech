@@ -4,7 +4,8 @@
   "git": {
     "deploymentEnabled": {
       "feature/agent-ready-professional-identity": false,
-      "fix/site-audit-p1-p3": false
+      "fix/site-audit-p1-p3": false,
+      "postforge-release/**": false
     }
   }
 }
