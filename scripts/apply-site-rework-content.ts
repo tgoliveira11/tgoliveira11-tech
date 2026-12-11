@@ -307,9 +307,8 @@ async function applyManuscript(manuscript: Manuscript, authorUserId: string | nu
     throw new Error("authorUserId is required when --apply is used.");
   }
 
-  let postId = existingPost?.id ?? null;
-
   if (APPLY) {
+    let postId: string;
     if (existingPost) {
       const [updated] = await db
         .update(posts)

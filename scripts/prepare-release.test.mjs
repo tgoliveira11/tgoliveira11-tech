@@ -121,10 +121,10 @@ Initial release.
     expect(rolled).toContain("## [0.2.0] - 2026-06-30");
     expect(rolled).toContain("### Added\n- Feature");
     expect(rolled).toContain(
-      "[Unreleased]: https://github.com/tgoliveira11/postforge/compare/v0.2.0...HEAD"
+      "[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.2.0...HEAD"
     );
     expect(rolled).toContain(
-      "[0.2.0]: https://github.com/tgoliveira11/postforge/releases/tag/v0.2.0"
+      "[0.2.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.2.0"
     );
   });
 

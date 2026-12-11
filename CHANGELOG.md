@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Align release preparation and recovery with PostForge, and harden the theme bootstrap and test fixtures.
+
 ### Added
 
 - Attribute Open source portfolio clicks to the repository selected in GA4.

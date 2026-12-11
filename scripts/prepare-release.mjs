@@ -1,285 +1,213 @@
 #!/usr/bin/env node
 /**
- * Prepare a semver release from CHANGELOG.md [Unreleased] and VERSION.
+ * Prepare a site release from CHANGELOG [Unreleased].
  *
  * Usage:
- *   node scripts/prepare-release.mjs --bump auto|patch|minor|major|X.Y.Z [--recovery]
- *   node scripts/prepare-release.mjs extract-notes X.Y.Z
+ *   node scripts/prepare-release.mjs [--bump patch|minor|major|X.Y.Z] [--dry-run]
  *
- * Writes GITHUB_OUTPUT keys when run in Actions: version, changed, recovery, notes.
- * Prints a JSON summary to stdout.
+ * Outputs JSON to stdout:
+ *   { changed, version, date, recovery, unreleasedEmpty, message }
  */
-import fs from "node:fs";
-import path from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = path.resolve(import.meta.dirname, "..");
-const VERSION_FILE = path.join(ROOT, "VERSION");
-const CHANGELOG_FILE = path.join(ROOT, "CHANGELOG.md");
-const PACKAGE_JSON_FILE = path.join(ROOT, "package.json");
+const ROOT = resolve(import.meta.dirname, "..");
+const VERSION_FILE = resolve(ROOT, "VERSION");
+const CHANGELOG_FILE = resolve(ROOT, "CHANGELOG.md");
+const PACKAGE_FILE = resolve(ROOT, "package.json");
 
-function readText(filePath) {
-  return fs.readFileSync(filePath, "utf8");
-}
-
-function writeText(filePath, content) {
-  fs.writeFileSync(filePath, content, "utf8");
+function parseArgs(argv) {
+  const args = { bump: "patch", dryRun: false };
+  for (let i = 2; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--dry-run") {
+      args.dryRun = true;
+    } else if (arg === "--bump") {
+      args.bump = argv[++i] ?? "patch";
+    } else if (arg.startsWith("--bump=")) {
+      args.bump = arg.slice("--bump=".length);
+    }
+  }
+  return args;
 }
 
 function readVersion() {
-  const raw = readText(VERSION_FILE).trim();
-  if (!/^\d+\.\d+\.\d+$/.test(raw)) {
-    throw new Error(`Invalid VERSION file contents: "${raw}" (expected X.Y.Z)`);
-  }
-  return raw;
+  return readFileSync(VERSION_FILE, "utf8").trim();
 }
 
 function parseSemver(version) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
   if (!match) {
-    throw new Error(`Invalid semver: ${version}`);
+    throw new Error(`Invalid semver in VERSION: "${version}"`);
   }
   return {
     major: Number(match[1]),
     minor: Number(match[2]),
     patch: Number(match[3]),
+    raw: version,
   };
 }
 
-function bumpSemver(current, kind) {
-  const { major, minor, patch } = parseSemver(current);
-  switch (kind) {
+function bumpSemver(current, bump) {
+  if (/^\d+\.\d+\.\d+$/.test(bump)) {
+    const next = bump;
+    if (compareSemver(next, current.raw) <= 0) {
+      throw new Error(`Requested version ${next} must be greater than current ${current.raw}`);
+    }
+    return next;
+  }
+
+  const { major, minor, patch } = current;
+  switch (bump) {
     case "major":
       return `${major + 1}.0.0`;
     case "minor":
       return `${major}.${minor + 1}.0`;
     case "patch":
+    case "auto":
+    case "":
       return `${major}.${minor}.${patch + 1}`;
     default:
-      throw new Error(`Unknown bump kind: ${kind}`);
+      throw new Error(`Unknown bump "${bump}". Use patch, minor, major, auto, or X.Y.Z`);
   }
+}
+
+function compareSemver(a, b) {
+  const pa = parseSemver(a);
+  const pb = parseSemver(b);
+  if (pa.major !== pb.major) return pa.major - pb.major;
+  if (pa.minor !== pb.minor) return pa.minor - pb.minor;
+  return pa.patch - pb.patch;
 }
 
 function extractUnreleased(changelog) {
-  const header = "## [Unreleased]";
-  const start = changelog.indexOf(header);
-  if (start === -1) {
-    throw new Error("CHANGELOG.md is missing ## [Unreleased]");
+  const match = /^## \[Unreleased\]\s*\n([\s\S]*?)(?=^## \[|\Z)/m.exec(changelog);
+  if (!match) {
+    throw new Error("CHANGELOG.md must contain a ## [Unreleased] section");
   }
-
-  const afterHeader = changelog.slice(start + header.length);
-  const nextSection = afterHeader.search(/\n## \[/);
-  const body = nextSection === -1 ? afterHeader : afterHeader.slice(0, nextSection);
-  return body.trim();
+  return match[1].trim();
 }
 
-function extractVersionSection(changelog, version) {
-  const header = `## [${version}]`;
-  const start = changelog.indexOf(header);
-  if (start === -1) {
-    throw new Error(`CHANGELOG.md is missing ${header}`);
-  }
-
-  const afterHeader = changelog.slice(start + header.length);
-  const dateLine = afterHeader.match(/^\s*-\s*\d{4}-\d{2}-\d{2}/);
-  const bodyStart = dateLine ? dateLine[0].length : 0;
-  const rest = afterHeader.slice(bodyStart);
-  const nextSection = rest.search(/\n## \[/);
-  const body = nextSection === -1 ? rest : rest.slice(0, nextSection);
-  return body.trim();
-}
-
-function isUnreleasedEmpty(body) {
-  if (!body) {
-    return true;
-  }
-  const meaningful = body
+function hasReleaseNotes(unreleasedBody) {
+  const withoutComments = unreleasedBody
     .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith("<!--"));
-  return meaningful.length === 0;
+    .filter((line) => !line.trim().startsWith("<!--"))
+    .join("\n")
+    .trim();
+  return withoutComments.length > 0;
 }
 
-function inferAutoBump(unreleasedBody) {
-  if (/\bBREAKING\b/i.test(unreleasedBody) || /^### Removed/m.test(unreleasedBody)) {
-    return "major";
-  }
-  if (/^### Added/m.test(unreleasedBody) || /^### Changed/m.test(unreleasedBody)) {
-    return "minor";
-  }
-  return "patch";
+function formatDate(date = new Date()) {
+  return date.toISOString().slice(0, 10);
 }
 
-function resolveTargetVersion(current, bumpArg, unreleasedBody) {
-  const explicit = bumpArg.match(/^(\d+)\.(\d+)\.(\d+)$/);
-  if (explicit) {
-    return explicit[0];
-  }
-
-  const kind =
-    bumpArg === "auto" || bumpArg === "" ? inferAutoBump(unreleasedBody) : bumpArg;
-
-  if (!["patch", "minor", "major"].includes(kind)) {
-    throw new Error(
-      `Invalid --bump value "${bumpArg}". Use auto, patch, minor, major, or X.Y.Z.`,
-    );
-  }
-
-  return bumpSemver(current, kind);
-}
-
-function todayIsoDate() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function rollChangelog(changelog, version, unreleasedBody) {
+function rollChangelog(changelog, version, date, unreleasedBody) {
   const header = "## [Unreleased]";
-  const start = changelog.indexOf(header);
-  if (start === -1) {
-    throw new Error("CHANGELOG.md is missing ## [Unreleased]");
+  const newSection = `${header}\n\n`;
+  const releasedSection = `## [${version}] - ${date}\n\n${unreleasedBody.trim()}\n\n`;
+  const linkLine = `[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v${version}...HEAD`;
+  const versionLink = `[${version}]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v${version}`;
+
+  let updated = changelog.replace(
+    /^## \[Unreleased\]\s*\n[\s\S]*?(?=^## \[|\Z)/m,
+    `${newSection}${releasedSection}`
+  );
+
+  updated = updated.replace(/^(\[Unreleased\]:.*)$/m, linkLine);
+  if (!updated.includes(`[${version}]:`)) {
+    updated = updated.trimEnd() + `\n${versionLink}\n`;
   }
 
-  const afterHeader = changelog.slice(start + header.length);
-  const nextSection = afterHeader.search(/\n## \[/);
-  const tailStart = start + header.length + (nextSection === -1 ? afterHeader.length : nextSection);
-
-  const newUnreleased = `${header}\n\n`;
-  const releasedBlock = `## [${version}] - ${todayIsoDate()}\n\n${unreleasedBody}\n\n`;
-  const before = changelog.slice(0, start);
-  const tail = changelog.slice(tailStart);
-
-  let rolled = `${before}${newUnreleased}${releasedBlock}${tail}`;
-
-  const compareLink = `[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v${version}...HEAD`;
-  const releaseLink = `[${version}]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v${version}`;
-
-  if (/\[Unreleased\]:/.test(rolled)) {
-    rolled = rolled.replace(/\[Unreleased\]:[^\n]*/, compareLink);
-  } else {
-    rolled = `${rolled.trimEnd()}\n\n${compareLink}\n`;
-  }
-
-  if (!new RegExp(`\\[${version.replace(/\./g, "\\.")}\\]:`).test(rolled)) {
-    rolled = `${rolled.trimEnd()}\n${releaseLink}\n`;
-  }
-
-  return rolled;
+  return updated;
 }
 
-function syncPackageJson(version) {
-  const pkg = JSON.parse(readText(PACKAGE_JSON_FILE));
+function syncPackageJson(version, dryRun) {
+  const pkg = JSON.parse(readFileSync(PACKAGE_FILE, "utf8"));
   pkg.version = version;
-  writeText(PACKAGE_JSON_FILE, `${JSON.stringify(pkg, null, 2)}\n`);
+  if (!dryRun) {
+    writeFileSync(PACKAGE_FILE, `${JSON.stringify(pkg, null, 2)}\n`);
+  }
 }
 
-function appendGithubOutput(result) {
-  const outputFile = process.env.GITHUB_OUTPUT;
-  if (!outputFile) {
-    return;
+function writeVersion(version, dryRun) {
+  if (!dryRun) {
+    writeFileSync(VERSION_FILE, `${version}\n`);
   }
-  const lines = Object.entries(result)
-    .map(([key, value]) => `${key}=${String(value).replace(/\n/g, "%0A")}`)
-    .join("\n");
-  fs.appendFileSync(outputFile, `${lines}\n`);
-}
-
-function parseArgs(argv) {
-  if (argv[0] === "extract-notes") {
-    return { command: "extract-notes", version: argv[1] };
-  }
-
-  let bump = "auto";
-  let recovery = false;
-
-  for (const arg of argv) {
-    if (arg === "--recovery") {
-      recovery = true;
-      continue;
-    }
-    if (arg.startsWith("--bump=")) {
-      bump = arg.slice("--bump=".length);
-      continue;
-    }
-    if (arg === "--bump") {
-      continue;
-    }
-    if (!arg.startsWith("--") && bump === "auto") {
-      bump = arg;
-    }
-  }
-
-  return { command: "prepare", bump, recovery };
 }
 
 function main() {
-  const args = parseArgs(process.argv.slice(2));
-
-  if (args.command === "extract-notes") {
-    if (!args.version) {
-      throw new Error("extract-notes requires a version argument (X.Y.Z)");
-    }
-    const changelog = readText(CHANGELOG_FILE);
-    const notes = extractVersionSection(changelog, args.version);
-    process.stdout.write(`${notes}\n`);
-    return;
-  }
-
-  const changelog = readText(CHANGELOG_FILE);
+  const args = parseArgs(process.argv);
+  const currentVersion = readVersion();
+  const current = parseSemver(currentVersion);
+  const changelog = readFileSync(CHANGELOG_FILE, "utf8");
   const unreleasedBody = extractUnreleased(changelog);
-  const unreleasedEmpty = isUnreleasedEmpty(unreleasedBody);
-  const current = readVersion();
+  const unreleasedEmpty = !hasReleaseNotes(unreleasedBody);
+  const date = formatDate();
 
-  if (args.recovery || unreleasedEmpty) {
-    if (!args.recovery && !unreleasedEmpty) {
-      throw new Error("Internal error: recovery requested with non-empty Unreleased");
-    }
-
-    if (!unreleasedEmpty && args.recovery) {
-      throw new Error(
-        "Recovery mode requires an empty ## [Unreleased] section. Use a normal bump instead.",
-      );
-    }
-
-    if (!unreleasedEmpty && ["patch", "minor", "major"].includes(args.bump)) {
-      throw new Error(
-        `Cannot bump ${args.bump}: ## [Unreleased] is empty. Add release notes or run recovery mode.`,
-      );
-    }
-
-    if (!unreleasedEmpty && /^\d+\.\d+\.\d+$/.test(args.bump)) {
-      throw new Error(
-        `Cannot release ${args.bump}: ## [Unreleased] is empty. Add release notes or run recovery mode.`,
-      );
-    }
-
+  if (unreleasedEmpty) {
     const result = {
-      version: current,
-      changed: "false",
-      recovery: "true",
-      notes: extractVersionSection(changelog, current),
+      changed: false,
+      version: currentVersion,
+      date,
+      recovery: true,
+      unreleasedEmpty: true,
+      message: `Recovery mode: [Unreleased] is empty. Reusing VERSION ${currentVersion}.`,
     };
-    appendGithubOutput(result);
-    process.stdout.write(`${JSON.stringify(result)}\n`);
+    console.log(JSON.stringify(result));
     return;
   }
 
-  const version = resolveTargetVersion(current, args.bump, unreleasedBody);
-  writeText(VERSION_FILE, `${version}\n`);
-  syncPackageJson(version);
-  writeText(CHANGELOG_FILE, rollChangelog(changelog, version, unreleasedBody));
+  if (args.bump !== "patch" && args.bump !== "auto" && args.bump !== "" && unreleasedEmpty) {
+    throw new Error(
+      `[Unreleased] is empty. Use recovery mode (re-run without expecting a bump) instead of bump=${args.bump}.`
+    );
+  }
+
+  const nextVersion = bumpSemver(current, args.bump);
+  const rolledChangelog = rollChangelog(changelog, nextVersion, date, unreleasedBody);
+
+  if (!args.dryRun) {
+    writeVersion(nextVersion, false);
+    syncPackageJson(nextVersion, false);
+    writeFileSync(CHANGELOG_FILE, rolledChangelog);
+  }
 
   const result = {
-    version,
-    changed: "true",
-    recovery: "false",
-    notes: unreleasedBody,
+    changed: true,
+    version: nextVersion,
+    date,
+    recovery: false,
+    unreleasedEmpty: false,
+    message: `Prepared release ${nextVersion} from [Unreleased].`,
   };
-  appendGithubOutput(result);
-  process.stdout.write(`${JSON.stringify(result)}\n`);
+  console.log(JSON.stringify(result));
 }
 
 try {
-  main();
+  const isCliEntry =
+    process.argv[1] &&
+    resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+  if (isCliEntry) {
+    main();
+  }
 } catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(message);
   process.exit(1);
 }
+
+export {
+  bumpSemver,
+  compareSemver,
+  extractUnreleased,
+  formatDate,
+  hasReleaseNotes,
+  main,
+  parseArgs,
+  parseSemver,
+  rollChangelog,
+  syncPackageJson,
+  writeVersion,
+};

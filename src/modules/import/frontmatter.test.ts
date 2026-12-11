@@ -4,18 +4,19 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { parseFrontmatter, readFrontmatterFile } from "./frontmatter";
 
-const tempFiles: string[] = [];
+const tempDirectories: string[] = [];
 
 afterEach(() => {
-  for (const filePath of tempFiles.splice(0)) {
-    fs.rmSync(filePath, { force: true });
+  for (const filePath of tempDirectories.splice(0)) {
+    fs.rmSync(filePath, { recursive: true, force: true });
   }
 });
 
 function writeTempFile(name: string, content: string): string {
-  const filePath = path.join(os.tmpdir(), `postforge-frontmatter-${name}-${Date.now()}.md`);
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "postforge-frontmatter-"));
+  tempDirectories.push(directory);
+  const filePath = path.join(directory, `${name}.md`);
   fs.writeFileSync(filePath, content, "utf8");
-  tempFiles.push(filePath);
   return filePath;
 }
 
