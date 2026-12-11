@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
 import { isValidSlug } from "@/modules/posts/slug";
+import { OPEN_SOURCE_PROJECTS } from "@/modules/public/open-source-portfolio";
 import { parsePublicHttpUrl } from "@/modules/public/site-origin";
 
 type GtagArguments =
@@ -49,6 +50,9 @@ const OUTBOUND_DESTINATIONS = new Set([
   "https://github.com/tgoliveira11/tgoliveira11-tech",
   "https://github.com/tgoliveira11/next-secure-auth-starter",
 ]);
+const PORTFOLIO_REPOSITORIES = new Map(
+  OPEN_SOURCE_PROJECTS.map(({ url }) => [url, new URL(url).pathname.slice(1)]),
+);
 const VITAL_NAMES = new Set(["CLS", "FCP", "FID", "INP", "LCP", "TTFB"]);
 const VITAL_RATINGS = new Set(["good", "needs-improvement", "poor"]);
 const NAVIGATION_TYPES = new Set([
@@ -223,6 +227,20 @@ function clickDestination(href: string | undefined): string | undefined {
 export function trackGoogleAnalyticsClick(measurementId: string, href: string, data: DOMStringMap): void {
   const eventName = controlledValue(data.analyticsEvent, CLICK_EVENTS);
   if (!eventName) {
+    return;
+  }
+
+  if (eventName === "github_cta_click" && data.analyticsComponent === "open_source") {
+    const url = parsePublicHttpUrl(href);
+    const linkUrl = url && `${url.origin}${url.pathname}`;
+    const repositoryId = linkUrl && PORTFOLIO_REPOSITORIES.get(linkUrl);
+    if (window.location.pathname === "/open-source" && repositoryId) {
+      emitEvent(measurementId, eventName, {
+        component: "open_source",
+        repository_id: repositoryId,
+        link_url: linkUrl,
+      });
+    }
     return;
   }
 

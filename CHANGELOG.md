@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Attribute Open source portfolio clicks to the repository selected in GA4.
+
 - Expand the public code portfolio and review external open-source contributions before production publishing.
 
 - Track each Projects index link individually in GA4 with a controlled case study ID.
