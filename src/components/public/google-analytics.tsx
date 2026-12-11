@@ -154,18 +154,18 @@ function shouldTrackEntryArticle(pathname: string, referrer: string): boolean {
     return false;
   }
 
-  const isInternal = parsePublicHttpUrl(referrer)?.origin === window.location.origin;
+  if (parsePublicHttpUrl(referrer)?.origin === window.location.origin) return false;
   try {
     if (window.sessionStorage.getItem("tgo_entry_article_tracked")) {
       return false;
     }
     window.sessionStorage.setItem("tgo_entry_article_tracked", "true");
   } catch {
-    // Private browsing can disable storage. Avoid repeat entry events.
-    return !referrer;
+    // The preceding in-memory location still prevents repeat SPA events.
+    return true;
   }
 
-  return !isInternal;
+  return true;
 }
 
 export function trackGoogleAnalyticsNavigation(

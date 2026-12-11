@@ -206,6 +206,28 @@ describe("Google Analytics public wiring", () => {
     expect(JSON.stringify(gtag.mock.calls)).not.toContain("private");
   });
 
+  it("does not consume the entry marker on internal navigation", () => {
+    const { browser, events } = stubBrowser(
+      "https://example.test/blog/hello-world", "https://example.test/blog",
+    );
+
+    trackGoogleAnalyticsNavigation(measurementId, browser.location.pathname, browser.location.searchParams);
+
+    expect(events().map(([, name]) => name)).toEqual(["page_view"]);
+    expect(browser.sessionStorage.getItem("tgo_entry_article_tracked")).toBeUndefined();
+  });
+
+  it("records one external entry when session storage is blocked", () => {
+    const { browser, events } = stubBrowser(
+      "https://example.test/blog/hello-world", "https://referrer.test/private-path",
+    );
+    browser.sessionStorage.getItem = () => { throw new Error("blocked"); };
+
+    trackGoogleAnalyticsNavigation(measurementId, browser.location.pathname, browser.location.searchParams);
+    trackGoogleAnalyticsNavigation(measurementId, browser.location.pathname, browser.location.searchParams);
+    expect(events().map(([, name]) => name)).toEqual(["page_view", "entry_article", "page_view"]);
+  });
+
   it.each(["javascript:private", "https://name:private@referrer.test/path", "private"])(
     "omits an invalid referrer %s and buckets unknown paths",
     (referrer) => {
