@@ -240,7 +240,12 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
         <ol className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
           {caseStudies.map(({ id, name }) => (
             <li key={id}>
-              <a href={`#${id}`} className={`${linkClass} inline-flex min-h-10 items-center py-1`}>
+              <a
+                href={`#${id}`}
+                className={`${linkClass} inline-flex min-h-10 items-center py-1`}
+                data-analytics-event="case_study_index_click"
+                data-analytics-component="case_study_index"
+              >
                 {name}
               </a>
             </li>

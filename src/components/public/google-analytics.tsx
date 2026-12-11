@@ -30,11 +30,16 @@ const CLICK_EVENTS = new Set([
   "about_work_cta_click", "about_selected_work_click", "linkedin_cta_click",
   "professional_nav_click", "recruiter_cta_click", "recruiter_booking_click", "github_cta_click",
   "article_cta_click", "article_author_about_click", "related_article_click", "article_card_click",
+  "case_study_index_click",
 ]);
 const CLICK_COMPONENTS = new Set([
   "home_hero", "site_nav", "site_footer", "professional_page", "professional_contact",
   "open_source", "post_card", "article_author_box", "about_cta", "featured_insights",
-  "article_professional_context", "about_selected_work", "related_articles",
+  "article_professional_context", "about_selected_work", "related_articles", "case_study_index",
+]);
+const CASE_STUDY_IDS = new Set([
+  "enterprise-ai", "gol-multi-cloud", "gol-aircraft-maintenance",
+  "saas-modernization", "b2b-mobility", "frontpay",
 ]);
 const CLICK_SOURCES = new Set(["recruiter_top", "recruiter_bottom"]);
 const OUTBOUND_DESTINATIONS = new Set([
@@ -222,6 +227,24 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
   }
 
   const linkUrl = clickDestination(href);
+  if (eventName === "case_study_index_click") {
+    const projectsUrl = `${window.location.origin}/projects`;
+    if (window.location.pathname !== "/projects" || linkUrl !== projectsUrl ||
+      data.analyticsComponent !== "case_study_index") {
+      return;
+    }
+
+    const caseStudyId = controlledValue(parsePublicHttpUrl(href)?.hash.slice(1), CASE_STUDY_IDS);
+    if (caseStudyId) {
+      emitEvent(measurementId, eventName, {
+        case_study_id: caseStudyId,
+        component: "case_study_index",
+        link_url: projectsUrl,
+      });
+    }
+    return;
+  }
+
   const articleSlug = linkUrl?.startsWith(`${window.location.origin}/blog/`)
     ? new URL(linkUrl).pathname.slice("/blog/".length)
     : undefined;

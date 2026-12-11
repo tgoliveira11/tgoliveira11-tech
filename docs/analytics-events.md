@@ -26,6 +26,7 @@ This site uses the existing GA4 public integration and does not add a second pag
 | `about_selected_work_click` | About selected work article card | `component`, `article_slug`, `link_url` |
 | `linkedin_cta_click` | LinkedIn CTA in hero, About, footer, or professional pages | `component`, `link_url`, `source` on Recruiters (`recruiter_top` or `recruiter_bottom`) |
 | `professional_page_view` | View of `/experience`, `/skills`, `/projects`, `/resume`, `/recruiters`, `/open-source`, or `/contact` | `page_location`, `page_path` |
+| `case_study_index_click` | Activation of a case study link in the Projects index | `case_study_id`, `component` (`case_study_index`), `link_url` |
 | `professional_nav_click` | Professional navigation in the hero, footer, professional pages, or article context | `component`, `link_url` |
 | `recruiter_cta_click` | “For recruiters” links in the hero, navigation, footer, professional pages, and article context | `component`, `link_url` |
 | `github_cta_click` | GitHub CTA in About, footer, professional contact, or open source | `component`, `link_url` |
@@ -44,3 +45,5 @@ This site uses the existing GA4 public integration and does not add a second pag
 - Clicks are not recruiter leads. Search Console impressions, citations, and contact events stay separate measures. See `docs/agent-ready-identity/monitoring-runbook.md`.
 - Internal canonical URLs are not modified with UTM parameters.
 - Campaign UTMs should be added only to campaign/source links where appropriate.
+
+For the Projects index breakdown in GA4, register the event-scoped custom dimension **Case study ID** with parameter `case_study_id` before rollout. Report Event count filtered to `case_study_index_click`, broken down by that dimension. The parameter accepts only the six known project IDs. GA4 custom reporting starts at registration and does not backfill earlier activity.

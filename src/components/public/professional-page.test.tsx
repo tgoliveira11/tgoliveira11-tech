@@ -68,6 +68,8 @@ describe("professional pages server html", () => {
     expect(links.map((link) => html(link).attr("href"))).toEqual(targets.map((id) => `#${id}`));
     expect(html("li[id][tabindex]").toArray().map((item) => html(item).attr("id"))).toEqual(targets);
     links.forEach((link, index) => {
+      expect(html(link).attr("data-analytics-event")).toBe("case_study_index_click");
+      expect(html(link).attr("data-analytics-component")).toBe("case_study_index");
       const target = html(`#${targets[index]}`);
       expect(target).toHaveLength(1);
       expect(target.attr("tabindex")).toBe("-1");
