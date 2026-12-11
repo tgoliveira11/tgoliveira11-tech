@@ -51,12 +51,19 @@ jobs:
       - name: Prepare and open or update sync PR
         env:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          RELEASE_READ_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          TAG=$(curl --silent --show-error --fail --retry 2 \
-            "https://api.github.com/repos/$UPSTREAM_REPO/releases/latest" \
-            | jq -er 'select(.draft == false and .prerelease == false) | .tag_name')
+          if ! TAG=$(GH_TOKEN="$RELEASE_READ_TOKEN" gh api "repos/$UPSTREAM_REPO/releases/latest" \
+            | jq -er 'select(.draft == false and .prerelease == false) | .tag_name'); then
+            # Resolve GitHub's public latest-release redirect when REST is rate limited.
+            latest_url=$(curl --silent --show-error --fail --retry 2 --output /dev/null \
+              --write-out '%{redirect_url}' "https://github.com/$UPSTREAM_REPO/releases/latest")
+            release_prefix="https://github.com/$UPSTREAM_REPO/releases/tag/"
+            [[ "$latest_url" == "$release_prefix"* ]]
+            TAG=${latest_url#"$release_prefix"}
+          fi
           [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           git fetch --no-tags "https://github.com/$UPSTREAM_REPO.git" "refs/tags/$TAG"
           SHA=$(git rev-parse 'FETCH_HEAD^{commit}')
