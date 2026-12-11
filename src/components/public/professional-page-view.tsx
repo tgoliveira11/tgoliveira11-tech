@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import {
   CURRENT_ROLE,
@@ -135,6 +135,50 @@ function writingFor(id: string | null) {
   return writing ? writing[1] : null;
 }
 
+const golAircraftMaintenanceCase = (
+  <article id="gol-aircraft-maintenance" aria-labelledby="gol-aircraft-maintenance-title" className="max-w-prose scroll-mt-24 space-y-5">
+    <header className="space-y-2">
+      <h2 id="gol-aircraft-maintenance-title" className="text-xl font-semibold">
+        From Paper Records to a Maintenance Data Platform at GOL
+      </h2>
+      <p className="text-sm text-[var(--muted)]">Lead Architect · One year</p>
+    </header>
+    <p>
+      GOL’s aircraft maintenance teams recorded completed work on paper. Those reports captured aircraft information, the services performed, and the parts used. The stock, maintenance, and incident reporting systems held related information. Bringing these records together made it easier to review an aircraft’s maintenance history and trace a reported issue through to the work performed and the parts used.
+    </p>
+    <section className="space-y-2">
+      <h3 className="text-lg font-semibold">My role</h3>
+      <p>
+        I was the architect responsible for the project. I designed the OCR workflows, the data stores, and the transformations that brought information from paper reports and existing operational systems into a shared data platform on Azure.
+      </p>
+    </section>
+    <section className="space-y-2">
+      <h3 className="text-lg font-semibold">Connecting maintenance, inventory, and incident records</h3>
+      <p>
+        We used OCR to extract information from historical paper reports and compared the imported data with records in the maintenance and incident reporting systems. The Azure pipelines also retrieved and transformed data from the existing stock and maintenance systems. We loaded the historical data first, then kept the platform up to date through periodic loads.
+      </p>
+      <p>
+        The <strong>work order</strong> was the main link across the records. The aircraft registration identified the aircraft, and the code scanned in the warehouse identified the part selected for maintenance. Reported issues were recorded in a separate incident system and also appeared on the work order when associated with maintenance. This brought information about scheduled maintenance and work prompted by reported issues into the same platform.
+      </p>
+    </section>
+    <section className="space-y-2">
+      <h3 className="text-lg font-semibold">Moving from paper to electronic forms</h3>
+      <p>
+        Once the historical reports had been digitized, electronic forms began feeding new maintenance records into the Azure platform. The rollout took place in stages. By the end of the project, electronic forms had replaced paper reports across the maintenance operation in scope.
+      </p>
+    </section>
+    <section className="space-y-2">
+      <h3 className="text-lg font-semibold">Analyzing which parts were replaced together</h3>
+      <p>
+        The consolidated data made it possible to use machine learning to identify patterns of parts being replaced together. For example, the analysis could identify cases where replacing one part was frequently accompanied by replacing another. The work order connected those replacement records to the associated incident where one existed, so the patterns could be examined in the context of the reported issue and the service performed.
+      </p>
+      <p>
+        The change I observed was practical. Maintenance teams could consult the history of an individual aircraft more easily and cross-reference reported issues with the work performed and the parts used. The staged transition to electronic forms also gave the platform an ongoing source of maintenance records after the historical digitization was complete.
+      </p>
+    </section>
+  </article>
+);
+
 const pageContent: Record<ProfessionalPageKey, ReactNode> = {
   experience: <ExperienceList headingLevel="h2" />,
   skills: (
@@ -183,32 +227,37 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
         {PROFESSIONAL_PROJECTS.map((project) => {
           const writing = writingFor(project.relatedWritingId);
           return (
-            <li key={project.id} id={project.id} className="scroll-mt-24">
-              <h2 className="text-xl font-semibold">{project.name}</h2>
-              <dl className="my-3 grid gap-x-4 gap-y-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
-                <dt className="font-medium">Problem</dt>
-                <dd>{project.problem}</dd>
-                <dt className="font-medium">Responsibility</dt>
-                <dd>{project.responsibility}</dd>
-                <dt className="font-medium">Approach</dt>
-                <dd>{project.approach}</dd>
-                <dt className="font-medium">Technology</dt>
-                <dd>{project.technologies.join(", ")}</dd>
-                <dt className="font-medium">Outcome</dt>
-                <dd>{project.outcome}</dd>
-                <dt className="font-medium">Limitations</dt>
-                <dd>{project.limitations}</dd>
-              </dl>
-              <ExperienceLink id={project.experienceId} />
-              {writing ? (
-                <p className="mt-2">
-                  {writing.relationship}{" "}
-                  <Link href={writing.path} className={linkClass}>
-                    {writing.label}
-                  </Link>
-                </p>
-              ) : null}
-            </li>
+            <Fragment key={project.id}>
+              <li id={project.id} className="scroll-mt-24">
+                <h2 className="text-xl font-semibold">{project.name}</h2>
+                <dl className="my-3 grid gap-x-4 gap-y-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
+                  <dt className="font-medium">Problem</dt>
+                  <dd>{project.problem}</dd>
+                  <dt className="font-medium">Responsibility</dt>
+                  <dd>{project.responsibility}</dd>
+                  <dt className="font-medium">Approach</dt>
+                  <dd>{project.approach}</dd>
+                  <dt className="font-medium">Technology</dt>
+                  <dd>{project.technologies.join(", ")}</dd>
+                  <dt className="font-medium">Outcome</dt>
+                  <dd>{project.outcome}</dd>
+                  <dt className="font-medium">Limitations</dt>
+                  <dd>{project.limitations}</dd>
+                </dl>
+                <ExperienceLink id={project.experienceId} />
+                {writing ? (
+                  <p className="mt-2">
+                    {writing.relationship}{" "}
+                    <Link href={writing.path} className={linkClass}>
+                      {writing.label}
+                    </Link>
+                  </p>
+                ) : null}
+              </li>
+              {project.id === "gol-multi-cloud" && (
+                <li>{golAircraftMaintenanceCase}</li>
+              )}
+            </Fragment>
           );
         })}
       </ul>

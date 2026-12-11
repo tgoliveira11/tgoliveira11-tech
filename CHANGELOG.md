@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the GOL aircraft maintenance data platform case study to the Projects page.
+
 - Add a 27-minute booking link on the recruiter page with a dedicated GA4 click event.
 
 - Public professional pages for experience, skills, projects, résumé, recruiters, open source, and contact, plus `GET /profile.json`, fed by one résumé-backed profile module.

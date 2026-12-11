@@ -66,6 +66,8 @@ jobs:
             < scripts/fixtures/professional-http-smoke.sql
 
       - name: Validate
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: npm run validate
 
       - name: Smoke test the production build on loopback
