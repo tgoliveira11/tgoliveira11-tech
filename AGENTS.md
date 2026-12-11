@@ -48,6 +48,10 @@ This fork (**tgoliveira11-tech**) uses a conservative branch/PR/release model. R
   latter keeps the review screenshots linked from PR #21 available. Cleanup
   requires no push to `main`, release, or deploy.
 
+For reusable changes, record a PostForge decision in the PR and follow
+[the release-based sync workflow](docs/upstream-sync.md). Keep portable fixes
+and site-specific configuration in separate diffs.
+
 ## Project agents
 
 See [Engineering agents](docs/engineering-agents.md) for responsibilities and task routing.
