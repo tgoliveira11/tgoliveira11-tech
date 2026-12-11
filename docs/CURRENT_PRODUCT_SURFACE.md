@@ -27,7 +27,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/tags`, `/tags/[slug]` | shipped | Tag index and paginated filtered posts |
 | `/categories`, `/categories/[slug]` | shipped | Canonical editorial category index and paginated filtered posts |
 | `/search` | shipped | Paginated post search |
-| `/about` | shipped | Static about page, aligned to the canonical professional profile |
+| `/about` | shipped | Static about page, aligned to the canonical professional profile, with separate case study and article links |
 | `/experience` | shipped | Résumé employment history, most recent first |
 | `/skills` | shipped | Skill groups with practice, evidence, and last-known period |
 | `/projects` | shipped | Self-reported case studies with a chronological on-page index, including the GOL aircraft maintenance data platform |

@@ -243,7 +243,7 @@ export function AboutPageContent({
           ))}
         </div>
         <div className="mt-6">
-          <AboutCtaLinks showBlogLink={false} />
+          <AboutCtaLinks showContentLinks={false} />
         </div>
       </section>
     </div>

@@ -1,6 +1,7 @@
 import { load } from "cheerio";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { AboutCtaLinks } from "@/components/public/about-cta-links";
 import { HomeHero } from "@/components/public/home-hero";
 import { ProfessionalContextLinks } from "@/components/public/professional-context-links";
 import { ProfessionalPageBody } from "@/components/public/professional-page-view";
@@ -75,6 +76,21 @@ describe("professional pages server html", () => {
       expect(target.attr("tabindex")).toBe("-1");
       expect(html(link).text().trim()).toBe(target.find("h2").text().trim());
     });
+  });
+
+  it("links the About hero to distinct project, article, and external destinations", () => {
+    const hero = load(renderToStaticMarkup(<AboutCtaLinks />));
+    expect(hero("a").toArray().map((link) => [
+      hero(link).attr("href"), hero(link).attr("data-analytics-event"),
+    ])).toEqual([
+      ["/projects", "about_work_cta_click"],
+      ["/blog", "about_cta_click"],
+      ["https://www.linkedin.com/in/tgoliveira", "linkedin_cta_click"],
+      ["https://github.com/tgoliveira11", "github_cta_click"],
+    ]);
+    const closing = load(renderToStaticMarkup(<AboutCtaLinks showContentLinks={false} />));
+    expect(closing("a")).toHaveLength(2);
+    expect(closing('a[target="_blank"]')).toHaveLength(2);
   });
 
   it("assigns exactly one recruiter event to each entry link", () => {

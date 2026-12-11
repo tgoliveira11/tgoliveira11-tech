@@ -155,7 +155,8 @@ export const ABOUT_PAGE_CONTENT = {
     ],
   },
   ctas: {
-    blog: { href: "/blog", label: "View my work" },
+    projects: { href: "/projects", label: "View case studies" },
+    blog: { href: "/blog", label: "Browse articles" },
     about: { href: ABOUT_PAGE_PATH, label: "About me" },
     profileLinks: PUBLIC_PROFILE_LINKS,
   },
