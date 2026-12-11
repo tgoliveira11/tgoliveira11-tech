@@ -22,6 +22,32 @@ This fork (**tgoliveira11-tech**) uses a conservative branch/PR/release model. R
 
 **Quick rules for agents:** branch before substantive edits; no commits/pushes/PRs/merges/releases unless asked; run `npm run validate` before claiming code work is done; update `CHANGELOG.md` `[Unreleased]` and `CURRENT_PRODUCT_SURFACE.md` when behavior or routes change.
 
+### Feature branches and post-merge cleanup
+
+- Fetch `origin` and create a scoped branch from the current `origin/main` in a
+  separate worktree. Use the branch prefixes in [Contributing](docs/contributing.md#branch-strategy)
+  and target `main` when opening an authorized PR. Keep the main checkout clean.
+- Keep GitHub's **Automatically delete head branches** setting enabled. It
+  removes eligible remote head branches after merge. After confirming the
+  merge, use `git fetch --prune origin` to refresh local remote-tracking refs.
+  For any leftover remote head, confirm its tip still matches the merged PR
+  and that no open PR uses it as a head or base before deleting it.
+- Before cleaning up a local feature branch, confirm the PR was merged into
+  `main` and the local tip is the recorded PR head or is already contained in
+  `origin/main`. Check for commits added after review and dependencies from
+  other work. Squash merges can leave the PR head outside the ancestry of
+  `main`. If `git branch -d` rejects a verified squash-merged branch, use
+  `git branch -D` only after those checks and with authorization to clean up.
+- Remove a linked worktree before deleting its checked-out branch. Inspect
+  tracked changes, untracked files, and ignored files. Preserve local
+  configuration such as `.env.local` securely outside the repo before removing
+  an otherwise clean worktree. Leave worktrees with pending changes, unknown
+  local files, or a tip that has advanced in place. Use `git worktree remove`
+  without `--force`.
+- Exclude `main` and `pr-assets/editorial-layout` from branch cleanup. The
+  latter keeps the review screenshots linked from PR #21 available. Cleanup
+  requires no push to `main`, release, or deploy.
+
 ## Project agents
 
 See [Engineering agents](docs/engineering-agents.md) for responsibilities and task routing.
