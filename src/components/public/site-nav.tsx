@@ -47,7 +47,7 @@ export function SiteNav({ hideSearchLink = false }: { hideSearchLink?: boolean }
     }}>
       <button type="button" ref={menuToggle} aria-controls={menuId} aria-expanded={isOpen}
         onClick={() => isOpen ? closeNavigation() : setIsOpen(true)}
-        className="editorial-nav-toggle md:hidden">
+        className="editorial-nav-toggle">
         {isOpen ? "Close" : "Menu"} <span aria-hidden="true">{isOpen ? "×" : "☰"}</span>
       </button>
       <div id={menuId} className={`editorial-nav-panel absolute left-4 right-4 top-full ${isOpen ? "is-open" : ""}`}>
@@ -58,7 +58,7 @@ export function SiteNav({ hideSearchLink = false }: { hideSearchLink?: boolean }
           ))}
           <li className="editorial-nav-more">
             <details ref={more}>
-              <summary>Explore <span aria-hidden="true">⌄</span></summary>
+              <summary>Topics &amp; profile <span aria-hidden="true">⌄</span></summary>
               <div className="editorial-nav-dropdown">
                 <div>
                   <p>Topics</p>
@@ -82,7 +82,7 @@ export function SiteNav({ hideSearchLink = false }: { hideSearchLink?: boolean }
           <li><Link href="/recruiters" className="editorial-nav-cta"
             aria-current={isCurrent("/recruiters") ? "page" : undefined} onClick={closeNavigation}
             data-analytics-event="recruiter_cta_click" data-analytics-component="site_nav">
-            For recruiters <span aria-hidden="true">↗</span>
+            For recruiters
           </Link></li>
         </ul>
       </div>

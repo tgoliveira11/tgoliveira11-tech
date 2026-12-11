@@ -17,7 +17,7 @@ export function SelectedWork() {
         <h2 id="selected-work-heading" className="editorial-display">Selected work</h2>
         <Link className="editorial-text-link" href="/projects"
           data-analytics-event="professional_nav_click" data-analytics-component="home_hero">
-          All case studies <span aria-hidden="true">↗</span>
+          All case studies <span aria-hidden="true">→</span>
         </Link>
       </div>
       <ul className="editorial-work-grid">
@@ -28,7 +28,7 @@ export function SelectedWork() {
               <span className="editorial-kicker">{focus}</span>
               <h3>{title}</h3>
               <p>{summary}</p>
-              <span className="editorial-work-arrow" aria-hidden="true">↗</span>
+              <span className="editorial-work-arrow" aria-hidden="true">→</span>
             </Link>
           </li>
         ))}

@@ -73,6 +73,16 @@ describe("professional pages server html", () => {
     }
   });
 
+  it("exposes the case studies, article section, and résumé as explicit destinations", () => {
+    const home = renderToStaticMarkup(<HomeHero primaryPostsHref="#featured-insights" />);
+    expect(home).toContain("Engineering leadership for enterprise AI");
+    expect(home).toMatch(/href="\/projects"[^>]*>View case studies/);
+    expect(home).toMatch(/href="#featured-insights"[^>]*>Featured articles/);
+
+    const recruiters = renderToStaticMarkup(<ProfessionalPageBody page="recruiters" baseUrl={config.baseUrl} />);
+    expect(recruiters).toMatch(/href="\/resume"[^>]*>View résumé/);
+  });
+
   it("keeps the LinkedIn event name while distinguishing recruiter positions", () => {
     const recruiters = renderToStaticMarkup(<ProfessionalPageBody page="recruiters" baseUrl={config.baseUrl} />);
     const links = recruiters.match(/<a\b[^>]*data-analytics-event="linkedin_cta_click"[^>]*>/g) ?? [];
