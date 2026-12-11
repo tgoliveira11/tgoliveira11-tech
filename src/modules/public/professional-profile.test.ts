@@ -110,6 +110,8 @@ function validInput(): ProfessionalIntegrityInput {
         name: "Repo",
         url: "https://example.com/repo",
         role: "owner",
+        group: "foundations",
+        license: null,
         description: "Description",
         usage: "Usage",
         evidenceId: "evidence",

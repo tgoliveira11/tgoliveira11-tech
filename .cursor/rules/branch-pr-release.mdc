@@ -44,3 +44,5 @@ Preserve unless the task says otherwise:
 - `AUTH_COOKIE_PREFIX=tgoliveira11-tech`, ports `3011` / `5434`
 - `src/proxy.ts` (not `middleware.ts`) for legacy redirects + auth guest pages
 - Footer SK → `https://selahkeep.com` in `public-site-config.ts`
+
+Before a production-triggering merge or deploy, run `open-source-curator` as described in docs/open-source-portfolio.md.

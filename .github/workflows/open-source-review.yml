@@ -1,0 +1,30 @@
+name: Open source portfolio candidates
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: List public candidates for editorial review
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! -f scripts/open-source-candidates.sh ]]; then
+            echo "Candidate scan becomes available after its first merge." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          bash scripts/open-source-candidates.sh | tee -a "$GITHUB_STEP_SUMMARY"

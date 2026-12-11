@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import {
   CURRENT_ROLE,
-  OPEN_SOURCE_PROJECTS,
   PRACTICE_LABELS,
   PROFESSIONAL_EXPERIENCE,
   PROFESSIONAL_PAGES,
@@ -16,6 +15,12 @@ import {
   formatYearMonth,
   type ProfessionalPageKey,
 } from "@/modules/public/professional-profile";
+import {
+  EXTERNAL_OPEN_SOURCE_CONTRIBUTIONS,
+  OPEN_SOURCE_PROJECTS,
+  PUBLIC_PROJECT_GROUPS,
+} from "@/modules/public/open-source-portfolio";
+
 function stringifyJsonLd(jsonLd: Record<string, unknown> | Record<string, unknown>[]): string {
   return JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 }
@@ -375,26 +380,50 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
     </div>
   ),
   openSource: (
-    <ul className="space-y-6">
-      {OPEN_SOURCE_PROJECTS.map((project) => (
-        <li key={project.id}>
-          <h2 className="text-lg font-semibold">
-            <a
-              href={project.url}
-              className={linkClass}
-              data-analytics-event="github_cta_click"
-              data-analytics-component="open_source"
-            >
-              {project.name}
-            </a>
-          </h2>
-          <p>Role: repository owner</p>
-          <p>{project.description}</p>
-          <p>{project.usage}</p>
-          <p className="text-sm text-[var(--muted)]">Public README reviewed on {project.readmeReviewedOn}.</p>
-        </li>
+    <div className="space-y-10">
+      {Object.entries(PUBLIC_PROJECT_GROUPS).map(([group, heading]) => (
+        <section key={group} aria-labelledby={`open-source-${group}`} className="space-y-4">
+          <h2 id={`open-source-${group}`} className="text-xl font-semibold">{heading}</h2>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {OPEN_SOURCE_PROJECTS.filter((project) => project.group === group).map((project) => (
+              <li key={project.id} className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--card)] p-4">
+                <h3 className="text-lg font-semibold">
+                  <a
+                    href={project.url}
+                    className={linkClass}
+                    data-analytics-event="github_cta_click"
+                    data-analytics-component="open_source"
+                  >
+                    {project.name}
+                  </a>
+                </h3>
+                <p className="text-sm text-[var(--muted)]">{project.license ?? "Public source · no license identified"}</p>
+                <p>{project.description}</p>
+                <p className="text-sm text-[var(--muted)]">{project.usage}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
+      <section aria-labelledby="external-contributions-heading" className="space-y-4">
+        <h2 id="external-contributions-heading" className="text-xl font-semibold">Contributions to other projects</h2>
+        {EXTERNAL_OPEN_SOURCE_CONTRIBUTIONS.length > 0 ? (
+          <ul className="space-y-4">
+            {EXTERNAL_OPEN_SOURCE_CONTRIBUTIONS.map((contribution) => (
+              <li key={contribution.url}>
+                <h3 className="font-semibold">
+                  <a href={contribution.url} className={linkClass}>{contribution.title}</a>
+                </h3>
+                <p className="text-sm text-[var(--muted)]">{contribution.repository} · {contribution.status}</p>
+                <p>{contribution.description}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-[var(--muted)]">No external contributions are currently featured.</p>
+        )}
+      </section>
+    </div>
   ),
   contact: (
     <div className="space-y-4">

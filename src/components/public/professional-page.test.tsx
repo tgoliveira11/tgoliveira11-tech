@@ -50,7 +50,9 @@ describe("professional pages server html", () => {
     expect(recruiters).toContain("Native/Bilingual");
     expect(contact).toContain("Connect on LinkedIn");
     expect(openSource).toContain("PostForge");
-    expect(openSource).toContain("Public README reviewed on 2026-12-10");
+    expect(openSource).toContain("Outpost");
+    expect(openSource).toContain("Public source · no license identified");
+    expect(openSource).toContain("Contributions to other projects");
     expect(openSource).toContain("secure-auth monorepo");
     expect(openSource).toContain("consumer-demo");
     for (const page of Object.values(PROFESSIONAL_PAGES)) {

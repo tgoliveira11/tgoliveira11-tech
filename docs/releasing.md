@@ -4,6 +4,8 @@ This repository is **not** an npm package. A release means cutting a **versioned
 
 ---
 
+Before a production merge or redeploy for this site, run the [open-source portfolio review](open-source-portfolio.md#before-production-publishing).
+
 ## Version invariant
 
 For every release `X.Y.Z`:
