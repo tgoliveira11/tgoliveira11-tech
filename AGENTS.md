@@ -62,3 +62,21 @@ evidence and integrate substantiated portfolio updates into the authorized
 release scope. Record partial or unavailable GitHub coverage in the deploy
 handoff. The [curation procedure](docs/open-source-portfolio.md) includes the
 candidate scan and the fallback when custom agents are unavailable.
+
+### Vercel builds for documentation-only changes
+
+[`vercel.json`](vercel.json) runs the
+[Ignored Build Step script](scripts/vercel-ignore-build.mjs). Preview builds
+remain skipped. For production, the script skips a build only when every
+changed path since the last successful deployment is `AGENTS.md`, `README.md`,
+`CONTRIBUTING.md`, or a Markdown file under `docs/`.
+
+The baseline is Vercel's `VERCEL_GIT_PREVIOUS_SHA`. Comparing against that
+deployment keeps earlier unshipped changes in scope, even if the latest merge
+only touches documentation. A mixed diff or an unavailable baseline follows
+the normal build path.
+
+Keep automatic builds enabled for documentation-only merges. GitHub CI still
+runs. After merging, check the Vercel status for the exact merge commit and
+confirm it reports **Canceled by Ignored Build Step**. The rule can also be
+tested locally with `node --test scripts/vercel-ignore-build.test.mjs`.
