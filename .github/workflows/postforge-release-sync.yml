@@ -1,10 +1,12 @@
-name: Sync upstream PostForge
+name: PostForge release sync
 
 on:
   workflow_dispatch:
   repository_dispatch:
     types: [postforge-release]
   create:
+  push:
+    tags: ['postforge-release/v*']
   schedule:
     - cron: "23 12 * * *"
 
@@ -13,7 +15,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: sync-upstream-postforge
+  group: postforge-release-consumer
   cancel-in-progress: false
 
 jobs:
@@ -52,8 +54,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG=$(gh release view --repo "$UPSTREAM_REPO" --json tagName,isDraft,isPrerelease \
-            --jq 'select(.isDraft == false and .isPrerelease == false) | .tagName')
+          TAG=$(curl --silent --show-error --fail --retry 2 \
+            "https://api.github.com/repos/$UPSTREAM_REPO/releases/latest" \
+            | jq -er 'select(.draft == false and .prerelease == false) | .tag_name')
           [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           git fetch --no-tags "https://github.com/$UPSTREAM_REPO.git" "refs/tags/$TAG"
           SHA=$(git rev-parse 'FETCH_HEAD^{commit}')

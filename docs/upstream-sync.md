@@ -21,7 +21,7 @@ maintainer still reviews whether the decision and the exported diff are correct.
 
 ## Updates from PostForge
 
-The [sync workflow](../.github/workflows/sync-upstream.yml) checks the latest
+The [sync workflow](../.github/workflows/postforge-release-sync.yml) checks the latest
 stable PostForge release every day at 12:23 UTC, on manual dispatch, and on a
 `postforge-release` repository dispatch. A versioned notification tag
 (`postforge-release/vX.Y.Z`) provides a second trigger when GitHub accepts
