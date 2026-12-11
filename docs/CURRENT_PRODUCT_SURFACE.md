@@ -30,7 +30,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/about` | shipped | Static about page, aligned to the canonical professional profile |
 | `/experience` | shipped | Résumé employment history, most recent first |
 | `/skills` | shipped | Skill groups with practice, evidence, and last-known period |
-| `/projects` | shipped | Self-reported case studies with limitations |
+| `/projects` | shipped | Self-reported case studies, including the GOL aircraft maintenance data platform |
 | `/resume` | shipped | Public HTML résumé. PDF download is not published |
 | `/recruiters` | shipped | Current role, role interests, languages, remote eligibility, and a 27-minute booking link |
 | `/open-source` | shipped | PostForge (template/upstream), this site, and the secure-auth monorepo. Public READMEs reviewed 2026-12-10; the third README names a reference consumer-demo. Stars and commit metadata were not re-fetched. |
