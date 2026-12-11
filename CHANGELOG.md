@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Lead the homepage with engineering leadership, make article and navigation destinations explicit, and surface the résumé beside recruiter contact actions.
+
 - Paginate category, tag, and search results and limit the database work needed to select related and adjacent articles.
 - Redesigned the homepage, public navigation, and recruiter page around professional positioning, selected work, and faster access to hiring information.
 

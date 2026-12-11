@@ -36,7 +36,9 @@ describe("site header admin convenience link", () => {
     expect(navSource).toContain('{isOpen ? "Close" : "Menu"}');
     expect(navSource).not.toContain('aria-label="Toggle navigation"');
     expect(navSource).toContain("aria-expanded");
-    expect(navSource).toContain("md:hidden");
+    expect(readSource("src/app/(public)/editorial.css")).toMatch(
+      /@media \(min-width: 1024px\) \{\s*\.editorial-nav-toggle \{ display: none; \}/,
+    );
     expect(navSource).toContain("absolute left-4 right-4 top-full");
     expect(headerSource).toContain("grid-cols-[minmax(0,1fr)_auto]");
   });
@@ -55,7 +57,6 @@ describe("site header admin convenience link", () => {
   it("shows the theme toggle only from the desktop navigation breakpoint", () => {
     const source = readSource("src/components/public/site-header.tsx");
 
-    expect(source).toContain('className="hidden shrink-0 items-center gap-2 md:flex"');
-    expect(source).not.toContain("lg:hidden");
+    expect(source).toContain('className="hidden shrink-0 items-center gap-2 lg:flex"');
   });
 });

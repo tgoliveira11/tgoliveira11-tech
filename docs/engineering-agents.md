@@ -8,10 +8,11 @@ This project uses the Outpost workflow of bounded assignments, independent verif
 | `site-platform` | Admin and editorial workflows, persistence, authentication, storage, email | Assigned application and integration paths |
 | `discoverability` | SEO, professional profile endpoints, GA4 instrumentation and read-only analytics inspection | Assigned metadata or analytics paths when implementing |
 | `security-reviewer` | Defensive review of authentication, privacy, dependencies, and data exposure | Read only |
+| `ux-reviewer` | Independent review of public site hierarchy, navigation, and visitor journeys on desktop and mobile | Read only |
 | `quality-engineer` | Acceptance checks, local smoke tests, and regression analysis | Read only |
 | `technical-reviewer` | Final review of the integrated diff, architecture tradeoffs, and evidence | Read only |
 
-Read-only role instructions apply in both clients. Grok Build also sets the read-only flag for security and technical review. The quality engineer can create disposable build and test artifacts. Codex permissions are inherited from the parent session. Use a read-only parent session if write prevention must be enforced there.
+Read-only role instructions apply in both clients. Grok Build also sets the read-only flag for security, UX, and technical review. The quality engineer can create disposable build and test artifacts. Codex permissions are inherited from the parent session. Use a read-only parent session if write prevention must be enforced there.
 
 ## Assign and verify
 

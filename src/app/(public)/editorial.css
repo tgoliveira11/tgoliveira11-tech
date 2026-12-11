@@ -72,6 +72,9 @@
 }
 
 .editorial-brand strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 359px) {
+  .editorial-brand strong { white-space: normal; }
+}
 .editorial-nav { font-size: .875rem; font-weight: 600; }
 .editorial-nav-toggle,
 .editorial-nav a,
@@ -131,6 +134,11 @@
   text-wrap: balance;
 }
 h1.editorial-display { font-size: clamp(3.4rem, 7vw, 7.25rem); }
+h1.editorial-home-title {
+  font-size: clamp(2.35rem, 5vw, 4.75rem);
+  line-height: 1.04;
+  letter-spacing: -.05em;
+}
 h2.editorial-display { font-size: clamp(2.3rem, 4.5vw, 4rem); }
 .editorial-kicker {
   color: var(--ed-green);
@@ -175,6 +183,9 @@ h2.editorial-display { font-size: clamp(2.3rem, 4.5vw, 4rem); }
   margin: 0;
   border-radius: .7rem;
   background: var(--ed-work-first);
+}
+@media (max-width: 767px) {
+  .editorial-portrait { width: min(100%, 15rem); }
 }
 .editorial-portrait img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.04; object-fit: cover; object-position: center 44%; }
 .editorial-portrait figcaption {
@@ -251,7 +262,7 @@ h2.editorial-display { font-size: clamp(2.3rem, 4.5vw, 4rem); }
   .editorial-facts div + div { border-left: 1px solid var(--ed-line); padding-left: .85rem; }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .editorial-nav-toggle { display: none; }
   .editorial-nav-panel, .editorial-nav-panel.is-open { display: block; position: static; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
   .editorial-nav-list { display: flex; align-items: center; gap: .1rem; }
@@ -269,11 +280,15 @@ h2.editorial-display { font-size: clamp(2.3rem, 4.5vw, 4rem); }
     background: var(--ed-surface);
     box-shadow: 0 1rem 3rem rgb(12 30 21 / .12);
   }
+}
+
+@media (min-width: 768px) {
   .editorial-hero {
     grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
     column-gap: clamp(1.6rem, 5vw, 5.5rem);
     row-gap: 1.75rem;
   }
+  .editorial-portrait { width: min(100%, 21rem); justify-self: end; }
   .editorial-facts { grid-column: 1 / -1; }
   .editorial-facts div + div { padding-left: 1.25rem; }
   .editorial-work-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -27,13 +27,13 @@ export function SiteHeader({
           </Link>
 
           <div className="flex min-w-0 items-center justify-end gap-2">
-            <div className="flex shrink-0 items-center md:hidden">
+            <div className="flex shrink-0 items-center lg:hidden">
               {showAdminLink ? <AdminConvenienceLink /> : null}
             </div>
             <div className="min-w-0">
               <SiteNav />
             </div>
-            <div className="hidden shrink-0 items-center gap-2 md:flex">
+            <div className="hidden shrink-0 items-center gap-2 lg:flex">
               {showAdminLink ? <AdminConvenienceLink /> : null}
               <ThemeToggle compact />
             </div>

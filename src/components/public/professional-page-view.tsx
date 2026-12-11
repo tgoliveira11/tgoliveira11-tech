@@ -425,6 +425,11 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
               data-analytics-source="recruiter_top">
               Connect on LinkedIn <span aria-hidden="true">↗</span>
             </a>
+            <Link href="/resume" className="editorial-text-link"
+              data-analytics-event="professional_nav_click" data-analytics-component="professional_contact"
+              data-analytics-source="recruiter_top">
+              View résumé <span aria-hidden="true">→</span>
+            </Link>
           </div>
         )}
       </header>
