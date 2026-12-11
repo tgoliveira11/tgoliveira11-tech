@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import {
   CURRENT_ROLE,
@@ -135,11 +135,23 @@ function writingFor(id: string | null) {
   return writing ? writing[1] : null;
 }
 
+const golAircraftMaintenance = {
+  id: "gol-aircraft-maintenance",
+  name: "From Paper Records to a Maintenance Data Platform at GOL",
+};
+
+const caseStudies = PROFESSIONAL_PROJECTS.flatMap((project) => {
+  const entry = { id: project.id, name: project.name, project };
+  return project.id === "gol-multi-cloud"
+    ? [entry, { ...golAircraftMaintenance, project: null }]
+    : [entry];
+});
+
 const golAircraftMaintenanceCase = (
-  <article id="gol-aircraft-maintenance" aria-labelledby="gol-aircraft-maintenance-title" className="max-w-prose scroll-mt-24 space-y-5">
+  <article aria-labelledby="gol-aircraft-maintenance-title" className="max-w-prose space-y-5">
     <header className="space-y-2">
       <h2 id="gol-aircraft-maintenance-title" className="text-xl font-semibold">
-        From Paper Records to a Maintenance Data Platform at GOL
+        {golAircraftMaintenance.name}
       </h2>
       <p className="text-sm text-[var(--muted)]">Lead Architect · One year</p>
     </header>
@@ -223,41 +235,56 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
   projects: (
     <div className="space-y-8">
       <p>These case studies are self-reported. Linked articles are context, and illustrative articles are labeled as such.</p>
+      <nav aria-labelledby="case-study-index-title" className="space-y-3 rounded-lg border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 print:hidden">
+        <h2 id="case-study-index-title" className="text-lg font-semibold">Case study index</h2>
+        <ol className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
+          {caseStudies.map(({ id, name }) => (
+            <li key={id}>
+              <a href={`#${id}`} className={`${linkClass} inline-flex min-h-10 items-center py-1`}>
+                {name}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
       <ul className="space-y-8">
-        {PROFESSIONAL_PROJECTS.map((project) => {
+        {caseStudies.map(({ id, project }) => {
+          if (!project) {
+            return (
+              <li key={id} id={id} tabIndex={-1} className="scroll-mt-24">
+                {golAircraftMaintenanceCase}
+              </li>
+            );
+          }
+
           const writing = writingFor(project.relatedWritingId);
           return (
-            <Fragment key={project.id}>
-              <li id={project.id} className="scroll-mt-24">
-                <h2 className="text-xl font-semibold">{project.name}</h2>
-                <dl className="my-3 grid gap-x-4 gap-y-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
-                  <dt className="font-medium">Problem</dt>
-                  <dd>{project.problem}</dd>
-                  <dt className="font-medium">Responsibility</dt>
-                  <dd>{project.responsibility}</dd>
-                  <dt className="font-medium">Approach</dt>
-                  <dd>{project.approach}</dd>
-                  <dt className="font-medium">Technology</dt>
-                  <dd>{project.technologies.join(", ")}</dd>
-                  <dt className="font-medium">Outcome</dt>
-                  <dd>{project.outcome}</dd>
-                  <dt className="font-medium">Limitations</dt>
-                  <dd>{project.limitations}</dd>
-                </dl>
-                <ExperienceLink id={project.experienceId} />
-                {writing ? (
-                  <p className="mt-2">
-                    {writing.relationship}{" "}
-                    <Link href={writing.path} className={linkClass}>
-                      {writing.label}
-                    </Link>
-                  </p>
-                ) : null}
-              </li>
-              {project.id === "gol-multi-cloud" && (
-                <li>{golAircraftMaintenanceCase}</li>
-              )}
-            </Fragment>
+            <li key={id} id={id} tabIndex={-1} className="scroll-mt-24">
+              <h2 className="text-xl font-semibold">{project.name}</h2>
+              <dl className="my-3 grid gap-x-4 gap-y-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
+                <dt className="font-medium">Problem</dt>
+                <dd>{project.problem}</dd>
+                <dt className="font-medium">Responsibility</dt>
+                <dd>{project.responsibility}</dd>
+                <dt className="font-medium">Approach</dt>
+                <dd>{project.approach}</dd>
+                <dt className="font-medium">Technology</dt>
+                <dd>{project.technologies.join(", ")}</dd>
+                <dt className="font-medium">Outcome</dt>
+                <dd>{project.outcome}</dd>
+                <dt className="font-medium">Limitations</dt>
+                <dd>{project.limitations}</dd>
+              </dl>
+              <ExperienceLink id={project.experienceId} />
+              {writing ? (
+                <p className="mt-2">
+                  {writing.relationship}{" "}
+                  <Link href={writing.path} className={linkClass}>
+                    {writing.label}
+                  </Link>
+                </p>
+              ) : null}
+            </li>
           );
         })}
       </ul>

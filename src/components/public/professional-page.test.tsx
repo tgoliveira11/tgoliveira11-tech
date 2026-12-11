@@ -1,3 +1,4 @@
+import { load } from "cheerio";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { HomeHero } from "@/components/public/home-hero";
@@ -54,6 +55,24 @@ describe("professional pages server html", () => {
     for (const page of Object.values(PROFESSIONAL_PAGES)) {
       expect(experience).toContain(`href="${page.path}"`);
     }
+  });
+
+  it("indexes every case study in display order, with a unique keyboard-focusable destination", () => {
+    const html = load(renderToStaticMarkup(<ProfessionalPageBody page="projects" baseUrl={config.baseUrl} />));
+    const links = html('nav[aria-labelledby="case-study-index-title"] a').toArray();
+    const targets = [
+      "enterprise-ai", "gol-multi-cloud", "gol-aircraft-maintenance",
+      "saas-modernization", "b2b-mobility", "frontpay",
+    ];
+
+    expect(links.map((link) => html(link).attr("href"))).toEqual(targets.map((id) => `#${id}`));
+    expect(html("li[id][tabindex]").toArray().map((item) => html(item).attr("id"))).toEqual(targets);
+    links.forEach((link, index) => {
+      const target = html(`#${targets[index]}`);
+      expect(target).toHaveLength(1);
+      expect(target.attr("tabindex")).toBe("-1");
+      expect(html(link).text().trim()).toBe(target.find("h2").text().trim());
+    });
   });
 
   it("assigns exactly one recruiter event to each entry link", () => {
