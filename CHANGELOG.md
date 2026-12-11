@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Track each Projects index link individually in GA4 with a controlled case study ID.
+
 - Add a chronological index with direct links to every case study on the Projects page.
 
 - Add the GOL aircraft maintenance data platform case study to the Projects page.

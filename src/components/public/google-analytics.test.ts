@@ -93,6 +93,37 @@ describe("Google Analytics public wiring", () => {
     expect(document.head.append).toHaveBeenCalledOnce();
   });
 
+  it("reports the six approved Projects index IDs and drops invalid destinations", () => {
+    const { events } = stubBrowser("https://example.test/projects?private=1", "");
+    const data = { analyticsEvent: "case_study_index_click", analyticsComponent: "case_study_index" };
+    const ids = [
+      "enterprise-ai", "gol-multi-cloud", "gol-aircraft-maintenance",
+      "saas-modernization", "b2b-mobility", "frontpay",
+    ];
+    for (const id of ids) {
+      trackGoogleAnalyticsClick(measurementId, `https://example.test/projects?private=2#${id}`, data);
+    }
+    for (const href of [
+      "https://example.test/projects#private",
+      "https://example.test/projects",
+      "https://example.test/resume#frontpay",
+      "https://elsewhere.test/projects#frontpay",
+    ]) {
+      trackGoogleAnalyticsClick(measurementId, href, data);
+    }
+    trackGoogleAnalyticsClick(measurementId, "https://example.test/projects#frontpay", {
+      ...data, analyticsComponent: "home_hero",
+    });
+
+    expect(events()).toEqual(ids.map((id) => [
+      "event", "case_study_index_click", expect.objectContaining({
+        case_study_id: id, component: "case_study_index", page_path: "/projects",
+        link_url: "https://example.test/projects",
+      }),
+    ]));
+    expect(JSON.stringify(events())).not.toContain("private");
+  });
+
   it("tracks query-page views without copying search, UTM, fragment, or title text", () => {
     const { browser, events, gtag } = stubBrowser(
       "https://example.test/search?q=private%40example.test&utm_term=private#private-fragment",
