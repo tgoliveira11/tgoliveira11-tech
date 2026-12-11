@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { OPEN_SOURCE_PROJECTS } from "@/modules/public/open-source-portfolio";
 import { GOOGLE_ANALYTICS_MEASUREMENT_ID } from "@/modules/public/google-analytics";
 import {
   GoogleAnalytics,
@@ -91,6 +92,47 @@ describe("Google Analytics public wiring", () => {
     document.getElementById.mockReturnValueOnce(scriptElement as never);
     loadGoogleAnalytics(measurementId);
     expect(document.head.append).toHaveBeenCalledOnce();
+  });
+
+  it("attributes every listed Open source repository without sending queries or fragments", () => {
+    const { events } = stubBrowser("https://example.test/open-source", "");
+    const data = { analyticsEvent: "github_cta_click", analyticsComponent: "open_source" };
+    for (const { url } of OPEN_SOURCE_PROJECTS) {
+      trackGoogleAnalyticsClick(measurementId, `${url}?token=private#private`, data);
+    }
+
+    expect(events()).toEqual(OPEN_SOURCE_PROJECTS.map(({ url }) => [
+      "event", "github_cta_click", expect.objectContaining({
+        component: "open_source",
+        repository_id: new URL(url).pathname.slice(1),
+        link_url: url,
+        page_path: "/open-source",
+      }),
+    ]));
+    expect(new Set(events().map(([, , payload]) => payload.repository_id)).size).toBe(OPEN_SOURCE_PROJECTS.length);
+    expect(JSON.stringify(events())).not.toContain("private");
+  });
+
+  it("rejects unlisted repository destinations and keeps other GitHub CTAs separate", () => {
+    const { browser, events } = stubBrowser("https://example.test/open-source", "");
+    const data = { analyticsEvent: "github_cta_click", analyticsComponent: "open_source" };
+    for (const url of [
+      "https://github.com/tgoliveira11",
+      "https://github.com/someone-else/outpost",
+      "https://github.com/tgoliveira11/outpost/issues/1",
+      "https://example.test/tgoliveira11/outpost",
+    ]) {
+      trackGoogleAnalyticsClick(measurementId, url, data);
+    }
+    browser.location = new URL("https://example.test/about");
+    trackGoogleAnalyticsClick(measurementId, "https://github.com/tgoliveira11/outpost", data);
+    expect(events()).toEqual([]);
+
+    trackGoogleAnalyticsClick(measurementId, "https://github.com/tgoliveira11", {
+      ...data, analyticsComponent: "about_cta",
+    });
+    expect(events()).toHaveLength(1);
+    expect(events()[0]?.[2]).not.toHaveProperty("repository_id");
   });
 
   it("reports the six approved Projects index IDs and drops invalid destinations", () => {

@@ -162,7 +162,7 @@ API security env vars: see [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md).
 | Static public cover assets | shipped | Selected editorial covers are stored under `/public/images/covers` and referenced from production asset metadata. |
 | Vercel Speed Insights | shipped | Optional |
 | Email providers | shipped | Resend / SMTP / console — see [EMAIL_PROVIDERS.md](EMAIL_PROVIDERS.md) |
-| Google Analytics 4 | shipped | Manual collection on public routes after operator configuration. Tracks page views, search usage without search text, Web Vitals, CTA clicks, Projects index clicks by case study, Featured Insight clicks, related-article clicks, article entry, scroll depth, and completion. See [analytics-events.md](analytics-events.md). |
+| Google Analytics 4 | shipped | Manual collection on public routes after operator configuration. Tracks page views, search usage without search text, Web Vitals, CTA clicks, Projects index clicks by case study, Open source clicks by repository, Featured Insight clicks, related-article clicks, article entry, scroll depth, and completion. See [analytics-events.md](analytics-events.md). |
 | GitHub Pages import CLI | shipped | `npm run import:github-pages` |
 | Content validation CLI | shipped | `npm run content:validate` |
 | Taxonomy migration CLI | shipped | `npm run content:migrate-taxonomy` (dry-run by default; `-- --apply` updates DB) |
