@@ -156,7 +156,7 @@ API security env vars: see [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md).
 | Integration | Status | Notes |
 |-------------|--------|-------|
 | PostgreSQL (Drizzle) | shipped | Neon in prod; Docker `5434` locally |
-| `@tgoliveira/secure-auth` | shipped | Official npm release `0.13.1` with Zod `4.6.7` and Outpost `2.1.1`. |
+| `@tgoliveira/secure-auth` | shipped | Official npm release `0.13.2` with Zod `4.6.7` and Outpost `2.1.1`. |
 | `@tgoliveira/outpost` | shipped | Exact `2.1.1` — transactional email outbox + admin UI |
 | Vercel Blob / local storage | shipped | New Blob uploads require a private store. Existing public Blob URLs remain accessible directly until migrated and removed from their public store. Local uploads use the same application visibility check. |
 | Static public cover assets | shipped | Selected editorial covers are stored under `/public/images/covers` and referenced from production asset metadata. |
