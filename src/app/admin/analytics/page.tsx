@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { Ga4EventsPanel } from "@/components/admin/analytics/ga4-events-panel";
+import { requireAdminSession } from "@/modules/admin/authorization";
 import { AdminPageTitle } from "@/components/admin/admin-page-title";
 import { AnalyticsEmptyState } from "@/components/admin/analytics/analytics-empty-state";
 import { AnalyticsSummaryCards } from "@/components/admin/analytics/analytics-summary-cards";
@@ -8,6 +11,7 @@ import { ViewsOverTime } from "@/components/admin/analytics/views-over-time";
 import { getBlogAnalyticsDetail } from "@/modules/analytics/analytics.service";
 
 export default async function AdminAnalyticsPage() {
+  await requireAdminSession();
   const detail = await getBlogAnalyticsDetail();
   const hasData = detail.summary.totalViews > 0;
 
@@ -15,8 +19,12 @@ export default async function AdminAnalyticsPage() {
     <div className="space-y-6">
       <AdminPageTitle
         title="Analytics"
-        description="Privacy-friendly aggregate view counts from published post traffic."
+        description="Blog views recorded by the site and event counts reported by Google Analytics."
       />
+
+      <Suspense fallback={<p className="text-sm">Loading Google Analytics events…</p>}>
+        <Ga4EventsPanel />
+      </Suspense>
 
       <AnalyticsSummaryCards
         summary={detail.summary}

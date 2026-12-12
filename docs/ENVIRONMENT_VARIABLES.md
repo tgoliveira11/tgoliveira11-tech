@@ -264,3 +264,15 @@ EMAIL_FROM="PostForge <noreply@localhost>"
 - [EMAIL_PROVIDERS.md](EMAIL_PROVIDERS.md) — console vs Resend setup
 - [CREATE_A_BLOG.md](CREATE_A_BLOG.md) — setup walkthrough
 - [DEPLOYMENT.md](DEPLOYMENT.md) — production checklist
+
+
+### GA4 reporting in Admin
+
+The Google Analytics events section on `/admin/analytics` reads aggregate
+event counts for the last 30 complete days from the GA4 Data API. Configure
+`GA4_REPORTING_PROPERTY_ID` with the numeric GA4 property ID and
+`GA4_REPORTING_CREDENTIALS` with the service-account JSON as a server-only
+secret. Enable the Google Analytics Data API in its Cloud project and grant
+that account Viewer access to the GA4 property. The server uses the
+`analytics.readonly` scope. Existing collection settings are independent of
+these reporting credentials.
