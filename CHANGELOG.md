@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Enforce a content security policy and pin GitHub Actions to verified commit SHAs.
+
 ### Added
 
 - Show GA4 event counts for the last 30 complete days in Admin Analytics when reporting is configured.

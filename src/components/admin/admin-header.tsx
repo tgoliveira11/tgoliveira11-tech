@@ -20,9 +20,10 @@ export function AdminHeader({ adminEmail }: { adminEmail: string }) {
           <AdminMobileMenu />
         </div>
         <div className="flex flex-wrap items-center gap-2 md:justify-end">
-          <Link href="/" className={viewSiteLinkClassName}>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Load the public document and its CSP. */}
+          <a href="/" className={viewSiteLinkClassName}>
             View site
-          </Link>
+          </a>
           <span className="hidden md:inline-flex">
             <ThemeToggle compact />
           </span>

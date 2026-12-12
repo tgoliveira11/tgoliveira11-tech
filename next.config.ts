@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { getSecurityHeaders } from "./src/lib/security/http-security-headers";
+import { getContentSecurityPolicy, getSecurityHeaders } from "./src/lib/security/http-security-headers";
 import { APEX_HOST, CANONICAL_ORIGIN } from "./src/modules/public/site-origin";
 
 const publicHtmlCacheHeader = {
@@ -177,6 +177,10 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: getSecurityHeaders(),
+      },
+      {
+        source: "/((?!(?:admin|settings|login|register|forgot-password|check-email|verify-email|reset-password)(?:/|$)).*)",
+        headers: [{ key: "Content-Security-Policy", value: getContentSecurityPolicy() }],
       },
       {
         source: "/",

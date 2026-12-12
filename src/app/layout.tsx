@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -16,13 +17,14 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-csp-nonce") ?? undefined;
   const forcedPublicTheme = readPublicSiteTheme();
 
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
-        <ThemeScript forcedPublicTheme={forcedPublicTheme} />
+        <ThemeScript forcedPublicTheme={forcedPublicTheme} nonce={nonce} />
         <Providers uiConfig={secureAuth.uiConfig} forcedPublicTheme={forcedPublicTheme}>
           {children}
         </Providers>
