@@ -88,7 +88,7 @@ Requires secure-auth session + (`ADMIN_EMAIL` match **or** `users.role = admin`)
 | `/admin/posts/[id]/preview` | shipped | Admin preview |
 | `/admin/posts/[id]/assets` | shipped | Post assets |
 | `/admin/posts/[id]/analytics` | shipped | Per-post analytics |
-| `/admin/analytics` | shipped | Site analytics overview |
+| `/admin/analytics` | shipped | Site post analytics and GA4 event counts when reporting is configured |
 | `/admin/analytics/posts/[id]` | shipped | Post analytics detail |
 | `/admin/tags` | shipped | Taxonomy — tags |
 | `/admin/categories` | shipped | Taxonomy — categories |

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Show GA4 event counts for the last 30 complete days in Admin Analytics when reporting is configured.
+
 ### Changed
 
 - Update the official Secure Auth package to 0.13.2.
