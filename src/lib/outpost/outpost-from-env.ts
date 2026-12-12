@@ -6,6 +6,7 @@ import {
   ResendEmailProvider,
 } from "@tgoliveira/outpost/adapters";
 import { readEmailFrom, readEnv, readResendApiKey } from "@/lib/env";
+import { readOutpostEncryption } from "@/lib/outpost/outpost-encryption";
 import { resolveEmailProviderName } from "@/lib/email/email-provider-factory";
 
 export function readOutpostRecipientHmacKey(): string {
@@ -46,6 +47,6 @@ export function buildOutpostClientOptions() {
     providers,
     recipientHmacKey: readOutpostRecipientHmacKey(),
     logger: new ConsoleLogger(process.env.NODE_ENV === "production" ? "warn" : "debug"),
-    encryption: { mode: "none" as const },
+    encryption: readOutpostEncryption(),
   };
 }
