@@ -27,6 +27,11 @@ and keep an encrypted recovery copy outside the database. Keep the existing
    with the same key. Keep earlier backups under the original retention and
    access controls because they can contain pre-migration data.
 
+For a manual mail check, temporarily set `OUTPOST_DELIVERY_CHECK=1` and deploy.
+The configured site administrator can queue one fixed test per active key,
+addressed to their own signed-in email. Check the queue before using the manual
+worker. Remove the flag and redeploy after verification.
+
 The current configuration supports one active key pair. Retain it while its
 envelopes are needed. Plan and test keyring support before rotating. The
 Outpost protects the recipient and message body in the queue. Subject,
