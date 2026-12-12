@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Update the official Secure Auth package to 0.13.2.
+
 ### Security
 
 - Use the official Secure Auth 0.13.1 npm package while retaining the site's authentication configuration and existing database schema.
