@@ -1,15 +1,8 @@
 import "server-only";
 
 import { createOutpost } from "@tgoliveira/outpost";
-import {
-  DrizzleApiKeyRepository,
-  DrizzleAuditRepository,
-  DrizzleConfigOverrideRepository,
-  DrizzleOutboxRepository,
-  DrizzleSuppressionRepository,
-  DrizzleWebhookEventRepository,
-  type OutpostDb,
-} from "@tgoliveira/outpost/drizzle";
+import { DrizzleConfigOverrideRepository, type OutpostDb } from "@tgoliveira/outpost/drizzle";
+import { buildOutpostRepositories } from "@/lib/outpost/outpost-repositories";
 import { db } from "@/db/client";
 import { buildOutpostClientOptions } from "@/lib/outpost/outpost-from-env";
 
@@ -24,13 +17,7 @@ export function getOutpost() {
   if (!outpostInstance) {
     const outpostDb = getOutpostDb();
     outpostInstance = createOutpost({
-      repositories: {
-        outbox: new DrizzleOutboxRepository(outpostDb),
-        suppressions: new DrizzleSuppressionRepository(outpostDb),
-        audit: new DrizzleAuditRepository(outpostDb),
-        apiKeys: new DrizzleApiKeyRepository(outpostDb),
-        webhookEvents: new DrizzleWebhookEventRepository(outpostDb),
-      },
+      repositories: buildOutpostRepositories(outpostDb),
       ...buildOutpostClientOptions(),
     });
   }
