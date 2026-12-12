@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSecurityHeaders } from "./http-security-headers";
+import { getContentSecurityPolicy, getSecurityHeaders } from "./http-security-headers";
 
 describe("getSecurityHeaders", () => {
   it("includes baseline hardening headers", () => {
@@ -19,5 +19,21 @@ describe("getSecurityHeaders", () => {
     expect(getSecurityHeaders({ includeHsts: true }).some((h) => h.key === "Strict-Transport-Security")).toBe(
       true
     );
+  });
+});
+
+describe("getContentSecurityPolicy", () => {
+  it("allows cached public scripts and limits external connections", () => {
+    const policy = getContentSecurityPolicy();
+    expect(policy).toContain("https://www.googletagmanager.com");
+    expect(policy).toContain("object-src 'none'");
+    expect(policy).toContain("frame-ancestors 'none'");
+    expect(policy).not.toContain("'unsafe-eval'");
+  });
+
+  it("requires a nonce for inline admin scripts", () => {
+    const scriptPolicy = getContentSecurityPolicy("request-nonce").split("; ")
+      .find((directive) => directive.startsWith("script-src"));
+    expect(scriptPolicy).toBe("script-src 'self' 'nonce-request-nonce' 'strict-dynamic'");
   });
 });
