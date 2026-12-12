@@ -3,6 +3,8 @@ const linkClassName =
 
 export function AdminConvenienceLink() {
   return (
+    // A full navigation applies the admin document CSP.
+    // eslint-disable-next-line @next/next/no-html-link-for-pages
     <a href="/admin" className={linkClassName}>
       Admin
     </a>
