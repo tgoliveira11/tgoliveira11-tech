@@ -102,7 +102,7 @@ Requires secure-auth session + (`ADMIN_EMAIL` match **or** `users.role = admin`)
 | `/admin/core/api-keys` | shipped | API key management |
 | `/admin/core/config` | shipped | Runtime auth config overrides |
 | `/admin/outpost` | shipped | Outpost operator panel (transactional email outbox) |
-| `/admin/outpost/queue` | shipped | Email queue + manual send worker |
+| `/admin/outpost/queue` | shipped | Email queue, manual worker, and opt-in owner delivery check |
 | `/admin/outpost/config` | shipped | Outpost env/config overrides |
 | `/admin/outpost/observability` | shipped | Queue depth and worker metrics |
 

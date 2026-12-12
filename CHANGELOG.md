@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Add an opt-in, owner-only queue delivery check for validating Outpost encryption rollouts.
 - Add opt-in ML-KEM-768 encryption for Outpost queue recipients and bodies, with a staged migration for existing rows.
 
 - Enforce a content security policy and pin GitHub Actions to verified commit SHAs.
