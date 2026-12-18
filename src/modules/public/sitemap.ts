@@ -19,6 +19,7 @@ export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitema
   const staticEntries: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/mcp/postforge-publisher`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/tags`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     { url: `${baseUrl}/categories`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     ...[ABOUT_PAGE_PATH, ...Object.values(PROFESSIONAL_PAGES).map(({ path }) => path)].map((path) => ({

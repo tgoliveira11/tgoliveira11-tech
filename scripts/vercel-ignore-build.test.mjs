@@ -49,6 +49,12 @@ test("ignores a production change limited to internal Markdown", (t) => {
   assert.equal(decide(), 0);
 });
 
+test("builds updates to the public MCP reference", (t) => {
+  const { commit, decide } = fixture(t);
+  commit({ "docs/article-mcp.md": "New tool" });
+  assert.equal(decide(), 1);
+});
+
 test("builds a mixed change in production and keeps previews skipped", (t) => {
   const { commit, decide } = fixture(t);
   commit({ "AGENTS.md": "Updated guidance", "src/app.ts": "changed" });

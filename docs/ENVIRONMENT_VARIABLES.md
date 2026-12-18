@@ -276,3 +276,7 @@ secret. Enable the Google Analytics Data API in its Cloud project and grant
 that account Viewer access to the GA4 property. The server uses the
 `analytics.readonly` scope. Existing collection settings are independent of
 these reporting credentials.
+
+## PostForge Publisher MCP
+
+Both `ARTICLE_MCP_ENABLED` and `AUTH_API_KEYS_ENABLED` must be `true` to enable machine access. Keep `ARTICLE_MCP_REQUIRE_APPROVAL=true` (default). Only literal `false` permits direct publication with the additional `articles:publish` scope. Set `APP_BASE_URL` to the canonical HTTPS origin. Use `ARTICLE_MCP_TEST_DATABASE_URL` only with a disposable migrated loopback database ending in `_test`. See the [operator guide and tool reference](article-mcp.md).

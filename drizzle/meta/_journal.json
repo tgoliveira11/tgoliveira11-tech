@@ -64,6 +64,27 @@
       "when": 1796937717180,
       "tag": "0008_public_post_cursor_index",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797626908221,
+      "tag": "0009_article_mcp_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797627339972,
+      "tag": "0010_article_publication_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797627742662,
+      "tag": "0011_article_image_parts",
+      "breakpoints": true
     }
   ]
 }

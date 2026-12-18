@@ -93,7 +93,7 @@ function buildDecision({ VERCEL_ENV, VERCEL_GIT_PREVIOUS_SHA, VERCEL_GIT_COMMIT_
 
   const metadataOnly = (paths.length > 0 || Boolean(policyCommit)) && paths.every(
     (path) => path === "postforge.lock.json" || internalDocs.has(path) ||
-      (path.startsWith("docs/") && path.endsWith(".md")),
+      (path !== "docs/article-mcp.md" && path.startsWith("docs/") && path.endsWith(".md")),
   );
   return metadataOnly
     ? { skip: true, reason: "Only internal documentation or PostForge sync metadata changed since the last deployment." }

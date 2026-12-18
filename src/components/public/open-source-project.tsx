@@ -12,7 +12,8 @@ export function ProjectLinks({ project, surface }: { project: OpenSourceProject;
     { url: !portfolio || project.website ? project.url : undefined, label: "GitHub" },
     { url: portfolio ? project.documentation : undefined, label: "Documentation" },
   ].filter((link) => link.url);
-  if (!links.length && !articles.length) return null;
+  const publisher = portfolio && project.id === "postforge";
+  if (!publisher && !links.length && !articles.length) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-x-5">
@@ -23,6 +24,12 @@ export function ProjectLinks({ project, surface }: { project: OpenSourceProject;
           {label}<span aria-hidden="true">↗</span>
         </a>
       ))}
+      {publisher && (
+        <Link href="/mcp/postforge-publisher" className="editorial-text-link"
+          data-analytics-event="professional_nav_click" data-analytics-component="open_source">
+          Publisher MCP guide<span aria-hidden="true">→</span>
+        </Link>
+      )}
       {articles.map(({ slug, title }) => (
         <Link key={slug} href={publicPostPath(slug)} className="editorial-text-link"
           data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>

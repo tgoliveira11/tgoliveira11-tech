@@ -22,3 +22,7 @@ Read-only role instructions apply in both clients. Grok Build also sets the read
 3. Ask the appropriate reviewer to check the integrated diff. Each agent returns files changed, commands with their results, findings, and unverified items. The primary agent resolves findings and handles GitHub or production actions only where the user authorized them.
 
 Subagents work within the repository workflow in [AGENTS.md](../AGENTS.md). Changes to production data, GA4 or Vercel settings, commits, pushes, PRs, and releases stay with the primary agent under the corresponding authorization.
+
+## PostForge Publisher MCP
+
+Use the [article authoring skill](../.agents/skills/postforge-article/SKILL.md) for client tasks. The existing platform and integration roles cover editor and transport changes. Use independent security and quality review for changes to scopes, approval, storage or visibility. No additional permanent agent role is needed. See the [operator guide and tool reference](article-mcp.md).
