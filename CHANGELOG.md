@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Update transitive semver dependencies to 6.3.2 and 7.8.6 to address [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+- Pin Vite to 8.1.7 in the Vitest development toolchain to address [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
+
 - Add an opt-in, owner-only queue delivery check for validating Outpost encryption rollouts.
 - Add opt-in ML-KEM-768 encryption for Outpost queue recipients and bodies, with a staged migration for existing rows.
 
