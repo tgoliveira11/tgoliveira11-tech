@@ -15,6 +15,7 @@ import {
 } from "./assets.validation";
 import { buildAssetDeliveryUrl, buildPostAssetStorageKey } from "./storage-keys";
 import { createBlobStorageProvider, createStorageProvider } from "./storage-provider-factory";
+import { deleteVariants, ensureVariants, stillImage } from "./derivatives";
 import type { StorageProvider } from "./storage-provider";
 
 export { buildImageMarkdown } from "./assets.utils";
@@ -76,14 +77,33 @@ export async function updateAssetMetadata(
   return updated;
 }
 
+async function checkInlineUsage(asset: Asset) {
+  const post = await postsRepo.findPostById(asset.postId);
+  if (post?.status === "published" || post?.status === "scheduled") {
+    const { renderMarkdownToHtml } = await import("@/modules/markdown/markdown-renderer");
+    const { load } = await import("cheerio");
+    const $ = load(await renderMarkdownToHtml(post.contentMarkdown), null, false);
+    const inUse = $("img").toArray().some(image => {
+      const src = $(image).attr("src");
+      return src && src.split(/[?#]/, 1)[0] === asset.publicUrl.split(/[?#]/, 1)[0];
+    });
+    if (inUse) throw new ValidationError("Remove this image from the article body before deleting it.");
+  }
+  return post;
+}
+
 export async function deleteAssetMetadata(id: string): Promise<void> {
   const asset = await getAssetById(id);
+  await checkInlineUsage(asset);
   await deleteAssetBinary(asset);
   await repo.deleteAssetById(id);
 }
 
 async function deleteAssetBinary(asset: Asset): Promise<void> {
-  await getAssetStorageProvider(asset.storageProvider)?.delete(asset.storageKey);
+  const provider = getAssetStorageProvider(asset.storageProvider);
+  if (!provider) return;
+  await provider.delete(asset.storageKey);
+  await deleteVariants(provider, asset).catch(() => undefined);
 }
 
 export function buildSafeFilename(originalFilename: string): string {
@@ -138,10 +158,11 @@ export async function uploadPostAsset(input: UploadPostAssetInput): Promise<Asse
   const hash = createHash("sha256").update(input.buffer).digest("hex");
 
   try {
-    return await createAssetMetadata({
+    const asset = await createAssetMetadata({
       postId: input.postId,
       storageProvider: provider.name,
-      storageKey: uploaded.storageKey,
+      ...await stillImage(input.buffer).catch(() => null),
+    storageKey: uploaded.storageKey,
       publicUrl: buildAssetDeliveryUrl(uploaded.storageKey),
       originalFilename: input.originalFilename,
       safeFilename,
@@ -152,6 +173,8 @@ export async function uploadPostAsset(input: UploadPostAssetInput): Promise<Asse
       hash,
       createdBy: input.userId,
     });
+    await ensureVariants(provider, asset, input.buffer).catch(() => undefined);
+    return asset;
   } catch (error) {
     await provider.delete(uploaded.storageKey).catch(() => undefined);
     throw error;
@@ -160,8 +183,8 @@ export async function uploadPostAsset(input: UploadPostAssetInput): Promise<Asse
 
 export async function deletePostAsset(assetId: string, userId: string): Promise<void> {
   const asset = await getAssetById(assetId);
+  const post = await checkInlineUsage(asset);
   await deleteAssetBinary(asset);
-  const post = await postsRepo.findPostById(asset.postId);
 
   if (post) {
     const updates: Partial<{ coverAssetId: null; ogAssetId: null; updatedBy: string }> = {
@@ -178,45 +201,35 @@ export async function deletePostAsset(assetId: string, userId: string): Promise<
   await repo.deleteAssetById(assetId);
 }
 
-export async function setPostCoverAsset(
+async function setPostImage(
   postId: string,
   assetId: string | null,
-  userId: string
+  userId: string,
+  field: "coverAssetId" | "ogAssetId"
 ): Promise<void> {
-  if (assetId) {
-    await assertAssetBelongsToPost(assetId, postId);
+  if (assetId) await assertAssetBelongsToPost(assetId, postId);
+  const post = await postsRepo.findPostById(postId);
+  if (!post) throw new NotFoundError("Post not found");
+  if (post.status === "published" || post.status === "scheduled") {
+    const { requirePublicationImages } = await import("./publication-images");
+    await requirePublicationImages({ ...post, [field]: assetId }, undefined, undefined, post);
   }
-
   const updated = await postsRepo.updatePostById(postId, {
-    coverAssetId: assetId,
+    [field]: assetId,
     updatedBy: userId,
-  });
-
-  if (!updated) {
-    throw new NotFoundError("Post not found");
-  }
+  }, post);
+  if (!updated) throw new NotFoundError("Post not found or changed");
 }
 
-export async function setPostOgAsset(
-  postId: string,
-  assetId: string | null,
-  userId: string
-): Promise<void> {
-  if (assetId) {
-    await assertAssetBelongsToPost(assetId, postId);
-  }
-
-  const updated = await postsRepo.updatePostById(postId, {
-    ogAssetId: assetId,
-    updatedBy: userId,
-  });
-
-  if (!updated) {
-    throw new NotFoundError("Post not found");
-  }
+export function setPostCoverAsset(postId: string, assetId: string | null, userId: string) {
+  return setPostImage(postId, assetId, userId, "coverAssetId");
 }
 
-function getAssetStorageProvider(name: string): StorageProvider | undefined {
+export function setPostOgAsset(postId: string, assetId: string | null, userId: string) {
+  return setPostImage(postId, assetId, userId, "ogAssetId");
+}
+
+export function getAssetStorageProvider(name: string): StorageProvider | undefined {
   if (storageProvider?.name === name) return storageProvider;
   if (name === "local") return createStorageProvider("local");
   if (name === "vercel-blob-private") return createBlobStorageProvider("private");

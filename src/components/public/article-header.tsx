@@ -34,7 +34,7 @@ export function ArticleHeader({ bundle }: { bundle: PublicPostBundle }) {
 
       {coverAsset ? (
         <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)]">
-          <PostImage
+          <PostImage placement="article"
             src={coverAsset.publicUrl}
             alt={getPostImageAltText(post, coverAsset.altText)}
             width={coverAsset.width}

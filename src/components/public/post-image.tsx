@@ -1,3 +1,4 @@
+import { mediaSizes, publicImageCandidates } from "@/modules/public/responsive-media";
 import Image from "next/image";
 
 export function PostImage({
@@ -7,6 +8,7 @@ export function PostImage({
   height,
   className,
   priority = false,
+  placement,
 }: {
   src: string;
   alt: string;
@@ -14,6 +16,7 @@ export function PostImage({
   height?: number | null;
   className?: string;
   priority?: boolean;
+  placement?: keyof typeof mediaSizes;
 }) {
   const resolvedWidth = width && width > 0 ? width : 1200;
   const resolvedHeight = height && height > 0 ? height : 630;
@@ -21,6 +24,26 @@ export function PostImage({
   // go directly to their delivery endpoint, including authenticated previews.
   const staticImage = (src.startsWith("/images/") || src.startsWith("/_next/static/media/")) && !src.includes("?");
   const unoptimized = !staticImage || !width || !height;
+
+  // Public placements opt in. Editor previews keep their original delivery path.
+  const candidates = placement && publicImageCandidates(src);
+  if (placement && candidates) {
+    return (
+      <picture className="contents">
+        <source srcSet={candidates} sizes={mediaSizes[placement]} />
+        <img
+          src={src}
+          alt={alt}
+          width={resolvedWidth}
+          height={resolvedHeight}
+          className={className}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
+        />
+      </picture>
+    );
+  }
 
   return (
     <Image
@@ -30,6 +53,7 @@ export function PostImage({
       height={resolvedHeight}
       className={className}
       priority={priority}
+      sizes={placement && staticImage ? mediaSizes[placement] : undefined}
       unoptimized={unoptimized}
     />
   );

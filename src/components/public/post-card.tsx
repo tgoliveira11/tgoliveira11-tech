@@ -9,12 +9,14 @@ import { publicPostPath } from "@/modules/posts/slug";
 export function PostCard({
   bundle,
   variant = "default",
+  priority = false,
   maxTags = DEFAULT_VISIBLE_TAGS,
   showPromotionBadges = true,
   analyticsEvent = "article_card_click",
   analyticsComponent = "post_card",
 }: {
   bundle: PublicPostBundle;
+  priority?: boolean;
   variant?: "default" | "compact";
   maxTags?: number;
   showPromotionBadges?: boolean;
@@ -43,7 +45,8 @@ export function PostCard({
           data-analytics-component={analyticsComponent}
           data-analytics-article-slug={post.slug}
         >
-          <PostImage
+          <PostImage placement={isCompact ? "compact" : "stack"}
+            priority={priority}
             src={coverAsset.publicUrl}
             alt={getPostImageAltText(post, coverAsset.altText)}
             width={coverAsset.width}

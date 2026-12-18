@@ -1,3 +1,4 @@
+import { responsiveArticleHtml } from "@/modules/public/inline-media";
 import { notFound, permanentRedirect } from "next/navigation";
 import { RelatedProjects } from "@/components/public/open-source-project";
 import { ArticleAuthorBox } from "@/components/public/article-author-box";
@@ -59,7 +60,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const config = await getBlogConfig();
   const [html, neighbors, seo, relatedArticles] = await Promise.all([
-    getPostHtmlContent(bundle.post),
+    getPostHtmlContent(bundle.post).then(content => responsiveArticleHtml(content, bundle.post.id)),
     getPublishedNeighbors(bundle.post.id),
     resolvePostSeoWithImages({ bundle, config }),
     listRelatedPublishedPostBundles(bundle, 3),

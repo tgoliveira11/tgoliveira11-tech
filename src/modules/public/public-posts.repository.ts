@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { withReaderCache } from "./reader-cache";
 import { and, asc, desc, eq, exists, inArray, isNotNull, ne, sql, type SQL } from "drizzle-orm";
 import { buildPaginatedResult, normalizePage, type PaginatedResult } from "@/lib/pagination";
 import { db } from "@/db/get-db";
@@ -119,7 +121,7 @@ async function paginatePublishedPosts(
   return { ...pagination, items: await Promise.all(rows.map(hydratePostBundle)) };
 }
 
-export async function getPublishedPostBundleBySlug(slug: string): Promise<PublicPostBundle | null> {
+export const getPublishedPostBundleBySlug = cache(async (slug: string): Promise<PublicPostBundle | null> => {
   const [post] = await db
     .select()
     .from(posts)
@@ -128,7 +130,7 @@ export async function getPublishedPostBundleBySlug(slug: string): Promise<Public
 
   if (!post) return null;
   return hydratePostBundle(post);
-}
+});
 
 const defaultPage = { page: 1, pageSize: 12 };
 
@@ -417,7 +419,11 @@ export async function listRelatedPublishedPostBundles(
   }));
 }
 
-async function hydratePostBundle(post: Post): Promise<PublicPostBundle> {
+function hydratePostBundle(post: Post) {
+  return withReaderCache(post, loadPostBundle);
+}
+
+async function loadPostBundle(post: Post): Promise<PublicPostBundle> {
   const [categoryRow, tagRows, coverAsset] = await Promise.all([
     post.categoryId
       ? db.select().from(categories).where(eq(categories.id, post.categoryId)).limit(1)

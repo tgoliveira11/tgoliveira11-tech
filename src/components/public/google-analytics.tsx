@@ -1,5 +1,6 @@
 "use client";
 
+import { listenForMediaDelivery } from "./media-telemetry";
 import { Suspense, useCallback, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
@@ -410,6 +411,23 @@ function GoogleAnalyticsBrowserEvents({ measurementId }: { measurementId: string
       delete window.tgoTrackPublicEvent;
     };
   }, [measurementId]);
+
+  useEffect(() => listenForMediaDelivery(
+    window,
+    (path) => !!publicAnalyticsPath(path),
+    (fields) => {
+      window.gtag?.("event", "media_delivery", {
+        ...fields,
+        page_location: window.location.origin + "/",
+        page_path: "/",
+        page_title: "/",
+        page_referrer: "",
+        non_interaction: true,
+        send_to: measurementId,
+        transport_type: "beacon",
+      });
+    },
+  ), [measurementId]);
 
   const reportWebVitals = useCallback(
     (metric: WebVitalsMetric) => trackGoogleAnalyticsWebVitals(measurementId, metric),
