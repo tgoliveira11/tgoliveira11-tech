@@ -253,6 +253,7 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
         repository_id: new URL(project.url).pathname.slice(1),
         link_url: destination,
         project_target: target,
+        article_slug: target === "article" ? url.pathname.slice("/blog/".length) : undefined,
       });
     }
     return;

@@ -109,6 +109,7 @@ describe("Google Analytics public wiring", () => {
     trackGoogleAnalyticsClick(measurementId, repo + "/blob/main/docs/USAGE.md", data);
     browser.location = new URL("https://example.test/blog/unrelated");
     trackGoogleAnalyticsClick(measurementId, site, data);
+    expect(events()[1]?.[2].article_slug).toBe("why-zerocost-mcp-returns-63-and-still-says-unknown");
     expect(events().map(([, , payload]) => payload.project_target)).toEqual([
       "website", "article", "repository", "documentation",
     ]);

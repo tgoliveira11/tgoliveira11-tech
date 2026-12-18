@@ -41,7 +41,7 @@ async function main() {
       const destination = new URL(href, location);
       const before = capture.length;
       trackGoogleAnalyticsClick(measurementId, destination.href, {
-        analyticsEvent, analyticsComponent, analyticsSource,
+        analyticsEvent, analyticsComponent, analyticsSource, projectId: link.attr("data-project-id"),
       });
       assert.equal(capture.length, before + 1, `${route}: ${analyticsEvent} must emit once`);
       const { name, fields } = capture[before];
@@ -54,6 +54,10 @@ async function main() {
         assert.equal(fields.link_url, undefined, "The external booking URL stays out of analytics");
       } else {
         assert.equal(fields.link_url, destination.origin + destination.pathname);
+      }
+      if (name === "project_link_click") {
+        assert(fields.repository_id);
+        assert(["website", "documentation", "article", "repository"].includes(String(fields.project_target)));
       }
       if (name === "case_study_index_click") {
         assert.equal(fields.case_study_id, destination.hash.slice(1));
@@ -75,7 +79,7 @@ async function main() {
     "article_author_about_click", "article_card_click", "article_cta_click",
     "case_study_index_click", "github_cta_click", "home_explore_work_click",
     "home_featured_insight_click", "linkedin_cta_click", "professional_nav_click",
-    "recruiter_booking_click", "recruiter_cta_click", "related_article_click",
+    "project_link_click", "recruiter_booking_click", "recruiter_cta_click", "related_article_click",
   ]);
   console.log(`Checked ${activations} rendered anchors across ${routes.length} routes and ${tested.size} click events with a local collector.`);
 }
