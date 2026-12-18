@@ -1,4 +1,5 @@
 import { notFound, permanentRedirect } from "next/navigation";
+import { RelatedProjects } from "@/components/public/open-source-project";
 import { ArticleAuthorBox } from "@/components/public/article-author-box";
 import { ProfessionalContextLinks } from "@/components/public/professional-context-links";
 import { ArticleHeader } from "@/components/public/article-header";
@@ -85,6 +86,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           dangerouslySetInnerHTML={{ __html: html }}
         />
 
+        <RelatedProjects slug={bundle.post.slug} />
         <ArticleAuthorBox />
         <ProfessionalContextLinks categorySlug={bundle.category?.slug} postSlug={bundle.post.slug} />
 

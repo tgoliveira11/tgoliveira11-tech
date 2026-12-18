@@ -839,7 +839,7 @@ export const PROFESSIONAL_PAGES = {
   projects: { path: "/projects", label: "Projects", description: "Self-reported professional case studies in enterprise AI, multi-cloud architecture, SaaS modernization, mobility, and payments." },
   resume: { path: "/resume", label: "Resume", description: "Résumé for Thiago Goulart de Oliveira, engineering and delivery leader based in São Paulo." },
   recruiters: { path: "/recruiters", label: "For recruiters", description: "Current role, role interests, languages, and remote eligibility for Thiago Goulart de Oliveira." },
-  openSource: { path: "/open-source", label: "Open source", description: "Selected public projects by Thiago Goulart de Oliveira, with repository licenses, project context, and independently verifiable external contributions." },
+  openSource: { path: "/open-source", label: "Open source", description: "MCP servers, libraries and developer tools by Thiago Goulart de Oliveira, with source code, documentation and contributions to other projects." },
   contact: { path: "/contact", label: "Contact", description: "LinkedIn and GitHub for Thiago Goulart de Oliveira." },
 } as const satisfies Record<ProfessionalPageKey, { path: string; label: string; description: string }>;
 
@@ -1107,8 +1107,17 @@ export function buildProfessionalPageJsonLd(page: ProfessionalPageKey, baseUrl: 
           "@type": "SoftwareSourceCode",
           name: project.name,
           codeRepository: project.url,
-          ...(project.id === "zerocost-mcp" && {
-            license: "https://www.apache.org/licenses/LICENSE-2.0",
+          ...(project.website && { url: project.website }),
+          ...((project.documentation || project.articles?.length) && {
+            subjectOf: [
+              ...(project.documentation ? [{ "@type": "TechArticle", url: project.documentation }] : []),
+              ...(project.articles ?? []).map(({ slug, title }) => ({
+                "@type": "BlogPosting", url: `${origin}/blog/${slug}`, headline: title,
+              })),
+            ],
+          }),
+          ...(project.license === "Apache-2.0" && { license: "https://www.apache.org/licenses/LICENSE-2.0" }),
+          ...(project.website && project.readmeReviewedOn && {
             review: {
               "@type": "Review",
               dateCreated: project.readmeReviewedOn,

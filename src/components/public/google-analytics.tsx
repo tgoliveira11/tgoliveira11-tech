@@ -31,7 +31,7 @@ const CLICK_EVENTS = new Set([
   "about_work_cta_click", "about_selected_work_click", "linkedin_cta_click",
   "professional_nav_click", "recruiter_cta_click", "recruiter_booking_click", "github_cta_click",
   "article_cta_click", "article_author_about_click", "related_article_click", "article_card_click",
-  "case_study_index_click",
+  "case_study_index_click", "project_link_click",
 ]);
 const CLICK_COMPONENTS = new Set([
   "home_hero", "site_nav", "site_footer", "professional_page", "professional_contact",
@@ -227,6 +227,35 @@ function clickDestination(href: string | undefined): string | undefined {
 export function trackGoogleAnalyticsClick(measurementId: string, href: string, data: DOMStringMap): void {
   const eventName = controlledValue(data.analyticsEvent, CLICK_EVENTS);
   if (!eventName) {
+    return;
+  }
+
+  if (eventName === "project_link_click") {
+    const project = OPEN_SOURCE_PROJECTS.find(({ id }) => id === data.projectId);
+    const url = parsePublicHttpUrl(href);
+    if (!project || !url || data.analyticsComponent !== "open_source") return;
+    const { origin, pathname } = window.location;
+    const articles = project.articles?.map(({ slug }) => `/blog/${slug}`) ?? [];
+    const home = pathname === "/" && project.featured;
+    const portfolio = pathname === "/open-source";
+    const article = articles.includes(pathname);
+    if (!home && !portfolio && !article) return;
+
+    const destination = `${url.origin}${url.pathname}`;
+    const target = destination === project.website ? "website"
+      : portfolio && destination === project.documentation ? "documentation"
+      : !portfolio && destination === project.url ? "repository"
+      : !article && url.origin === origin && articles.includes(url.pathname) ? "article"
+      : undefined;
+    if (target) {
+      emitEvent(measurementId, eventName, {
+        component: "open_source",
+        repository_id: new URL(project.url).pathname.slice(1),
+        link_url: destination,
+        project_target: target,
+        article_slug: target === "article" ? url.pathname.slice("/blog/".length) : undefined,
+      });
+    }
     return;
   }
 

@@ -94,6 +94,28 @@ describe("Google Analytics public wiring", () => {
     expect(document.head.append).toHaveBeenCalledOnce();
   });
 
+  it("limits project clicks to curated links and relevant pages", () => {
+    const { browser, events } = stubBrowser("https://example.test/", "");
+    const data = { analyticsEvent: "project_link_click", analyticsComponent: "open_source", projectId: "zerocost-mcp" };
+    const site = "https://zerocost.tgoliveira11.tech/";
+    const repo = "https://github.com/tgoliveira11/zerocost-mcp";
+    const article = "https://example.test/blog/why-zerocost-mcp-returns-63-and-still-says-unknown";
+    trackGoogleAnalyticsClick(measurementId, site + "?private#private", data);
+    trackGoogleAnalyticsClick(measurementId, article, data);
+    trackGoogleAnalyticsClick(measurementId, site + "private", data);
+    browser.location = new URL(article);
+    trackGoogleAnalyticsClick(measurementId, repo, data);
+    browser.location = new URL("https://example.test/open-source");
+    trackGoogleAnalyticsClick(measurementId, repo + "/blob/main/docs/USAGE.md", data);
+    browser.location = new URL("https://example.test/blog/unrelated");
+    trackGoogleAnalyticsClick(measurementId, site, data);
+    expect(events()[1]?.[2].article_slug).toBe("why-zerocost-mcp-returns-63-and-still-says-unknown");
+    expect(events().map(([, , payload]) => payload.project_target)).toEqual([
+      "website", "article", "repository", "documentation",
+    ]);
+    expect(JSON.stringify(events())).not.toContain("private");
+  });
+
   it("attributes every listed Open source repository without sending queries or fragments", () => {
     const { events } = stubBrowser("https://example.test/open-source", "");
     const data = { analyticsEvent: "github_cta_click", analyticsComponent: "open_source" };
