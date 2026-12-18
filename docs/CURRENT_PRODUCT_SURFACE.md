@@ -173,6 +173,9 @@ API security env vars: see [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md).
 
 ## CI / automation (repository)
 
+JavaScript actions are pinned to full commit SHAs with Node.js 24 runtimes.
+CI, manual releases and PostForge synchronization also use Node.js 24 for project scripts.
+
 | Workflow | Trigger | Status |
 |----------|---------|--------|
 | `ci.yml` → job `validate` | push/PR `main` | shipped, includes HTTP smoke against seeded disposable PostgreSQL |
