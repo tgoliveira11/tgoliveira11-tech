@@ -43,13 +43,15 @@ jobs:
           if [ "$BUMP" = "blank" ]; then BUMP="auto"; fi
           RESULT=$(node scripts/prepare-release.mjs --bump "$BUMP")
           echo "$RESULT"
-          echo "result=$RESULT" >> "$GITHUB_OUTPUT"
           VERSION=$(echo "$RESULT" | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0,'utf8')).version)")
           CHANGED=$(echo "$RESULT" | node -e "process.stdout.write(String(JSON.parse(require('fs').readFileSync(0,'utf8')).changed))")
           RECOVERY=$(echo "$RESULT" | node -e "process.stdout.write(String(JSON.parse(require('fs').readFileSync(0,'utf8')).recovery))")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
-          echo "recovery=$RECOVERY" >> "$GITHUB_OUTPUT"
+          {
+            echo "result=$RESULT"
+            echo "version=$VERSION"
+            echo "changed=$CHANGED"
+            echo "recovery=$RECOVERY"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Commit release metadata
         if: steps.prepare.outputs.changed == 'true'
