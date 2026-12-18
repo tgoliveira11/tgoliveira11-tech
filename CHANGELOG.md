@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-18
+
+### Fixed
+
+- Start a live cover revalidation alongside short repeat navigations to the blog index. Preserve private cache rules and separate worker timings from local cache hits.
+
 ## [0.3.2] - 2026-12-18
 
 ### Fixed
@@ -216,7 +222,7 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 - Local dev on port `3011`; Docker Postgres on host port `5434`.
 - Upstream sync from [tgoliveira11/postforge](https://github.com/tgoliveira11/postforge).
 
-[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.3.3...HEAD
 [0.1.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.2
@@ -226,3 +232,4 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 [0.3.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.3.0
 [0.3.1]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.3.1
 [0.3.2]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.3.2
+[0.3.3]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.3.3
