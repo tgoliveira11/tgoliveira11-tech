@@ -7,48 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- Enforce the pinned PostForge version as the minimum for site releases, including recovery.
-
-- Update pinned GitHub Actions to Node.js 24 and align the release and PostForge sync jobs with CI.
-
-### Security
-
-- Require scoped Secure Auth machine keys and default to human approval. Apply migrations 0009 through 0012 before enabling the endpoint.
-
-- Update transitive semver dependencies to 6.3.2 and 7.8.6 to address [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
-- Pin Vite to 8.1.7 in the Vitest development toolchain to address [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
-
-- Add an opt-in, owner-only queue delivery check for validating Outpost encryption rollouts.
-- Add opt-in ML-KEM-768 encryption for Outpost queue recipients and bodies, with a staged migration for existing rows.
-
-- Enforce a content security policy and pin GitHub Actions to verified commit SHAs.
+## [0.2.0] - 2026-12-18
 
 ### Added
 
 - Track public Publisher guide events in GA4 and display private aggregate MCP activity in Admin Analytics.
 - Add PostForge Publisher MCP with Markdown authoring, private image uploads, taxonomy, revision history, admin review, scheduling and a public tool reference.
-
-- Feature ZeroCost MCP on the homepage and in the new MCP Servers portfolio section. Connect related articles, documentation and project links through curated metadata, structured data and GA4 events.
-
+- Feature
+ZeroCost MCP on the homepage and in the new MCP Servers portfolio section. Connect related articles, documentation and project links through curated metadata, structured data and GA4 events.
 - Show GA4 event counts for the last 30 complete days in Admin Analytics when reporting is configured.
 
 ### Changed
 
+- Enforce the pinned PostForge version as the minimum for site releases, including recovery.
+- Update pinned GitHub Actions to Node.js 24 and align the release and PostForge sync jobs with CI.
 - Update the official Secure Auth package to 0.13.2.
-
-### Security
-
-- Use the official Secure Auth 0.13.1 npm package while retaining the site's authentication configuration and existing database schema.
-
-### Security
-
-- Keep Secure Auth database diagnostics out of the public health response and enforce the configuration override allowlist when loading saved overrides.
 
 ### Fixed
 
 - Harden local smoke requests and Secure Auth build and test fixtures.
+
+### Security
+
+- Require scoped Secure Auth machine keys and default to human approval. Apply migrations 0009 through 0012 before enabling the endpoint.
+- Update transitive semver dependencies to 6.3.2 and 7.8.6 to address [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+- Pin Vite to 8.1.7 in the Vitest development toolchain to address [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
+- Add an opt-in, owner-only queue delivery check for validating Outpost encryption rollouts.
+- Add opt-in ML-KEM-768 encryption for Outpost queue recipients and bodies, with a staged migration for existing rows.
+- Enforce a content security policy and pin GitHub Actions to verified commit SHAs.
+- Use the official Secure Auth 0.13.1 npm package while retaining the site's authentication configuration and existing database schema.
+- Keep Secure Auth database diagnostics out of the public health response and enforce the configuration override allowlist when loading saved overrides.
 
 ## [0.1.4] - 2026-12-11
 
@@ -203,9 +191,10 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 - Local dev on port `3011`; Docker Postgres on host port `5434`.
 - Upstream sync from [tgoliveira11/postforge](https://github.com/tgoliveira11/postforge).
 
-[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.2.0...HEAD
 [0.1.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.2
 [0.1.3]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.3
 [0.1.4]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.4
+[0.2.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.2.0
