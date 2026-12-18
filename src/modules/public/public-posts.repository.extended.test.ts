@@ -83,6 +83,19 @@ describe("public posts repository extended", () => {
     selectMock.mockReset();
   });
 
+  it("starts the first page read without waiting for the total and reuses its result", async () => {
+    const pageQuery = createChain([makePost("first")], "offset");
+    selectMock
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([{ count: 1 }], "where")) })
+      .mockReturnValueOnce({ from: vi.fn(() => pageQuery) })
+      .mockReturnValueOnce({ from: vi.fn(() => createChain([], "orderBy")) });
+
+    const pending = listPublishedPostBundlesPaginated({ page: 1, pageSize: 10 });
+    expect(pageQuery.offset).toHaveBeenCalledWith(0);
+    expect((await pending).items).toHaveLength(1);
+    expect(pageQuery.offset).toHaveBeenCalledTimes(1);
+  });
+
   it("listPublishedPostBundlesPaginated returns paginated bundles", async () => {
     const post = makePost("post-1");
     const pageQuery = createChain([post], "offset");
