@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Feature ZeroCost MCP in the developer tools portfolio with its Apache-2.0 license and review date.
+
 - Show GA4 event counts for the last 30 complete days in Admin Analytics when reporting is configured.
 
 ### Changed

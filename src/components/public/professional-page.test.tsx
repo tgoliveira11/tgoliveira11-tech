@@ -23,6 +23,20 @@ const config: BlogConfig = {
 };
 
 describe("professional pages server html", () => {
+  it("leads the developer tools group with a single attributed ZeroCost repository link", () => {
+    const $ = load(renderToStaticMarkup(<ProfessionalPageBody page="openSource" baseUrl="https://example.com" />));
+    const link = $('a[href="https://github.com/tgoliveira11/zerocost-mcp"]');
+    expect(link).toHaveLength(1);
+    expect(link.text()).toBe("ZeroCost MCP on GitHub");
+    expect(link.attr("data-analytics-event")).toBe("github_cta_click");
+    expect(link.attr("data-analytics-component")).toBe("open_source");
+    const card = $('section[aria-labelledby="open-source-tools"] li').first();
+    expect(card.find("a").toArray()).toEqual(link.toArray());
+    expect(card.text()).toContain("Apache-2.0");
+    expect(card.find("time").attr("datetime")).toBe("2026-12-18");
+  });
+
+
   it("renders employment, skills, projects, and recruiter interests without a script runtime", () => {
     const experience = renderToStaticMarkup(<ProfessionalPageBody page="experience" baseUrl="https://example.com" />);
     const skills = renderToStaticMarkup(<ProfessionalPageBody page="skills" baseUrl="https://example.com" />);

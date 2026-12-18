@@ -16,7 +16,7 @@ export { OPEN_SOURCE_PROJECTS } from "./open-source-portfolio";
 export { CANONICAL_ORIGIN as CONFIGURED_SITE_ORIGIN } from "./site-origin";
 export const PROFILE_JSON_PATH = "/profile.json";
 export const PROFESSIONAL_SCHEMA_VERSION = "1.0.0";
-export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-11";
+export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-18";
 
 const YEAR_MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
@@ -1107,6 +1107,14 @@ export function buildProfessionalPageJsonLd(page: ProfessionalPageKey, baseUrl: 
           "@type": "SoftwareSourceCode",
           name: project.name,
           codeRepository: project.url,
+          ...(project.id === "zerocost-mcp" && {
+            license: "https://www.apache.org/licenses/LICENSE-2.0",
+            review: {
+              "@type": "Review",
+              dateCreated: project.readmeReviewedOn,
+              reviewBody: "README and license checked for the portfolio entry.",
+            },
+          }),
           description: project.description,
           author: { "@id": `${origin}/#person` },
         },

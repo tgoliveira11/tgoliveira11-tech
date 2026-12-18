@@ -168,6 +168,26 @@ describe("professional profile canon", () => {
     expect(findForbiddenPublicText(document)).toEqual([]);
   });
 
+  it("keeps the ZeroCost review date and repository in sync without redating older entries", () => {
+    const origin = "https://example.com";
+    const { openSource, updatedAt } = buildPublicProfileDocument(origin);
+    const url = "https://github.com/tgoliveira11/zerocost-mcp";
+    const matches = openSource.filter((project) => project.url === url);
+    expect(matches).toHaveLength(1);
+    expect(matches[0].readmeReviewedOn).toBe("2026-12-18");
+    expect(updatedAt >= matches[0].readmeReviewedOn).toBe(true);
+    expect(openSource.find((entry) => entry.id === "aef-scope-verifier")?.readmeReviewedOn).toBe("2026-12-11");
+    const list = buildProfessionalPageJsonLd("openSource", origin).find((node) => node["@type"] === "ItemList");
+    expect(list?.itemListElement).toContainEqual(expect.objectContaining({
+      position: openSource.indexOf(matches[0]) + 1,
+      item: expect.objectContaining({
+        codeRepository: url,
+        license: "https://www.apache.org/licenses/LICENSE-2.0",
+        review: expect.objectContaining({ dateCreated: matches[0].readmeReviewedOn }),
+      }),
+    }));
+  });
+
   it("builds a deterministic public document from the runtime origin", () => {
     const document = buildPublicProfileDocument("https://example.com/");
     expect(publicProfileDocumentSchema.parse(document).id).toBe("https://example.com/#person");

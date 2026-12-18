@@ -33,7 +33,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/projects` | shipped | Self-reported case studies with a chronological on-page index, including the GOL aircraft maintenance data platform |
 | `/resume` | shipped | Public HTML résumé. PDF download is not published |
 | `/recruiters` | shipped | Current role, role interests, languages, remote eligibility, and a 27-minute booking link |
-| `/open-source` | shipped | Curated public projects grouped by purpose, with repository licensing and a separate section for verified external contributions. |
+| `/open-source` | shipped | Curated public projects grouped by purpose, including ZeroCost MCP under developer tools, with repository licensing and a separate section for verified external contributions. |
 | `/contact` | shipped | LinkedIn and GitHub. No form and no published email |
 | `/profile.json` | shipped | Public JSON profile, GET only |
 | `/opengraph-image` | shipped | Default branded social preview image |
