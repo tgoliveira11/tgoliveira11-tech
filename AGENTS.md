@@ -73,7 +73,7 @@ candidate scan and the fallback when custom agents are unavailable.
 [Ignored Build Step script](scripts/vercel-ignore-build.mjs). Preview builds
 remain skipped. For production, the script skips a build only when every
 changed path since the last successful deployment is `AGENTS.md`, `README.md`,
-`CONTRIBUTING.md`, a Markdown file under `docs/`, or `postforge.lock.json`. The policy installation
+`CONTRIBUTING.md`, a Markdown file under `docs/` (except the public `docs/article-mcp.md`), or `postforge.lock.json`. The policy installation
 merge has an exception bound to the exact deployed parent and file set. Until
 the next successful deployment, the comparison starts from that metadata-only
 merge so its policy files do not trigger later lock-only builds.

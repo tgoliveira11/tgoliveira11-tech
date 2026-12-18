@@ -4,6 +4,7 @@ import path from "node:path";
 export default defineConfig({
   test: {
     environment: "node",
+    server: { deps: { inline: ["@tgoliveira/secure-auth"] } },
     include: ["src/**/*.test.ts", "src/**/*.test.tsx", "scripts/prepare-release.test.mjs"],
     // Release tests temporarily rewrite metadata in the working tree.
     fileParallelism: false,

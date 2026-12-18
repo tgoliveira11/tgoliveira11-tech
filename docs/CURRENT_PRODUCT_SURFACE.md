@@ -209,3 +209,7 @@ CI, manual releases and PostForge synchronization also use Node.js 24 for projec
 - [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md)
 - [DEPLOYMENT.md](DEPLOYMENT.md)
 - [upstream-sync.md](upstream-sync.md)
+
+## PostForge Publisher MCP
+
+Public reference `/mcp/postforge-publisher`. Machine clients use `POST /api/mcp`. Administrators use `/admin/article-mcp`, `/admin/article-mcp/[id]` and the session-protected `/api/admin/article-mcp/keys` endpoint. See the [operator guide and tool reference](article-mcp.md).

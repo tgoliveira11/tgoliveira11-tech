@@ -1,3 +1,4 @@
+import { PublisherPanel } from "@/components/admin/analytics/publisher-panel";
 import { Suspense } from "react";
 import { Ga4EventsPanel } from "@/components/admin/analytics/ga4-events-panel";
 import { requireAdminSession } from "@/modules/admin/authorization";
@@ -25,6 +26,8 @@ export default async function AdminAnalyticsPage() {
       <Suspense fallback={<p className="text-sm">Loading Google Analytics events…</p>}>
         <Ga4EventsPanel />
       </Suspense>
+
+      <Suspense fallback={null}><PublisherPanel /></Suspense>
 
       <AnalyticsSummaryCards
         summary={detail.summary}

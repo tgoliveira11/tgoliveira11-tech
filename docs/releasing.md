@@ -26,6 +26,12 @@ The release workflow enforces all three in one run, or completes missing pieces 
 
 ---
 
+## Minimum site version
+
+Every new site release must be at least the stable PostForge version pinned in [postforge.lock.json](../postforge.lock.json). The release script compares major, minor and patch numerically. Named bumps, including auto, advance to the greater of the requested bump and the upstream minimum. An exact target below that minimum fails before any files change. Recovery also fails if VERSION is too low. Add release notes and prepare a new version in that case. Missing or malformed lock metadata stops the release.
+
+For example, a site at 0.1.4 based on PostForge v0.2.0 proposes 0.2.0 for a patch bump and rejects an explicit 0.1.5. A sync or deployment alone does not retag previous releases. Check with `node scripts/prepare-release.mjs --bump auto --dry-run`.
+
 ## Manual only
 
 | Action | Automatic? |

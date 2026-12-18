@@ -115,7 +115,7 @@ async function main() {
     if (post.status === "published") {
       if (!post.publishedAt) {
         addIssue(issues, "error", "Published post is missing publishedAt.", postLabel);
-      } else if (post.publishedAt > now) {
+      } else if (post.publishedAt > now && post.scheduledAt?.getTime() !== post.publishedAt.getTime()) {
         addIssue(issues, "error", "Published post has a future publishedAt date.", postLabel);
       }
 
@@ -153,7 +153,7 @@ async function main() {
         );
       }
 
-      if (post.updatedAt < post.publishedAt) {
+      if (post.updatedAt < post.publishedAt && post.scheduledAt?.getTime() !== post.publishedAt.getTime()) {
         addIssue(
           issues,
           "error",

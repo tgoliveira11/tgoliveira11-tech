@@ -4,6 +4,10 @@ This repository powers Thiago Goulart de Oliveira's professional website and tec
 
 [Live website](https://www.tgoliveira11.tech/) · [LinkedIn](https://www.linkedin.com/in/tgoliveira) · [GitHub](https://github.com/tgoliveira11)
 
+## PostForge Publisher MCP
+
+[Connect an MCP client and explore the tool parameters](docs/article-mcp.md). The public guide lives at `/mcp/postforge-publisher`. Machine access is off by default. Publication requires administrator approval by default.
+
 ## Purpose
 
 The site has three primary objectives:

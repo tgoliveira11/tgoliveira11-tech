@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Enforce the pinned PostForge version as the minimum for site releases, including recovery.
+
 - Update pinned GitHub Actions to Node.js 24 and align the release and PostForge sync jobs with CI.
 
 ### Security
+
+- Require scoped Secure Auth machine keys and default to human approval. Apply migrations 0009 through 0012 before enabling the endpoint.
 
 - Update transitive semver dependencies to 6.3.2 and 7.8.6 to address [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
 - Pin Vite to 8.1.7 in the Vitest development toolchain to address [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
@@ -22,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Enforce a content security policy and pin GitHub Actions to verified commit SHAs.
 
 ### Added
+
+- Track public Publisher guide events in GA4 and display private aggregate MCP activity in Admin Analytics.
+- Add PostForge Publisher MCP with Markdown authoring, private image uploads, taxonomy, revision history, admin review, scheduling and a public tool reference.
 
 - Feature ZeroCost MCP on the homepage and in the new MCP Servers portfolio section. Connect related articles, documentation and project links through curated metadata, structured data and GA4 events.
 

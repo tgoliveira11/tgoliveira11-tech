@@ -116,6 +116,34 @@ describe("Google Analytics public wiring", () => {
     expect(JSON.stringify(events())).not.toContain("private");
   });
 
+  it("limits Publisher events to public entry points and known guide sections", () => {
+    const { browser, events } = stubBrowser("https://example.test/open-source", "");
+    const guide = "https://example.test/mcp/postforge-publisher";
+    const data = { analyticsEvent: "publisher_guide_click", analyticsComponent: "open_source" };
+    const section = { analyticsEvent: "publisher_section_click", analyticsComponent: "publisher_guide" };
+    trackGoogleAnalyticsClick(measurementId, guide + "?private=1#private", data);
+    trackGoogleAnalyticsClick(measurementId, "https://example.test/api/mcp", data);
+    trackGoogleAnalyticsClick(measurementId, guide + "#section-1", section);
+    browser.location = new URL("https://example.test/");
+    trackGoogleAnalyticsClick(measurementId, guide, data);
+    trackGoogleAnalyticsClick(measurementId, guide, { ...data, analyticsComponent: "site_footer" });
+    browser.location = new URL(guide + "?private=1#private");
+    trackGoogleAnalyticsNavigation(measurementId, browser.location.pathname, browser.location.searchParams);
+    for (const hash of ["section-1", "section-7", "private", "section-8", "section-1-private"]) {
+      trackGoogleAnalyticsClick(measurementId, guide + "?private=1#" + hash, section);
+    }
+    trackGoogleAnalyticsClick(measurementId, "https://other.test/mcp/postforge-publisher#section-1", section);
+    expect(events().map(([, name]) => name)).toEqual([
+      "publisher_guide_click", "publisher_guide_click", "page_view", "publisher_guide_view",
+      "publisher_section_click", "publisher_section_click",
+    ]);
+    expect(events()[0][2]).toMatchObject({ link_url: guide, component: "open_source" });
+    expect(events()[1][2].component).toBe("site_footer");
+    expect(events()[4][2]).toMatchObject({ link_url: guide, section_id: "section-1" });
+    expect(events()[5][2].section_id).toBe("section-7");
+    expect(JSON.stringify(events())).not.toContain("private");
+  });
+
   it("attributes every listed Open source repository without sending queries or fragments", () => {
     const { events } = stubBrowser("https://example.test/open-source", "");
     const data = { analyticsEvent: "github_cta_click", analyticsComponent: "open_source" };

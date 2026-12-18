@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { load } from "cheerio";
-import { trackGoogleAnalyticsClick } from "../src/components/public/google-analytics";
+import { trackGoogleAnalyticsClick, trackGoogleAnalyticsNavigation } from "../src/components/public/google-analytics";
 import fixture from "./fixtures/professional-http-smoke.json";
 
 const measurementId = "G-LOCALTEST";
@@ -10,7 +10,10 @@ async function main() {
   assert.equal(base.protocol, "http:");
   assert(fixture.allowedHosts.includes(base.hostname), "Use a loopback preview");
 
-  const routes = [...fixture.htmlPages, ...fixture.seeded.listingPaths, fixture.seeded.articlePath];
+  const guide = "/mcp/postforge-publisher";
+  const guideSources = new Set<string>();
+  const sections = new Set<string>();
+  const routes = [...fixture.htmlPages, guide, ...fixture.seeded.listingPaths, fixture.seeded.articlePath];
   const tested = new Set<string>();
   let activations = 0;
 
@@ -30,6 +33,12 @@ async function main() {
         },
       },
     });
+
+    if (route === guide) {
+      trackGoogleAnalyticsNavigation(measurementId, route, location.searchParams);
+      assert.deepEqual(capture.map(({ name }) => name), ["page_view", "publisher_guide_view"]);
+      assert.equal(capture[1].fields.page_path, route);
+    }
 
     for (const anchor of html("a[data-analytics-event]").toArray()) {
       const link = html(anchor);
@@ -55,6 +64,15 @@ async function main() {
       } else {
         assert.equal(fields.link_url, destination.origin + destination.pathname);
       }
+      if (name === "publisher_guide_click") {
+        assert.equal(destination.pathname, guide);
+        guideSources.add(analyticsComponent);
+      }
+      if (name === "publisher_section_click") {
+        assert.equal(route, guide);
+        assert.equal(fields.section_id, destination.hash.slice(1));
+        sections.add(destination.hash.slice(1));
+      }
       if (name === "project_link_click") {
         assert(fields.repository_id);
         assert(["website", "documentation", "article", "repository"].includes(String(fields.project_target)));
@@ -74,12 +92,15 @@ async function main() {
     }
   }
 
+  assert.deepEqual([...guideSources].sort(), ["open_source", "site_footer"]);
+  assert.deepEqual([...sections].sort(), Array.from({ length: 7 }, (_, i) => "section-" + (i + 1)));
   assert.deepEqual([...tested].sort(), [
     "about_cta_click", "about_selected_work_click", "about_work_cta_click",
     "article_author_about_click", "article_card_click", "article_cta_click",
     "case_study_index_click", "github_cta_click", "home_explore_work_click",
     "home_featured_insight_click", "linkedin_cta_click", "professional_nav_click",
-    "project_link_click", "recruiter_booking_click", "recruiter_cta_click", "related_article_click",
+    "project_link_click", "publisher_guide_click", "publisher_section_click",
+    "recruiter_booking_click", "recruiter_cta_click", "related_article_click",
   ]);
   console.log(`Checked ${activations} rendered anchors across ${routes.length} routes and ${tested.size} click events with a local collector.`);
 }
