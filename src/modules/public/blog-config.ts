@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/get-db";
 import { blogSettings } from "@/modules/settings/blog-settings.schema";
@@ -25,7 +26,7 @@ const DEFAULT_CONFIG: BlogConfig = {
   defaultSeoImage: null,
 };
 
-export async function getBlogConfig(): Promise<BlogConfig> {
+export const getBlogConfig = cache(async (): Promise<BlogConfig> => {
   const rows = await db.select().from(blogSettings);
   const map = new Map(rows.map((row) => [row.key, row.value]));
   const configuredUrl = [map.get("baseUrl"), readEnv("APP_BASE_URL"), readEnv("NEXTAUTH_URL")]
@@ -40,7 +41,7 @@ export async function getBlogConfig(): Promise<BlogConfig> {
     analyticsEnabled: map.get("analyticsEnabled") !== "false",
     defaultSeoImage: map.get("defaultSeoImage") ?? null,
   };
-}
+});
 
 export async function getBlogSetting(key: string): Promise<string | undefined> {
   const [row] = await db.select().from(blogSettings).where(eq(blogSettings.key, key)).limit(1);
