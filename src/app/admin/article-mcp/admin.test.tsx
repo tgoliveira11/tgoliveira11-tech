@@ -6,6 +6,7 @@ import { decideArticle } from "./actions";
 import ReviewPage from "./[id]/page";
 import { trustedOrigin } from "./access";
 
+vi.mock("@/modules/analytics/publisher-events", () => ({ countPublisherEvent: vi.fn() }));
 const mock = vi.hoisted(() => ({
   api: vi.fn(), session: vi.fn(), findById: vi.fn(), createKey: vi.fn(), revokeKey: vi.fn(),
   listKeys: vi.fn(), isEnabled: vi.fn(), headers: vi.fn(), review: vi.fn(), pending: vi.fn(), public: vi.fn(),

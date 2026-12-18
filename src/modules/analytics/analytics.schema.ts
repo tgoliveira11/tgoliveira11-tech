@@ -75,3 +75,13 @@ export const postDailyStats = pgTable(
     index("post_daily_stats_post_id_date_idx").on(table.postId, table.date),
   ]
 );
+
+// No session, post, network, user, payload or key identifiers.
+export const publisherDailyEvents = pgTable("publisher_daily_events", {
+  day: date("day").notNull(),
+  event: text("event").notNull(),
+  outcome: text("outcome").notNull(),
+  count: integer("count").notNull().default(1),
+}, (table) => [
+  uniqueIndex("publisher_day_event_outcome").on(table.day, table.event, table.outcome),
+]);

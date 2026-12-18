@@ -41,7 +41,8 @@ export default async function PublisherGuide() {
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
           <nav aria-label="On this page" className="flex flex-wrap gap-x-5 gap-y-2 border-b border-[var(--border)] py-4 text-sm">
             {guide.sections.map((label, index) => (
-              <a key={index} href={`#section-${index + 1}`} className="text-[var(--primary)] underline underline-offset-4">
+              <a key={index} href={`#section-${index + 1}`} className="text-[var(--primary)] underline underline-offset-4"
+                data-analytics-event="publisher_section_click" data-analytics-component="publisher_guide">
                 {label}
               </a>
             ))}

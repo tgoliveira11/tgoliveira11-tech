@@ -263,4 +263,4 @@ Run locally against the same commit you deployed.
 
 ## PostForge Publisher MCP
 
-Keep machine access disabled until migrations 0009 through 0011, private image storage, TLS, proxy limits and administrator access are verified. The public reference ships independently of endpoint activation. See the [operator guide and tool reference](article-mcp.md).
+Keep machine access disabled until migrations 0009 through 0012, private image storage, TLS, proxy limits and administrator access are verified. The public reference ships independently of endpoint activation. See the [operator guide and tool reference](article-mcp.md).

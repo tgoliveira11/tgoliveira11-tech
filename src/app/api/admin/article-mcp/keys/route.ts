@@ -1,3 +1,4 @@
+import { countPublisherEvent } from "@/modules/analytics/publisher-events";
 import { z } from "zod";
 import { requireAdminApiSession } from "@/modules/admin/authorization";
 import { ForbiddenError } from "@/lib/errors";
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
       const keys = await service.listKeys();
       if (!keys.some((key) => key.id === data.keyId && key.scopes.includes("articles:write"))) return reply(404);
       await service.revokeKey(data.keyId, user.id);
+      await countPublisherEvent("key_revoked");
       return reply(200);
     }
     if (!articleMcpEnabled() || !service.isEnabled()) return reply(403);
@@ -40,6 +42,7 @@ export async function POST(request: Request) {
       expiryDays: data.expiryDays,
       createdBy: user.id,
     });
+    await countPublisherEvent("key_created");
     return reply(201, { rawKey });
   } catch (error) {
     return reply(error instanceof ForbiddenError ? 403 : 500);

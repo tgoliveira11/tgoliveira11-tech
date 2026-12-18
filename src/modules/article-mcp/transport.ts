@@ -1,4 +1,6 @@
 import "server-only";
+import { countPublisherEvent } from "@/modules/analytics/publisher-events";
+
 import { normalizePublicSiteOrigin } from "@/modules/public/site-origin";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { readRequestBody } from "@modelcontextprotocol/sdk/server/requestBody.js";
@@ -84,6 +86,10 @@ async function serve(request: Request, actor: ArticleActor, token: string) {
     }
     const clean = new Request(request.url, { method: "POST", headers, signal: request.signal });
     const response = await transport.handleRequest(clean, { parsedBody });
+    const method = (parsedBody as {method?: unknown}).method;
+    if (method === "initialize" || method === "tools/list" || method === "prompts/list") {
+      await countPublisherEvent(method, response.ok ? "success" : "error");
+    }
     response.headers.set("Cache-Control", "no-store");
     return response;
   } finally {
@@ -113,7 +119,10 @@ export async function handleArticleMcp(request: Request): Promise<Response> {
     if (!token) return refuse(401);
     if (!(await withinLimit("all", 300))) return refuse(429);
     const actor = await authenticate(token, true);
-    if (actor instanceof Response) return actor;
+    if (actor instanceof Response) {
+      await countPublisherEvent(actor.status === 429 ? "key_throttled" : "access_denied", "blocked");
+      return actor;
+    }
     return await serve(request, actor, token);
   } catch {
     // Fail closed on auth, storage or transport failures without returning internals.

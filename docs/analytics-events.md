@@ -13,11 +13,20 @@ This site uses the existing GA4 public integration and does not add a second pag
 
 The public Publisher reference at `/mcp/postforge-publisher` is an allowed navigation destination. The MCP endpoint and review dashboard are excluded.
 
+Register `section_id` as an event-scoped dimension to compare Publisher navigation clicks.
+Only `section-1` through `section-7` are accepted. These IDs follow the order of the
+guide headings. Keep the allowlist and smoke checks in sync when adding sections.
+The URL excludes the fragment. These events measure documentation discovery and
+navigation only. They do not indicate tool usage, article submission or publication.
+
 ## Events
 
 | Event | Trigger | Key parameters |
 |---|---|---|
 | `page_view` | Public route navigation | `page_location`, `page_path`, `page_referrer`, controlled `page_title` |
+| `publisher_guide_view` | Public Publisher guide navigation alongside the standard page view | Sanitized page context |
+| `publisher_guide_click` | Guide link in the PostForge portfolio card or public footer | `component` (`open_source` or `site_footer`), `link_url` |
+| `publisher_section_click` | Guide table of contents link activation | `component` (`publisher_guide`), `section_id`, `link_url` |
 | `view_search_results` | Public search results visit with a nonblank query | Sanitized page context |
 | `about_page_visit` | `/about` route view | `page_location` |
 | `entry_article` | First session entry on `/blog/[slug]` from external/no referrer | `article_path`, `page_referrer` |
@@ -66,3 +75,15 @@ and compare `website`, `documentation`, `repository` and `article` by page path.
 Repository clicks on the portfolio itself keep the existing `github_cta_click`
 event. Each click emits one custom event. Project destinations must match the
 curated entry and the referring page. Queries and fragments are excluded.
+
+## Publisher MCP operational counts
+
+Admin Analytics shows 30 UTC days including today. The application atomically increments one local `publisher_daily_events` row per UTC day, allowed event and outcome. This data is separate from GA4 and post views. No SDK request, article, image, URL, IP, client identifier, key or user information is stored. These are best-effort operational counts, not an audit trail. The report window does not delete historical aggregates.
+
+- `initialize`, `tools/list` and `prompts/list` count authenticated exchanges by HTTP result. `write_article` counts prompt retrievals.
+- Each registered tool counts handler successes and errors. SDK validation failures before handler entry are excluded. The first upload segment uses `image_part_staged`. The final call records `articles_upload_image`.
+- Successful submissions also increment `submit_immediate` or `submit_scheduled` with pending or approved outcome. Do not sum these with the tool count. Approval of a future post does not indicate a page view.
+- `review_approved`, `review_rejected`, `review_conflict`, `key_created` and `key_revoked` describe human actions.
+- `access_denied` and `key_throttled` cover credential checks inside the global budget. Missing or malformed credentials and edge blocks do not generate database writes.
+
+Set `ARTICLE_MCP_METRICS_ENABLED=false` to stop these counters. Missing telemetry cannot change a publication decision.

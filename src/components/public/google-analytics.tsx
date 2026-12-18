@@ -23,15 +23,19 @@ const PROFESSIONAL_PAGE_PATHS = new Set([
   "/open-source",
   "/contact",
 ]);
+const PUBLISHER_GUIDE = "/mcp/postforge-publisher";
+const PUBLISHER_SECTIONS = new Set([
+  "section-1", "section-2", "section-3", "section-4", "section-5", "section-6", "section-7",
+]);
 const PUBLIC_PAGE_PATHS = new Set([
-  "/", "/blog", "/categories", "/tags", "/search", "/about", "/mcp/postforge-publisher", ...PROFESSIONAL_PAGE_PATHS,
+  "/", "/blog", "/categories", "/tags", "/search", "/about", PUBLISHER_GUIDE, ...PROFESSIONAL_PAGE_PATHS,
 ]);
 const CLICK_EVENTS = new Set([
   "home_explore_work_click", "home_featured_insight_click", "about_cta_click",
   "about_work_cta_click", "about_selected_work_click", "linkedin_cta_click",
   "professional_nav_click", "recruiter_cta_click", "recruiter_booking_click", "github_cta_click",
   "article_cta_click", "article_author_about_click", "related_article_click", "article_card_click",
-  "case_study_index_click", "project_link_click",
+  "case_study_index_click", "project_link_click", "publisher_guide_click", "publisher_section_click",
 ]);
 const CLICK_COMPONENTS = new Set([
   "home_hero", "site_nav", "site_footer", "professional_page", "professional_contact",
@@ -190,6 +194,9 @@ export function trackGoogleAnalyticsNavigation(
   if (context.page_path === "/search" && searchParams.get("q")?.trim()) {
     emitEvent(measurementId, "view_search_results", {}, context);
   }
+  if (context.page_path === PUBLISHER_GUIDE) {
+    emitEvent(measurementId, "publisher_guide_view", {}, context);
+  }
   if (context.page_path === "/about") {
     emitEvent(measurementId, "about_page_visit", {}, context);
   }
@@ -227,6 +234,28 @@ function clickDestination(href: string | undefined): string | undefined {
 export function trackGoogleAnalyticsClick(measurementId: string, href: string, data: DOMStringMap): void {
   const eventName = controlledValue(data.analyticsEvent, CLICK_EVENTS);
   if (!eventName) {
+    return;
+  }
+
+  if (eventName === "publisher_guide_click" || eventName === "publisher_section_click") {
+    const { origin, pathname } = window.location;
+    const url = parsePublicHttpUrl(href);
+    if (!url || url.origin !== origin || url.pathname !== PUBLISHER_GUIDE) return;
+
+    const component = data.analyticsComponent;
+    const linkUrl = origin + PUBLISHER_GUIDE;
+    if (eventName === "publisher_guide_click") {
+      const portfolio = component === "open_source" && pathname === "/open-source";
+      const footer = component === "site_footer" && publicAnalyticsPath(pathname);
+      if (portfolio || footer) {
+        emitEvent(measurementId, eventName, { component, link_url: linkUrl });
+      }
+    } else if (component === "publisher_guide" && pathname === PUBLISHER_GUIDE) {
+      const sectionId = controlledValue(url.hash.slice(1), PUBLISHER_SECTIONS);
+      if (sectionId) {
+        emitEvent(measurementId, eventName, { component, link_url: linkUrl, section_id: sectionId });
+      }
+    }
     return;
   }
 

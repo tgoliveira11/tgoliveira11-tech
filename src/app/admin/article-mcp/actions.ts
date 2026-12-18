@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect, forbidden } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { countPublisherEvent } from "@/modules/analytics/publisher-events";
 import { requireAdminSession } from "@/modules/admin/authorization";
 import { revalidatePublicPaths } from "@/modules/admin/revalidate-public";
 import { getPendingArticle, reviewArticle } from "@/modules/article-mcp/workflow";
@@ -25,8 +26,10 @@ export async function decideArticle(form: FormData) {
     slug = current.post.slug;
     await reviewArticle(user.id, id, version, decision);
   } catch {
+    await countPublisherEvent("review_conflict", "error");
     redirect("/admin/article-mcp?decision=conflict");
   }
+  await countPublisherEvent(decision === "approve" ? "review_approved" : "review_rejected");
   revalidatePath("/admin/article-mcp", "layout");
   revalidatePath("/admin/posts");
   if (decision === "approve") revalidatePublicPaths(slug);

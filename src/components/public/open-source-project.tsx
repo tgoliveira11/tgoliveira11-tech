@@ -26,7 +26,7 @@ export function ProjectLinks({ project, surface }: { project: OpenSourceProject;
       ))}
       {publisher && (
         <Link href="/mcp/postforge-publisher" className="editorial-text-link"
-          data-analytics-event="professional_nav_click" data-analytics-component="open_source">
+          data-analytics-event="publisher_guide_click" data-analytics-component="open_source">
           Publisher MCP guide<span aria-hidden="true">→</span>
         </Link>
       )}

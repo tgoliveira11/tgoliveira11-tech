@@ -85,6 +85,13 @@
       "when": 1797627742662,
       "tag": "0011_article_image_parts",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797628872407,
+      "tag": "0012_publisher_daily_events",
+      "breakpoints": true
     }
   ]
 }

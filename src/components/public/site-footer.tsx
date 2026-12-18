@@ -97,7 +97,8 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
                 </Link>
               </li>
               <li>
-                <Link href="/mcp/postforge-publisher" className="hover:text-[var(--primary)]">
+                <Link href="/mcp/postforge-publisher" className="hover:text-[var(--primary)]"
+                  data-analytics-event="publisher_guide_click" data-analytics-component="site_footer">
                   PostForge Publisher MCP
                 </Link>
               </li>

@@ -4,6 +4,7 @@ import { apiKeys, rateLimitBuckets, users } from "@tgoliveira/secure-auth/drizzl
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, closeDb } from "@/db/get-db";
 import { findPublishedPostBySlug } from "@/modules/posts/posts.repository";
+import { publisherReport } from "@/modules/analytics/publisher-events";
 import { posts } from "@/modules/posts/posts.schema";
 import { getPendingArticle, reviewArticle } from "./workflow";
 
@@ -91,6 +92,7 @@ describe.skipIf(!testUrl)("article MCP HTTP and Secure Auth on disposable Postgr
     expect(names).not.toContain("articles_upload_image");
     expect(names).not.toContain("articles_create_term");
 
+    const before = await publisherReport();
     const slug = randomUUID();
     const draft = await call("articles_create", {
       fields: { title: "HTTP integration", excerpt: "Summary", slug, contentMarkdown: "**Private** until approved." },
@@ -99,6 +101,12 @@ describe.skipIf(!testUrl)("article MCP HTTP and Secure Auth on disposable Postgr
     expect(await findPublishedPostBySlug(slug)).toBeUndefined();
     const pending = await call("articles_submit", { postId: draft.postId, version: draft.version });
     expect(pending.state).toBe("pending");
+    const report = await publisherReport();
+    for (const [event, outcome] of [["articles_create", "success"], ["submit_immediate", "pending"]]) {
+      const prior = before?.find(row => row.event === event && row.outcome === outcome)?.count ?? 0;
+      expect(report).toContainEqual({event, outcome, count: prior + 1});
+    }
+    expect(JSON.stringify(report)).not.toContain(slug);
     expect(await findPublishedPostBySlug(slug)).toBeUndefined();
 
     const review = await getPendingArticle(draft.postId);

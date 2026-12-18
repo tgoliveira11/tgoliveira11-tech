@@ -6,7 +6,7 @@ Use an MCP client with a writing model to prepare Markdown, save revisions, atta
 
 ## Rollout
 
-1. Keep `ARTICLE_MCP_ENABLED=false`. Back up the database, review pending migrations and run `npm run db:migrate` against the intended database. Check that migrations 0009 through 0011 have applied. The first adds ownership and review records. The second protects publication from other editor paths. The third holds temporary image fragments. Vercel builds do not apply migrations. Schema-only db:push skips the trigger. Use migrations.
+1. Keep `ARTICLE_MCP_ENABLED=false`. Back up the database, review pending migrations and run `npm run db:migrate` against the intended database. Check that migrations 0009 through 0012 have applied. The first adds ownership and review records. The second protects publication from other editor paths. The third holds temporary image fragments. The fourth adds local daily counters. Vercel builds do not apply migrations. Schema-only db:push skips the trigger. Use migrations.
 2. Configure `APP_BASE_URL` to the single canonical HTTPS origin, matching `NEXTAUTH_URL`. Terminate TLS at a trusted proxy. Prevent direct access to any upstream HTTP port, preserve the host, rate limit the path at the edge and redact authorization, bodies and tool responses from logging. HTTP is accepted only for loopback development.
 3. Use private storage for images. Local storage must be outside the static public tree, served through the authenticated asset route. On Vercel use a dedicated private Blob store as described in the storage guide. Public Blob uploads are rejected.
 4. Ensure the administrator can access the dashboard and has an active Secure Auth admin role. Complete all login challenges. Set `AUTH_API_KEYS_ENABLED=true`, `ARTICLE_MCP_REQUIRE_APPROVAL=true` and finally `ARTICLE_MCP_ENABLED=true`. Restart or redeploy. Do not enable a deployment with an unverified database or proxy configuration.
@@ -134,3 +134,7 @@ The POST endpoint requires a bearer credential, JSON, and an Accept header suppo
 Run `npm run validate` with `ARTICLE_MCP_TEST_DATABASE_URL` pointing to an isolated, migrated loopback PostgreSQL database whose name ends in `_test`. CI prepares a separate database for this suite. Never use live data. The tests cover Secure Auth issuance and revocation, scoped discovery, media, revision conflicts, concurrency, approval and timed visibility.
 
 To contain an incident, disable the MCP, revoke affected keys, review drafts and approved schedules, and inspect sanitized access logs. Keep the database guard and review history in place during rollback. Never downgrade the application to a version that bypasses the guard while requests remain unresolved.
+
+### Privacy and metrics
+
+The public guide tracks visits, entry links and section clicks in GA4 when configured. Authenticated activity stays in the application. Admin Analytics shows daily event totals aggregated over 30 UTC days, including today. The counters have no post IDs, credentials, user identifiers, IP addresses, arguments, article text or file data. Set `ARTICLE_MCP_METRICS_ENABLED=false` to stop recording and hide the panel. On this site the edge also limits the exact endpoint path to 120 requests per minute per IP.
