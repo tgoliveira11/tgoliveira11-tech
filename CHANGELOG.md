@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Update pinned GitHub Actions to Node.js 24 and align the release and PostForge sync jobs with CI.
+
 ### Security
 
 - Update transitive semver dependencies to 6.3.2 and 7.8.6 to address [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
