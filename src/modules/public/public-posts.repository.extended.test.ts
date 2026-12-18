@@ -1,3 +1,4 @@
+import { invalidateReaderCache } from "./reader-cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 function createChain(result: unknown, _terminal: "limit" | "offset" | "orderBy" | "where" = "limit") {
@@ -78,6 +79,7 @@ function makePost(id: string, overrides: Partial<Post> = {}): Post {
 
 describe("public posts repository extended", () => {
   beforeEach(() => {
+    invalidateReaderCache();
     selectMock.mockReset();
   });
 

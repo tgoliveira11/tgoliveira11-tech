@@ -24,12 +24,11 @@ export function FeaturedPostCard({ bundle, label }: { bundle: PublicPostBundle; 
             data-analytics-component="featured_insights"
             data-analytics-article-slug={post.slug}
           >
-            <PostImage
+            <PostImage placement="featured"
               src={coverAsset.publicUrl}
               alt={getPostImageAltText(post, coverAsset.altText)}
               width={coverAsset.width}
               height={coverAsset.height}
-              priority
               className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
             />
           </Link>

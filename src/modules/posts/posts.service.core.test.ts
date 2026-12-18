@@ -273,7 +273,7 @@ describe("posts service core", () => {
     await publishPost(postId, userId, { publishedAt });
     expect(updatePostByIdMock).toHaveBeenCalledWith(
       postId,
-      expect.objectContaining({ publishedAt })
+      expect.objectContaining({ publishedAt }), expect.objectContaining({ id: postId })
     );
   });
 

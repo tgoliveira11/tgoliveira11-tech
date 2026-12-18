@@ -55,3 +55,7 @@ If application rollback is necessary after private uploads begin, keep the priva
 Deleting a managed asset removes the binary using its original provider, clears the post’s cover and social image references if applicable, and removes the asset record. The record stays available for a retry if provider credentials are missing or binary deletion fails. Markdown links survive a deletion and should be updated in the editor. Back up the `assets` table and the object store or local upload directory together. Keep uploaded files and storage credentials out of Git. Verify both storage and metadata if normally visible files return HTTP 404.
 
 See the [deployment guide](deployment-vercel-neon.md) and [environment variables](ENVIRONMENT_VARIABLES.md).
+
+## Responsive article images
+
+REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED default to true. See [automatic optimization, publication checks, public delivery and rollback](image-delivery.md) and [transfer reporting](media-report.md).

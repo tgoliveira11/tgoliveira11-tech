@@ -130,7 +130,7 @@ Public rendering uses Next `Image` for profile and post images. The Next config 
 
 ## Local development
 
-Prerequisites: Node.js 20+, npm, and Docker when using the local PostgreSQL service.
+Prerequisites: Node.js 26.x LTS, npm, and Docker when using the local PostgreSQL service.
 
 ```bash
 git clone https://github.com/tgoliveira11/tgoliveira11-tech.git
@@ -235,3 +235,5 @@ Each article should keep a single primary category, focused tags, a useful excer
 ## License
 
 MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Thiago Oliveira.
+
+See [article image optimization and publication requirements](docs/image-delivery.md).

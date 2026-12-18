@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
+### Added
+
+- Generate private responsive WebP images for editor and MCP uploads. Verify and repair images before publication by default.
+- Revalidate public images with ETags after checking visibility. Add a resumable backfill, aggregate analytics and Vercel transfer reporting.
+
+### Changed
+
+- Reuse short-lived public presentation metadata and avoid redundant editor refreshes on autosave.
+- Standardize builds, project workflows and server runtimes on Node.js 26.x LTS.
+- Reduce the size of static portraits, covers and icons with lossless PNG compression and serve responsive static cover sizes.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
@@ -191,10 +204,11 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 - Local dev on port `3011`; Docker Postgres on host port `5434`.
 - Upstream sync from [tgoliveira11/postforge](https://github.com/tgoliveira11/postforge).
 
-[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.3.0...HEAD
 [0.1.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.2
 [0.1.3]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.3
 [0.1.4]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.4
 [0.2.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.2.0
+[0.3.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.3.0

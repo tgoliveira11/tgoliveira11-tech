@@ -174,7 +174,7 @@ API security env vars: see [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md).
 ## CI / automation (repository)
 
 JavaScript actions are pinned to full commit SHAs with Node.js 24 runtimes.
-CI, manual releases and PostForge synchronization also use Node.js 24 for project scripts.
+CI, manual releases and PostForge synchronization use Node.js 26.x LTS for project scripts.
 
 | Workflow | Trigger | Status |
 |----------|---------|--------|
@@ -213,3 +213,7 @@ CI, manual releases and PostForge synchronization also use Node.js 24 for projec
 ## PostForge Publisher MCP
 
 Public reference `/mcp/postforge-publisher`. Machine clients use `POST /api/mcp`. Administrators use `/admin/article-mcp`, `/admin/article-mcp/[id]` and the session-protected `/api/admin/article-mcp/keys` endpoint. See the [operator guide and tool reference](article-mcp.md).
+
+## Responsive article images
+
+REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED default to true. See [automatic optimization, publication checks, public delivery and rollback](image-delivery.md) and [transfer reporting](media-report.md).

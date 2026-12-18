@@ -1,3 +1,4 @@
+import { socialImage } from "./responsive-media";
 import type { Metadata } from "next";
 import type { BlogConfig } from "./blog-config";
 import { LLMS_FULL_TXT_PATH, LLMS_TXT_PATH } from "./ai-discovery";
@@ -68,9 +69,10 @@ export async function resolvePostSeoWithImages(input: PostSeoInput): Promise<Res
   if (ogAssetId) {
     const asset = await findAssetById(ogAssetId);
     if (asset?.publicUrl) {
-      ogImageUrl = asset.publicUrl.startsWith("http")
-        ? normalizeProductionPublicUrl(asset.publicUrl)
-        : `${baseUrl}${asset.publicUrl.startsWith("/") ? "" : "/"}${asset.publicUrl}`;
+      const src = socialImage(asset.publicUrl, input.bundle.post.id);
+      ogImageUrl = src.startsWith("http")
+        ? normalizeProductionPublicUrl(src)
+        : `${baseUrl}${src.startsWith("/") ? "" : "/"}${src}`;
     }
   }
 
