@@ -1,3 +1,4 @@
+import { FeaturedOpenSource, RelatedProjects } from "./open-source-project";
 import { load } from "cheerio";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -23,15 +24,30 @@ const config: BlogConfig = {
 };
 
 describe("professional pages server html", () => {
-  it("leads the developer tools group with a single attributed ZeroCost repository link", () => {
+  it("connects the homepage, portfolio and matching article only", () => {
+    const slug = "why-zerocost-mcp-returns-63-and-still-says-unknown";
+    const home = load(renderToStaticMarkup(<FeaturedOpenSource />));
+    expect(home("h3").text()).toBe("ZeroCost MCP");
+    expect(home(`a[href="/blog/${slug}"]`)).toHaveLength(1);
+    expect(home('a[href="/open-source#mcp-servers"]')).toHaveLength(1);
+    const article = load(renderToStaticMarkup(<RelatedProjects slug={slug} />));
+    expect(article("aside h2").text()).toBe("ZeroCost MCP");
+    expect(article('a[href^="/blog/"]')).toHaveLength(0);
+    expect(renderToStaticMarkup(<RelatedProjects slug="unrelated" />)).toBe("");
+  });
+
+  it("leads the MCP servers group with a single attributed ZeroCost repository link", () => {
     const $ = load(renderToStaticMarkup(<ProfessionalPageBody page="openSource" baseUrl="https://example.com" />));
     const link = $('a[href="https://github.com/tgoliveira11/zerocost-mcp"]');
     expect(link).toHaveLength(1);
-    expect(link.text()).toBe("ZeroCost MCP on GitHub");
+    expect(link.text()).toContain("GitHub");
     expect(link.attr("data-analytics-event")).toBe("github_cta_click");
     expect(link.attr("data-analytics-component")).toBe("open_source");
-    const card = $('section[aria-labelledby="open-source-tools"] li').first();
-    expect(card.find("a").toArray()).toEqual(link.toArray());
+    const card = $('#mcp-servers li').first();
+    expect(card.find("a").toArray()).toContain(link[0]);
+    expect(card.find('a[href$="/docs/USAGE.md"]')).toHaveLength(1);
+    expect(card.find('a[href^="/blog/"]').text()).toContain("Why ZeroCost MCP");
+    expect(card.find('a[href="https://zerocost.tgoliveira11.tech/"]')).toHaveLength(1);
     expect(card.text()).toContain("Apache-2.0");
     expect(card.find("time").attr("datetime")).toBe("2026-12-18");
   });

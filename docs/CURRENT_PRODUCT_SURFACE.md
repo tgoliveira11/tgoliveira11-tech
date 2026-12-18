@@ -21,9 +21,9 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 
 | Route | Status | Notes |
 |-------|--------|-------|
-| `/` | shipped | Home — professional introduction, selected work, featured insights, and recent posts |
+| `/` | shipped | Home — professional introduction, selected work, a featured open-source project, featured insights, and recent posts |
 | `/blog` | shipped | Paginated post index (`PUBLIC_POSTS_PAGE_SIZE`, default 5), with requests past the end redirected to the last page |
-| `/blog/[slug]` | shipped | Published post detail with canonical metadata, Open Graph Article tags, Twitter card, and BlogPosting JSON-LD |
+| `/blog/[slug]` | shipped | Published post detail with canonical metadata, Open Graph Article tags, Twitter card, BlogPosting JSON-LD and related open-source projects for matching slugs |
 | `/tags`, `/tags/[slug]` | shipped | Tag index and paginated filtered posts |
 | `/categories`, `/categories/[slug]` | shipped | Canonical editorial category index and paginated filtered posts |
 | `/search` | shipped | Paginated post search |
@@ -33,7 +33,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/projects` | shipped | Self-reported case studies with a chronological on-page index, including the GOL aircraft maintenance data platform |
 | `/resume` | shipped | Public HTML résumé. PDF download is not published |
 | `/recruiters` | shipped | Current role, role interests, languages, remote eligibility, and a 27-minute booking link |
-| `/open-source` | shipped | Curated public projects grouped by purpose, including ZeroCost MCP under developer tools, with repository licensing and a separate section for verified external contributions. |
+| `/open-source` | shipped | Curated public projects grouped by purpose, starting with ZeroCost MCP in the MCP Servers section at `#mcp-servers`, with repository licensing and a separate section for verified external contributions. |
 | `/contact` | shipped | LinkedIn and GitHub. No form and no published email |
 | `/profile.json` | shipped | Public JSON profile, GET only |
 | `/opengraph-image` | shipped | Default branded social preview image |
@@ -162,7 +162,7 @@ API security env vars: see [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md).
 | Static public cover assets | shipped | Selected editorial covers are stored under `/public/images/covers` and referenced from production asset metadata. |
 | Vercel Speed Insights | shipped | Optional |
 | Email providers | shipped | Resend / SMTP / console — see [EMAIL_PROVIDERS.md](EMAIL_PROVIDERS.md) |
-| Google Analytics 4 | shipped | Manual collection on public routes after operator configuration. Tracks page views, search usage without search text, Web Vitals, CTA clicks, Projects index clicks by case study, Open source clicks by repository, Featured Insight clicks, related-article clicks, article entry, scroll depth, and completion. See [analytics-events.md](analytics-events.md). |
+| Google Analytics 4 | shipped | Manual collection on public routes after operator configuration. Tracks page views, search usage without search text, Web Vitals, CTA clicks, Projects index clicks by case study, Open source clicks by repository and destination, Featured Insight clicks, related-article clicks, article entry, scroll depth, and completion. See [analytics-events.md](analytics-events.md). |
 | GitHub Pages import CLI | shipped | `npm run import:github-pages` |
 | Content validation CLI | shipped | `npm run content:validate` |
 | Taxonomy migration CLI | shipped | `npm run content:migrate-taxonomy` (dry-run by default; `-- --apply` updates DB) |

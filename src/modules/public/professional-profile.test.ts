@@ -182,6 +182,11 @@ describe("professional profile canon", () => {
       position: openSource.indexOf(matches[0]) + 1,
       item: expect.objectContaining({
         codeRepository: url,
+        url: "https://zerocost.tgoliveira11.tech/",
+        subjectOf: expect.arrayContaining([
+          expect.objectContaining({ "@type": "TechArticle", url: url + "/blob/main/docs/USAGE.md" }),
+          expect.objectContaining({ "@type": "BlogPosting", url: origin + "/blog/why-zerocost-mcp-returns-63-and-still-says-unknown" }),
+        ]),
         license: "https://www.apache.org/licenses/LICENSE-2.0",
         review: expect.objectContaining({ dateCreated: matches[0].readmeReviewedOn }),
       }),

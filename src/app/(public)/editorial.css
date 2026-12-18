@@ -295,3 +295,20 @@ h2.editorial-display { font-size: clamp(2.3rem, 4.5vw, 4rem); }
   .editorial-recruiter-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .editorial-recruiter-intro { padding-block: 1.2rem 2rem; }
 }
+
+.editorial-source-card {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+  border: 1px solid var(--ed-line);
+  border-radius: .75rem;
+  background: var(--ed-surface);
+}
+.editorial-source-card h3 {
+  margin-top: .4rem;
+  font: 400 1.9rem/1.12 var(--ed-serif);
+  letter-spacing: -.035em;
+}
+@media (min-width: 52rem) {
+  .editorial-source-card { grid-template-columns: 43fr 57fr; align-items: center; }
+}

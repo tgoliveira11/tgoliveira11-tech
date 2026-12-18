@@ -1,4 +1,5 @@
 export const PUBLIC_PROJECT_GROUPS = {
+  "mcp-servers": "MCP Servers",
   foundations: "Platforms and libraries",
   applications: "Applications and architecture samples",
   tools: "Developer tools and components",
@@ -10,6 +11,12 @@ export type OpenSourceProject = {
   id: string;
   name: string;
   url: string;
+  featured?: boolean;
+  topic?: string;
+  website?: string;
+  documentation?: string;
+  interfaces?: readonly string[];
+  articles?: readonly { slug: string; title: string }[];
   role: "owner";
   group: ProjectGroup;
   license: string | null;
@@ -24,6 +31,22 @@ const github = "https://github.com/tgoliveira11";
 const reviewedOn = "2026-12-11";
 
 const projects = [
+  {
+    id: "zerocost-mcp", name: "ZeroCost MCP", repository: "zerocost-mcp",
+    group: "mcp-servers", license: "Apache-2.0", evidenceId: "ev-repo-zerocost-mcp",
+    featured: true,
+    topic: "Cloud architecture",
+    website: "https://zerocost.tgoliveira11.tech/",
+    documentation: "https://github.com/tgoliveira11/zerocost-mcp/blob/main/docs/USAGE.md",
+    interfaces: ["MCP", "REST", "CLI"],
+    articles: [{
+      slug: "why-zerocost-mcp-returns-63-and-still-says-unknown",
+      title: "Why ZeroCost MCP Returns 63 and Still Says Unknown",
+    }],
+    readmeReviewedOn: "2026-12-18",
+    description: "Compare cloud free tiers and estimate how much of a published quota your workload might use.",
+    usage: "ZeroCost reports unknown eligibility when the available evidence is incomplete. Actual account balances and charges can differ.",
+  },
   {
     id: "outpost", name: "Outpost", repository: "outpost",
     group: "foundations", license: "MIT", evidenceId: "ev-repo-outpost",
@@ -73,13 +96,6 @@ const projects = [
     usage: "Documented .NET architecture sample with MVC, REST, Entity Framework Core, and unit tests.",
   },
   {
-    id: "zerocost-mcp", name: "ZeroCost MCP", repository: "zerocost-mcp",
-    group: "tools", license: "Apache-2.0", evidenceId: "ev-repo-zerocost-mcp",
-    readmeReviewedOn: "2026-12-18",
-    description: "Compare cloud free tiers and estimate how much of a published quota your workload might use.",
-    usage: "Explore estimates through MCP, REST or the local CLI. Actual account balances and charges can differ.",
-  },
-  {
     id: "aef-scope-verifier", name: "AEF Scope Verifier", repository: "aef-scope-verifier",
     group: "tools", license: "MIT", evidenceId: "ev-repo-aef",
     description: "Experimental Git scope checker that captures change evidence and verifies committed diffs against independently supplied integrity pins.",
@@ -103,7 +119,7 @@ const projects = [
     description: "Local-network device inventory and classification tool with a live dashboard.",
     usage: "Networking and observability project for networks the operator administers.",
   },
-] satisfies readonly (Pick<OpenSourceProject, "id" | "name" | "group" | "license" | "evidenceId" | "description" | "usage"> & { repository: string; readmeReviewedOn?: string })[];
+] satisfies readonly (Omit<OpenSourceProject, "url" | "role" | "liveMetadataChecked" | "readmeReviewedOn"> & { repository: string; readmeReviewedOn?: string })[];
 
 
 export const OPEN_SOURCE_PROJECTS: readonly OpenSourceProject[] = projects.map(({ repository, ...project }) => ({

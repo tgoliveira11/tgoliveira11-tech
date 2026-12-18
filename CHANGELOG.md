@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Feature ZeroCost MCP in the developer tools portfolio with its Apache-2.0 license and review date.
+- Feature ZeroCost MCP on the homepage and in the new MCP Servers portfolio section. Connect related articles, documentation and project links through curated metadata, structured data and GA4 events.
 
 - Show GA4 event counts for the last 30 complete days in Admin Analytics when reporting is configured.
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ProjectLinks } from "./open-source-project";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import {
   CURRENT_ROLE,
@@ -382,29 +383,34 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
   openSource: (
     <div className="space-y-10">
       {Object.entries(PUBLIC_PROJECT_GROUPS).map(([group, heading]) => (
-        <section key={group} aria-labelledby={`open-source-${group}`} className="space-y-4">
+        <section key={group} id={group} aria-labelledby={`open-source-${group}`} className="scroll-mt-20 space-y-4">
           <h2 id={`open-source-${group}`} className="text-xl font-semibold">{heading}</h2>
-          <ul className="grid gap-4 sm:grid-cols-2">
+          {group === "mcp-servers" && (
+            <p>Model Context Protocol servers that give AI agents access to specialized tools and structured data.</p>
+          )}
+          <ul className="grid gap-4 sm:grid-cols-2 [&>li:only-child]:col-span-full">
             {OPEN_SOURCE_PROJECTS.filter((project) => project.group === group).map((project) => (
               <li key={project.id} className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--card)] p-4">
                 <h3 className="text-lg font-semibold">
-                  <a
+                  {project.website ? project.name : <a
                     href={project.url}
                     className={linkClass}
                     data-analytics-event="github_cta_click"
                     data-analytics-component="open_source"
                   >
-                    {project.name}{project.id === "zerocost-mcp" && " on GitHub"}
-                  </a>
+                    {project.name}
+                  </a>}
                 </h3>
                 <p className="text-sm text-[var(--muted)]">
                   {project.license ?? "Public source · no license identified"}
-                  {project.id === "zerocost-mcp" && (
-                    <> · Reviewed <time dateTime={project.readmeReviewedOn}>{project.readmeReviewedOn}</time></>
+                  {project.interfaces?.map((name) => ` · ${name}`)}
+                  {project.website && (
+                    <span className="ml-1 inline-block">· Reviewed <time dateTime={project.readmeReviewedOn}>{project.readmeReviewedOn}</time></span>
                   )}
                 </p>
                 <p>{project.description}</p>
                 <p className="text-sm text-[var(--muted)]">{project.usage}</p>
+                <ProjectLinks project={project} surface="portfolio" />
               </li>
             ))}
           </ul>

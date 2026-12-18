@@ -4,6 +4,20 @@ The English copy and source links for `/open-source` live in
 `src/modules/public/open-source-portfolio.ts`. The site builds from that curated
 data and does not depend on live GitHub access at runtime.
 
+## Adding an MCP server
+
+Add a project to the `mcp-servers` group in display order. Use the GitHub
+repository name for `repository` and the canonical project URL for `website`
+(include the trailing slash for a bare origin). Supply `documentation`,
+`interfaces`, `topic` and `articles` where available. Each article needs its
+published slug and English title. Update both when a post is renamed.
+
+The portfolio, project structured data and related article panels use this
+entry. The homepage shows the first entry with `featured: true`. Move that
+flag to change the selection. With no selection the section is omitted.
+Check the links in both directions and verify `/open-source#mcp-servers`
+at narrow and wide widths. See [analytics events](analytics-events.md).
+
 ## Selection
 
 Keep work that demonstrates a distinct capability through a documented,

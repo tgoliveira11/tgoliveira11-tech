@@ -4,6 +4,7 @@ import { FeaturedInsightsSection } from "@/components/public/featured-insights-s
 import { HomeHero } from "@/components/public/home-hero";
 import { PublicLayout } from "@/components/public/public-layout";
 import { RecentPostsSection } from "@/components/public/recent-posts-section";
+import { FeaturedOpenSource } from "@/components/public/open-source-project";
 import { SelectedWork } from "@/components/public/selected-work";
 import { TopicsSection } from "@/components/public/topics-section";
 import { getBlogConfig } from "@/modules/public/blog-config";
@@ -37,6 +38,7 @@ export default async function HomePage() {
       <div className="editorial-home space-y-14">
         <HomeHero primaryPostsHref={primaryPostsHref} />
         <SelectedWork />
+        <FeaturedOpenSource />
 
         {featuredInsights.length > 0 ? (
           <FeaturedInsightsSection posts={featuredInsights} />
