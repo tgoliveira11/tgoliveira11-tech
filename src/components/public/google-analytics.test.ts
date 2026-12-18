@@ -116,6 +116,17 @@ describe("Google Analytics public wiring", () => {
     expect(JSON.stringify(events())).not.toContain("private");
   });
 
+  it("tracks the public Publisher guide without recording fragments, query strings or API URLs", () => {
+    const { events } = stubBrowser("https://example.test/open-source", "");
+    const data = { analyticsEvent: "professional_nav_click", analyticsComponent: "open_source" };
+    const guide = "https://example.test/mcp/postforge-publisher";
+    trackGoogleAnalyticsClick(measurementId, guide + "?private=1#private", data);
+    trackGoogleAnalyticsClick(measurementId, "https://example.test/api/mcp", data);
+    expect(events()[0][2].link_url).toBe(guide);
+    expect(events()[1][2].link_url).toBeUndefined();
+    expect(JSON.stringify(events())).not.toContain("private");
+  });
+
   it("attributes every listed Open source repository without sending queries or fragments", () => {
     const { events } = stubBrowser("https://example.test/open-source", "");
     const data = { analyticsEvent: "github_cta_click", analyticsComponent: "open_source" };

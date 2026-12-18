@@ -11,6 +11,8 @@ This site uses the existing GA4 public integration and does not add a second pag
 - Activation requires `NEXT_PUBLIC_GA4_MANUAL_ONLY=true` at build time and the existing blog analytics setting. Before enabling it, verify that Enhanced Measurement is disabled for the web stream and that connected tags do not collect automatic browser events from these pages. Google documents that `send_page_view: false` leaves Enhanced Measurement history events active. [GA4 manual page views](https://developers.google.com/analytics/devguides/collection/ga4/views)
 - Page and click URLs omit query strings and fragments. The initial document referrer is reduced to its HTTP(S) origin. App Router navigation uses the preceding sanitized page URL. Search phrases, UTM values, document title text, and clicked labels are excluded from GA4 events.
 
+The public Publisher reference at `/mcp/postforge-publisher` is an allowed navigation destination. The MCP endpoint and review dashboard are excluded.
+
 ## Events
 
 | Event | Trigger | Key parameters |

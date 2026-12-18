@@ -24,7 +24,7 @@ const PROFESSIONAL_PAGE_PATHS = new Set([
   "/contact",
 ]);
 const PUBLIC_PAGE_PATHS = new Set([
-  "/", "/blog", "/categories", "/tags", "/search", "/about", ...PROFESSIONAL_PAGE_PATHS,
+  "/", "/blog", "/categories", "/tags", "/search", "/about", "/mcp/postforge-publisher", ...PROFESSIONAL_PAGE_PATHS,
 ]);
 const CLICK_EVENTS = new Set([
   "home_explore_work_click", "home_featured_insight_click", "about_cta_click",
