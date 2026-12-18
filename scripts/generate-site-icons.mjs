@@ -36,7 +36,7 @@ async function buildBaseIconBuffer() {
 }
 
 async function writePngFromBase(baseBuffer, filePath, size) {
-  await sharp(baseBuffer).resize(size, size).png({ compressionLevel: 9 }).toFile(filePath);
+  await sharp(baseBuffer).resize(size, size).png({ compressionLevel: 9, adaptiveFiltering: true }).toFile(filePath);
 }
 
 /** Minimal ICO writer for 16/32/48 PNG buffers. */
@@ -95,9 +95,9 @@ async function main() {
     await writePngFromBase(baseBuffer, path.join(brandDir, file), size);
   }
 
-  const favicon16 = await sharp(baseBuffer).resize(16, 16).png().toBuffer();
-  const favicon32 = await sharp(baseBuffer).resize(32, 32).png().toBuffer();
-  const favicon48 = await sharp(baseBuffer).resize(48, 48).png().toBuffer();
+  const favicon16 = await sharp(baseBuffer).resize(16, 16).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
+  const favicon32 = await sharp(baseBuffer).resize(32, 32).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
+  const favicon48 = await sharp(baseBuffer).resize(48, 48).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
 
   await writeIco(path.join(brandDir, "favicon.ico"), [favicon16, favicon32, favicon48]);
   await writeIco(path.join(appDir, "favicon.ico"), [favicon16, favicon32, favicon48]);
