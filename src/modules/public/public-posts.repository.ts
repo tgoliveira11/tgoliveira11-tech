@@ -98,25 +98,24 @@ async function paginatePublishedPosts(
   orderBy: SQL[],
   { page, pageSize }: PublicPageOptions
 ): Promise<PaginatedResult<PublicPostBundle>> {
-  const [row] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(posts)
-    .where(where);
+  // The first page always starts at zero. Later pages need the count
+  // before their offset can be clamped to the last available page.
+  const requested = normalizePage(page);
+  const loadRows = (offset: number) => db.select().from(posts)
+    .where(where).orderBy(...orderBy).limit(pageSize).offset(offset);
+  const [[row], firstPage] = await Promise.all([
+    db.select({ count: sql<number>`count(*)::int` }).from(posts).where(where),
+    requested === 1 ? loadRows(0) : undefined,
+  ]);
   const totalItems = Number(row?.count ?? 0);
   const pagination = buildPaginatedResult<PublicPostBundle>([], {
-    page: normalizePage(page),
+    page: requested,
     pageSize,
     totalItems,
   });
   if (totalItems === 0) return pagination;
 
-  const rows = await db
-    .select()
-    .from(posts)
-    .where(where)
-    .orderBy(...orderBy)
-    .limit(pageSize)
-    .offset((pagination.page - 1) * pageSize);
+  const rows = firstPage ?? await loadRows((pagination.page - 1) * pageSize);
 
   return { ...pagination, items: await Promise.all(rows.map(hydratePostBundle)) };
 }
