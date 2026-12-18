@@ -19,7 +19,7 @@ url = "https://blog.example.org/api/mcp"
 bearer_token_env_var = "POSTFORGE_ARTICLE_KEY"
 ```
 
-Use the canonical URL without redirects. Supply `POSTFORGE_ARTICLE_KEY` to the client process. Run initialization and tools/list before writing. A disabled endpoint returns 404 on POST. No OAuth browser session or GET event stream is needed.
+Use the canonical URL without redirects. On this site the endpoint is `https://www.tgoliveira11.tech/api/mcp` when enabled. The server normalizes the configured apex domain to the canonical www origin and rejects requests to aliases. Supply `POSTFORGE_ARTICLE_KEY` to the client process. Run initialization and tools/list before writing. A disabled endpoint returns 404 on POST. No OAuth browser session or GET event stream is needed.
 
 ## Permissions
 

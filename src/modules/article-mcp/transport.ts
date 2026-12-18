@@ -1,4 +1,5 @@
 import "server-only";
+import { normalizePublicSiteOrigin } from "@/modules/public/site-origin";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { readRequestBody } from "@modelcontextprotocol/sdk/server/requestBody.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
@@ -35,7 +36,7 @@ async function withinLimit(bucket: string, limit: number) {
 }
 
 function trustedEndpoint(request: Request) {
-  const base = new URL(process.env.APP_BASE_URL || process.env.NEXTAUTH_URL || "");
+  const base = new URL(normalizePublicSiteOrigin(process.env.APP_BASE_URL || process.env.NEXTAUTH_URL || ""));
   const target = new URL(request.url);
   const host = request.headers.get("host") ?? target.host;
   const origin = request.headers.get("origin");

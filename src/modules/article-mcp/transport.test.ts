@@ -72,6 +72,15 @@ describe("stateless article MCP", () => {
     expect(mocks.validate).not.toHaveBeenCalled();
   });
 
+  it("accepts only the canonical site when the configured URL uses the apex", async () => {
+    const apex = "https://tgoliveira11.tech";
+    const www = "https://www.tgoliveira11.tech";
+    vi.stubEnv("APP_BASE_URL", apex);
+    expect((await post(rpc, { origin: www }, www + "/api/mcp")).status).toBe(200);
+    expect((await post(rpc, {}, apex + "/api/mcp")).status).toBe(403);
+    expect((await post(rpc, { origin: apex }, www + "/api/mcp")).status).toBe(403);
+  });
+
   it("rejects browser credentials, untrusted origins, query strings, hosts and insecure endpoints", async () => {
     for (const headers of [{ cookie: "session=secret" }, { origin: "null" },
       { origin: "https://example.org.other" }, { host: "other.com" }]) {

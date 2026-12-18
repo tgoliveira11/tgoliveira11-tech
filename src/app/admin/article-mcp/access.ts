@@ -1,4 +1,5 @@
 import "server-only";
+import { normalizePublicSiteOrigin } from "@/modules/public/site-origin";
 import { secureAuth } from "@/lib/auth/secure-auth";
 
 export function articleMcpEnabled() {
@@ -9,7 +10,7 @@ export function trustedOrigin(origin: string | null) {
   const base = process.env.APP_BASE_URL || process.env.NEXTAUTH_URL;
   if (!base || !origin) return false;
   try {
-    const url = new URL(base);
+    const url = new URL(normalizePublicSiteOrigin(base));
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     return (url.protocol === "https:" || (local && url.protocol === "http:")) && origin === url.origin;
   } catch {

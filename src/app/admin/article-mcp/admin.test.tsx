@@ -66,6 +66,9 @@ describe("Article MCP key administration", () => {
     mock.api.mockRejectedValue(new ForbiddenError());
     expect((await POST(request(issue))).status).toBe(403);
     expect(mock.createKey).not.toHaveBeenCalled();
+    vi.stubEnv("APP_BASE_URL", "https://tgoliveira11.tech");
+    expect(trustedOrigin("https://www.tgoliveira11.tech")).toBe(true);
+    expect(trustedOrigin("https://tgoliveira11.tech")).toBe(false);
     vi.stubEnv("APP_BASE_URL", "http://example.org");
     expect(trustedOrigin("http://example.org")).toBe(false);
     vi.stubEnv("APP_BASE_URL", "invalid");
