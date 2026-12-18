@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Enforce the pinned PostForge version as the minimum for site releases, including recovery.
+
 - Update pinned GitHub Actions to Node.js 24 and align the release and PostForge sync jobs with CI.
 
 ### Security

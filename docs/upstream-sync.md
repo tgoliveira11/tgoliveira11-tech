@@ -2,7 +2,7 @@
 
 PostForge is the shared template. This site is an independent consumer with its
 own releases and local behavior. `postforge.lock.json` records the audited
-PostForge release and exact commit, independently of this site's version.
+PostForge release and exact commit, as the [minimum for the next site release](releasing.md#minimum-site-version).
 
 ## Changes from this site
 

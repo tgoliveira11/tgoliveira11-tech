@@ -38,7 +38,7 @@ function readVersion() {
 
 function parseSemver(version) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
-  if (!match) {
+  if (!match || match.slice(1).some(part => !Number.isSafeInteger(Number(part)) || String(Number(part)) !== part)) {
     throw new Error(`Invalid semver in VERSION: "${version}"`);
   }
   return {
@@ -79,6 +79,20 @@ function compareSemver(a, b) {
   if (pa.major !== pb.major) return pa.major - pb.major;
   if (pa.minor !== pb.minor) return pa.minor - pb.minor;
   return pa.patch - pb.patch;
+}
+
+function postForgeMinimum(lock) {
+  if (lock?.source !== "tgoliveira11/postforge" || lock.schema !== 1 ||
+      !/^v\d+\.\d+\.\d+$/.test(lock.version) || !/^[a-f0-9]{40}$/.test(lock.sha)) {
+    throw new Error("Invalid PostForge release in postforge.lock.json");
+  }
+  return parseSemver(lock.version.slice(1)).raw;
+}
+
+function enforceMinimum(candidate, minimum, allowRaise) {
+  if (compareSemver(candidate, minimum) >= 0) return candidate;
+  if (allowRaise) return minimum;
+  throw new Error(`Site release ${candidate} is below the pinned PostForge minimum ${minimum}`);
 }
 
 function extractUnreleased(changelog) {
@@ -140,12 +154,14 @@ function main() {
   const args = parseArgs(process.argv);
   const currentVersion = readVersion();
   const current = parseSemver(currentVersion);
+  const minimum = postForgeMinimum(JSON.parse(readFileSync(resolve(ROOT, "postforge.lock.json"), "utf8")));
   const changelog = readFileSync(CHANGELOG_FILE, "utf8");
   const unreleasedBody = extractUnreleased(changelog);
   const unreleasedEmpty = !hasReleaseNotes(unreleasedBody);
   const date = formatDate();
 
   if (unreleasedEmpty) {
+    enforceMinimum(currentVersion, minimum, false);
     const result = {
       changed: false,
       version: currentVersion,
@@ -158,7 +174,8 @@ function main() {
     return;
   }
 
-  const nextVersion = bumpSemver(current, args.bump);
+  const nextVersion = enforceMinimum(bumpSemver(current, args.bump), minimum,
+    ["", "auto", "patch", "minor", "major"].includes(args.bump));
   const rolledChangelog = rollChangelog(changelog, nextVersion, date, unreleasedBody);
 
   if (!args.dryRun) {
@@ -193,6 +210,8 @@ try {
 }
 
 export {
+  enforceMinimum,
+  postForgeMinimum,
   bumpSemver,
   compareSemver,
   extractUnreleased,

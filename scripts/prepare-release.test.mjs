@@ -4,6 +4,8 @@ import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   bumpSemver,
+  enforceMinimum,
+  postForgeMinimum,
   compareSemver,
   extractUnreleased,
   formatDate,
@@ -31,6 +33,19 @@ function runPrepareRelease(args = []) {
 }
 
 describe("prepare-release helpers", () => {
+  it("uses the numeric pinned PostForge release as the minimum and fails closed on invalid locks", () => {
+    const lock = { schema: 1, source: "tgoliveira11/postforge", sha: "a".repeat(40), version: "v0.10.0" };
+    const floor = postForgeMinimum(lock);
+    expect(enforceMinimum("0.9.99", floor, true)).toBe("0.10.0");
+    expect(enforceMinimum("0.10.0", floor, false)).toBe("0.10.0");
+    expect(enforceMinimum("1.0.0", floor, true)).toBe("1.0.0");
+    expect(() => enforceMinimum("0.9.99", floor, false)).toThrow("PostForge minimum");
+    for (const version of ["v1.0", "v0.10.0-beta", "v00.1.1", "latest"]) {
+      expect(() => postForgeMinimum({ ...lock, version })).toThrow();
+    }
+    expect(() => postForgeMinimum({ ...lock, source: "other" })).toThrow();
+  });
+
   it("parseArgs handles dry-run and bump flags", () => {
     expect(parseArgs(["node", "script"])).toEqual({ bump: "patch", dryRun: false });
     expect(parseArgs(["node", "script", "--dry-run"])).toEqual({
@@ -233,7 +248,8 @@ describe("prepare-release.mjs", () => {
     versionBackup = readFileSync(VERSION_FILE, "utf8");
     changelogBackup = readFileSync(CHANGELOG_FILE, "utf8");
     packageBackup = readFileSync(PACKAGE_FILE, "utf8");
-    currentVersion = versionBackup.trim();
+    currentVersion = postForgeMinimum(JSON.parse(readFileSync(resolve(ROOT, "postforge.lock.json"), "utf8")));
+    writeFileSync(VERSION_FILE, currentVersion + "\n");
     currentParsed = parseSemver(currentVersion);
   });
 
@@ -257,7 +273,7 @@ describe("prepare-release.mjs", () => {
         recovery: false,
         unreleasedEmpty: false,
       });
-      expect(readFileSync(VERSION_FILE, "utf8")).toBe(versionBackup);
+      expect(readFileSync(VERSION_FILE, "utf8").trim()).toBe(currentVersion);
       expect(readFileSync(CHANGELOG_FILE, "utf8")).toBe(withReleaseNotes(changelogBackup));
     });
 
@@ -274,9 +290,8 @@ describe("prepare-release.mjs", () => {
     });
 
     it("accepts an explicit next semver greater than the current version", () => {
-      const { result } = runMainInProcess(["--dry-run", "--bump", "0.2.5"]);
-
-      expect(result.version).toBe("0.2.5");
+      const next = bumpSemver(currentParsed, "minor");
+      expect(runMainInProcess(["--dry-run", "--bump", next]).result.version).toBe(next);
     });
 
     it("writes release files when dry-run is not set", () => {
@@ -341,6 +356,17 @@ describe("prepare-release.mjs", () => {
 
     expect(result.recovery).toBe(true);
     expect(result.unreleasedEmpty).toBe(true);
+  });
+
+  it("raises automatic bumps but rejects low explicit targets and unsafe recovery before writing", () => {
+    writeFileSync(VERSION_FILE, "0.0.0\n");
+    writeFileSync(CHANGELOG_FILE, withReleaseNotes(changelogBackup));
+    expect(runPrepareRelease(["--dry-run", "--bump", "auto"]).version).toBe(currentVersion);
+    expect(() => runMainInProcess(["--bump", "0.0.1"])).toThrow("PostForge minimum");
+    writeFileSync(CHANGELOG_FILE, "## [Unreleased]\n\n## [0.0.0] - 2026-01-01\n");
+    expect(() => runMainInProcess([])).toThrow("PostForge minimum");
+    expect(readFileSync(VERSION_FILE, "utf8")).toBe("0.0.0\n");
+    expect(readFileSync(PACKAGE_FILE, "utf8")).toBe(packageBackup);
   });
 
   it("exits with an error when VERSION is invalid", () => {
