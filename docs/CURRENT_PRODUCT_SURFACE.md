@@ -219,3 +219,5 @@ Public reference `/mcp/postforge-publisher`. Machine clients use `POST /api/mcp`
 REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED default to true. See [automatic optimization, publication checks, public delivery and rollback](image-delivery.md) and [transfer reporting](media-report.md).
 
 The first managed cover on a stacked listing receives one high-priority responsive preload. Blog settings are reused within a server render and fetched in parallel with the listing. See [image delivery](image-delivery.md).
+
+The optional /blog-cover-worker.js service worker uses scope /blog to overlap a single same-origin image revalidation with a repeat navigation to the public blog index. See [image delivery](image-delivery.md).

@@ -175,6 +175,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/blog-cover-worker.js",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "Service-Worker-Allowed", value: "/blog" },
+          { key: "Content-Security-Policy", value: "default-src 'none'; connect-src 'self'; script-src 'self'" },
+        ],
+      },
+      {
         source: "/:path*",
         headers: getSecurityHeaders(),
       },
