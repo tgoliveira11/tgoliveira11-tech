@@ -73,6 +73,13 @@ const projects = [
     usage: "Documented .NET architecture sample with MVC, REST, Entity Framework Core, and unit tests.",
   },
   {
+    id: "zerocost-mcp", name: "ZeroCost MCP", repository: "zerocost-mcp",
+    group: "tools", license: "Apache-2.0", evidenceId: "ev-repo-zerocost-mcp",
+    readmeReviewedOn: "2026-12-18",
+    description: "Compare cloud free tiers and estimate how much of a published quota your workload might use.",
+    usage: "Explore estimates through MCP, REST or the local CLI. Actual account balances and charges can differ.",
+  },
+  {
     id: "aef-scope-verifier", name: "AEF Scope Verifier", repository: "aef-scope-verifier",
     group: "tools", license: "MIT", evidenceId: "ev-repo-aef",
     description: "Experimental Git scope checker that captures change evidence and verifies committed diffs against independently supplied integrity pins.",
@@ -96,7 +103,7 @@ const projects = [
     description: "Local-network device inventory and classification tool with a live dashboard.",
     usage: "Networking and observability project for networks the operator administers.",
   },
-] satisfies readonly (Pick<OpenSourceProject, "id" | "name" | "group" | "license" | "evidenceId" | "description" | "usage"> & { repository: string })[];
+] satisfies readonly (Pick<OpenSourceProject, "id" | "name" | "group" | "license" | "evidenceId" | "description" | "usage"> & { repository: string; readmeReviewedOn?: string })[];
 
 
 export const OPEN_SOURCE_PROJECTS: readonly OpenSourceProject[] = projects.map(({ repository, ...project }) => ({
@@ -104,7 +111,7 @@ export const OPEN_SOURCE_PROJECTS: readonly OpenSourceProject[] = projects.map((
   url: `${github}/${repository}`,
   role: "owner",
   liveMetadataChecked: true,
-  readmeReviewedOn: reviewedOn,
+  readmeReviewedOn: project.readmeReviewedOn ?? reviewedOn,
 }));
 
 type ExternalContribution = {

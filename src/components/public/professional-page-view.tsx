@@ -394,10 +394,15 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
                     data-analytics-event="github_cta_click"
                     data-analytics-component="open_source"
                   >
-                    {project.name}
+                    {project.name}{project.id === "zerocost-mcp" && " on GitHub"}
                   </a>
                 </h3>
-                <p className="text-sm text-[var(--muted)]">{project.license ?? "Public source · no license identified"}</p>
+                <p className="text-sm text-[var(--muted)]">
+                  {project.license ?? "Public source · no license identified"}
+                  {project.id === "zerocost-mcp" && (
+                    <> · Reviewed <time dateTime={project.readmeReviewedOn}>{project.readmeReviewedOn}</time></>
+                  )}
+                </p>
                 <p>{project.description}</p>
                 <p className="text-sm text-[var(--muted)]">{project.usage}</p>
               </li>
