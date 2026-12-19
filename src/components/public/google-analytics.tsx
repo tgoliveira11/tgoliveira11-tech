@@ -246,7 +246,7 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
     const component = data.analyticsComponent;
     const linkUrl = origin + PUBLISHER_GUIDE;
     if (eventName === "publisher_guide_click") {
-      const portfolio = component === "open_source" && pathname === "/open-source";
+      const portfolio = component === "open_source" && (pathname === "/open-source" || pathname === "/");
       const footer = component === "site_footer" && publicAnalyticsPath(pathname);
       if (portfolio || footer) {
         emitEvent(measurementId, eventName, { component, link_url: linkUrl });

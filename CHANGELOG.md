@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Feature PostForge alongside ZeroCost on the homepage and link the PostForge Publisher MCP card to its tool guide.
+
+### Fixed
+
+- Use native section links for portfolio navigation from the homepage and ZeroCost article to keep a single fragment (#59).
+
 ## [0.3.5] - 2026-12-19
 
 ### Fixed

@@ -168,6 +168,20 @@ describe("professional profile canon", () => {
     expect(findForbiddenPublicText(document)).toEqual([]);
   });
 
+  it("lists the Publisher as part of the single PostForge repository", () => {
+    const origin = "https://example.com";
+    const website = "https://postforge.tgoliveira11.tech/";
+    const { openSource } = buildPublicProfileDocument(origin);
+    expect(openSource.filter((project) => project.url === "https://github.com/tgoliveira11/postforge")).toHaveLength(1);
+    const list = buildProfessionalPageJsonLd("openSource", origin).find((node) => node["@type"] === "ItemList");
+    expect(list?.itemListElement).toContainEqual(expect.objectContaining({
+      item: expect.objectContaining({
+        name: "PostForge", url: website,
+        hasPart: expect.objectContaining({ name: "PostForge Publisher MCP", url: origin + "/mcp/postforge-publisher" }),
+      }),
+    }));
+  });
+
   it("keeps the ZeroCost review date and repository in sync without redating older entries", () => {
     const origin = "https://example.com";
     const { openSource, updatedAt } = buildPublicProfileDocument(origin);

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ProjectLinks } from "./open-source-project";
+import { ProjectLinks, PublisherLink } from "./open-source-project";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import {
   CURRENT_ROLE,
@@ -411,6 +411,15 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
                 <p>{project.description}</p>
                 <p className="text-sm text-[var(--muted)]">{project.usage}</p>
                 <ProjectLinks project={project} surface="portfolio" />
+              </li>
+            ))}
+            {group === "mcp-servers" && OPEN_SOURCE_PROJECTS.map(({ id, publisher, license }) => publisher && (
+              <li key={id} className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--card)] p-4">
+                <h3 className="text-lg font-semibold">{publisher.name}</h3>
+                <p className="text-sm text-[var(--muted)]">{license} · MCP · Markdown</p>
+                <p>{publisher.description}</p>
+                <p className="text-sm text-[var(--muted)]">{publisher.policy}</p>
+                <PublisherLink guide={publisher.guide} />
               </li>
             ))}
           </ul>
