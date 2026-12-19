@@ -8,7 +8,7 @@ const input = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("create"),
     name: z.string().trim().min(1).max(100),
-    expiryDays: z.number().int().min(1).max(365),
+    expiryDays: z.union([z.number().int().min(1).max(365), z.literal("never")]),
     scopes: z.array(z.enum(["articles:assets", "articles:taxonomy", "articles:publish"])).max(3).default([]),
   }),
   z.strictObject({ action: z.literal("revoke"), keyId: z.uuid() }),
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     const { rawKey } = await service.createKey({
       name: data.name,
       scopes: ["articles:write", ...new Set(data.scopes)],
-      expiryDays: data.expiryDays,
+      expiryDays: data.expiryDays === "never" ? null : data.expiryDays,
       createdBy: user.id,
     });
     await countPublisherEvent("key_created");
