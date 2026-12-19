@@ -1,3 +1,5 @@
+import { POSTFORGE_SITE_URL } from "./postforge-meta";
+
 export const PUBLIC_PROJECT_GROUPS = {
   "mcp-servers": "MCP Servers",
   foundations: "Platforms and libraries",
@@ -53,7 +55,7 @@ const projects = [
     group: "foundations", license: "MIT", evidenceId: "ev-repo-postforge",
     featured: true,
     topic: "Publishing platform",
-    website: "https://postforge.tgoliveira11.tech/",
+    website: POSTFORGE_SITE_URL,
     readmeReviewedOn: "2026-12-18",
     description: "I built this site with PostForge. Try its Markdown editor and explore how articles move from draft to publication.",
     publisher: {

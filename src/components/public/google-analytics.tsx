@@ -263,15 +263,18 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
   if (eventName === "project_link_click") {
     const project = OPEN_SOURCE_PROJECTS.find(({ id }) => id === data.projectId);
     const url = parsePublicHttpUrl(href);
-    if (!project || !url || data.analyticsComponent !== "open_source") return;
+    if (!project || !url) return;
+    const component = data.analyticsComponent;
     const { origin, pathname } = window.location;
     const articles = project.articles?.map(({ slug }) => `/blog/${slug}`) ?? [];
     const home = pathname === "/" && project.featured;
     const portfolio = pathname === "/open-source";
     const article = articles.includes(pathname);
-    if (!home && !portfolio && !article) return;
-
     const destination = `${url.origin}${url.pathname}`;
+    if (component === "site_footer") {
+      if (project.id !== "postforge" || destination !== project.website || !publicAnalyticsPath(pathname)) return;
+    } else if (component !== "open_source" || (!home && !portfolio && !article)) return;
+
     const target = destination === project.website ? "website"
       : portfolio && destination === project.documentation ? "documentation"
       : !portfolio && destination === project.url ? "repository"
@@ -279,7 +282,7 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
       : undefined;
     if (target) {
       emitEvent(measurementId, eventName, {
-        component: "open_source",
+        component,
         repository_id: new URL(project.url).pathname.slice(1),
         link_url: destination,
         project_target: target,

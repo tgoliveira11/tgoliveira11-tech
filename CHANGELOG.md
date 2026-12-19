@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Feature PostForge alongside ZeroCost on the homepage and link the PostForge Publisher MCP card to its tool guide.
 
+### Changed
+
+- Link the footer credit to the PostForge website and distinguish its clicks from portfolio links in analytics.
+
 ### Fixed
 
 - Use native section links for portfolio navigation from the homepage and ZeroCost article to keep a single fragment (#59).

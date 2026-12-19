@@ -116,6 +116,20 @@ describe("Google Analytics public wiring", () => {
     expect(JSON.stringify(events())).not.toContain("private");
   });
 
+  it("attributes only the public PostForge website to the footer", () => {
+    const { browser, events } = stubBrowser("https://example.test/blog/example", "");
+    const data = { analyticsEvent: "project_link_click", analyticsComponent: "site_footer", projectId: "postforge" };
+    const url = "https://postforge.tgoliveira11.tech/";
+    trackGoogleAnalyticsClick(measurementId, url + "?private#private", data);
+    trackGoogleAnalyticsClick(measurementId, "https://github.com/tgoliveira11/postforge", data);
+    trackGoogleAnalyticsClick(measurementId, "https://zerocost.tgoliveira11.tech/", { ...data, projectId: "zerocost-mcp" });
+    browser.location = new URL("https://example.test/admin");
+    trackGoogleAnalyticsClick(measurementId, url, data);
+    expect(events()).toEqual([["event", "project_link_click", expect.objectContaining({
+      component: "site_footer", repository_id: "tgoliveira11/postforge", project_target: "website", link_url: url,
+    })]]);
+  });
+
   it("limits Publisher events to public entry points and known guide sections", () => {
     const { browser, events } = stubBrowser("https://example.test/open-source", "");
     const guide = "https://example.test/mcp/postforge-publisher";
