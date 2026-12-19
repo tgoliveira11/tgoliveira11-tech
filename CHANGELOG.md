@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Add opt-in Outpost Server delivery for account email. See [migration](docs/central-mail.md).
+- Add opt-in Outpost Server delivery and an admin-only canary for account email. See [migration](docs/central-mail.md).
 
 ### Added
 

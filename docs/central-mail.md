@@ -16,3 +16,7 @@ The provider interface supplies no durable event ID. Token links use a keyed dig
 ## Project-specific checks
 
 The prior account transport is direct Resend. Its separate embedded admin delivery check is disabled in central mode. Verify the personal site, GitHub and LinkedIn links in the local branded templates. Register a distinct verified domain before cutover. Run `npm run build` in the hosted artifact and verify that /admin/outpost and /api/outpost/admin/queue are absent. A rollback routes new account events to the original direct transport only.
+
+## Account canary
+
+Keep EMAIL_PROVIDER=resend and set OUTPOST_ACCOUNT_CANARY=admin only in production after checking ADMIN_EMAIL against the authorized account. Only that exact address (case insensitive) uses central delivery. A rejected or uncertain central submission never falls back. Other accounts keep the configured route. Unset the canary on rollback or when switching EMAIL_PROVIDER to outpost-server. Keep previous submissions frozen during rollback and reconcile uncertain outcomes separately.

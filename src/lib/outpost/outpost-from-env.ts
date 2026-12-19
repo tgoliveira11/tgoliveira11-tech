@@ -29,7 +29,7 @@ export function buildOutpostClientOptions() {
   if (selected === "outpost-server") {
     throw new Error("Embedded email administration is retired");
   }
-  const emailProviderName = selected === "outpost-server" ? "resend" : selected;
+  const emailProviderName = selected;
   const from = readEmailFrom() ?? "PostForge <noreply@localhost>";
 
   const providers =

@@ -5,6 +5,7 @@ import { createCentralEmailProvider } from "./central-email-provider";
 import { devEmailProvider } from "@/lib/email/dev-email-provider";
 import { createResendEmailProvider } from "@/lib/email/resend-email-provider";
 import {
+  readAdminEmail,
   readEmailFrom,
   readEmailProvider,
   readEmailReplyTo,
@@ -26,6 +27,24 @@ export function resolveEmailProviderName(raw = readEmailProvider()): EmailProvid
 export function createEmailProvider(providerName?: EmailProviderName): EmailProvider {
   const name = providerName ?? resolveEmailProviderName();
 
+  const cohort = process.env.OUTPOST_ACCOUNT_CANARY;
+  if (!cohort) return createTransport(name);
+  const admin = readAdminEmail();
+  if (cohort !== "admin" || name !== "resend" || process.env.VERCEL_ENV !== "production" ||
+      !admin || !/^[^@\s,;<>]+@[^@\s,;<>]+$/.test(admin)) {
+    throw new Error("Invalid central account cohort");
+  }
+  const central = createCentralEmailProvider();
+  const legacy = createTransport(name);
+  return {
+    send(input) {
+      const target = input.to.toLowerCase() === admin ? central : legacy;
+      return target.send(input);
+    },
+  };
+}
+
+function createTransport(name: EmailProviderName): EmailProvider {
   if (name === "outpost-server") return createCentralEmailProvider();
 
   if (name === "console") {
