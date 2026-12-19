@@ -3,6 +3,7 @@
 # dependencies
 /node_modules
 vendor/**/node_modules
+/vendor/.hosted-source-*/
 /.pnp
 .pnp.*
 .yarn/*

@@ -1,6 +1,6 @@
 // Build a fresh hosted-only tree after legacy dispatch and retention have been reconciled.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, readdirSync, renameSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, lstatSync } from "node:fs";
+import { cpSync, readdirSync, renameSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, lstatSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import assert from "node:assert/strict";
@@ -79,9 +79,12 @@ assert.ok(read(hosted ? "docs/article-mcp.md" : join(target, "docs/article-mcp.m
 assert.doesNotMatch(read(join(target, "package.json")), /"(@tgoliveira\/outpost|resend)"/);
 if (hosted) {
   // Swap only the build sandbox source. Next traces only the central application.
-  const backup = "node_modules/.hosted-source-backup";
-  assert(!existsSync(backup));
-  renameSync("src", backup);
+  // Vercel restores node_modules across builds. Keep the original source on
+  // the checkout filesystem, outside the dependency cache and TS compilation.
+  mkdirSync("vendor", { recursive: true });
+  assert(lstatSync("vendor").isDirectory());
+  const backup = mkdtempSync(join("vendor", ".hosted-source-"));
+  renameSync("src", join(backup, "src"));
   for (const file of readdirSync("scripts")) {
     if (/^outpost-.*\.ts$/.test(file)) renameSync(join("scripts", file), join(backup, file));
   }
