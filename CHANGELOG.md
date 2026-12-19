@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Let admins choose **Never expires** for new Publisher MCP keys. The default remains 30 days.
+
 - Feature PostForge alongside ZeroCost on the homepage and link the PostForge Publisher MCP card to its tool guide.
 
 ### Changed
