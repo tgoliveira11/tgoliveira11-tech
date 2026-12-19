@@ -13,10 +13,22 @@ repository name for `repository` and the canonical project URL for `website`
 published slug and English title. Update both when a post is renamed.
 
 The portfolio, project structured data and related article panels use this
-entry. The homepage shows the first entry with `featured: true`. Move that
-flag to change the selection. With no selection the section is omitted.
+entry. The homepage shows entries with `featured: true` in portfolio order.
+PostForge includes a `publisher` object so its MCP appears alongside standalone
+servers while the profile and structured data count the repository once. With no selection the section is omitted.
 Check the links in both directions and verify `/open-source#mcp-servers`
 at narrow and wide widths. See [analytics events](analytics-events.md).
+
+## Portfolio navigation
+
+Use native links for the homepage and related article links to the portfolio
+section. This keeps the fragment independent of any cached client route.
+To check issue #59 at 390 and 1280 CSS pixels, follow View all projects,
+open the ZeroCost article and immediately follow View all projects again.
+Repeat after letting links prefetch. Verify one `#mcp-servers` fragment,
+the heading below the sticky header, Back to the article and Forward to
+the same heading. The original intermittent duplication was not reproduced
+in the four baseline runs. Its exact cause is unconfirmed.
 
 ## Selection
 

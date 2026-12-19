@@ -134,13 +134,14 @@ describe("Google Analytics public wiring", () => {
     }
     trackGoogleAnalyticsClick(measurementId, "https://other.test/mcp/postforge-publisher#section-1", section);
     expect(events().map(([, name]) => name)).toEqual([
-      "publisher_guide_click", "publisher_guide_click", "page_view", "publisher_guide_view",
+      "publisher_guide_click", "publisher_guide_click", "publisher_guide_click", "page_view", "publisher_guide_view",
       "publisher_section_click", "publisher_section_click",
     ]);
     expect(events()[0][2]).toMatchObject({ link_url: guide, component: "open_source" });
-    expect(events()[1][2].component).toBe("site_footer");
-    expect(events()[4][2]).toMatchObject({ link_url: guide, section_id: "section-1" });
-    expect(events()[5][2].section_id).toBe("section-7");
+    expect(events()[1][2].component).toBe("open_source");
+    expect(events()[2][2].component).toBe("site_footer");
+    expect(events()[5][2]).toMatchObject({ link_url: guide, section_id: "section-1" });
+    expect(events()[6][2].section_id).toBe("section-7");
     expect(JSON.stringify(events())).not.toContain("private");
   });
 

@@ -1108,6 +1108,14 @@ export function buildProfessionalPageJsonLd(page: ProfessionalPageKey, baseUrl: 
           name: project.name,
           codeRepository: project.url,
           ...(project.website && { url: project.website }),
+          ...(project.publisher && {
+            hasPart: {
+              "@type": "SoftwareSourceCode",
+              name: project.publisher.name,
+              description: project.publisher.description,
+              url: origin + project.publisher.guide,
+            },
+          }),
           ...((project.documentation || project.articles?.length) && {
             subjectOf: [
               ...(project.documentation ? [{ "@type": "TechArticle", url: project.documentation }] : []),

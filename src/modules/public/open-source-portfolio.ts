@@ -12,6 +12,7 @@ export type OpenSourceProject = {
   name: string;
   url: string;
   featured?: boolean;
+  publisher?: { name: string; guide: string; description: string; policy: string };
   topic?: string;
   website?: string;
   documentation?: string;
@@ -48,6 +49,22 @@ const projects = [
     usage: "ZeroCost reports unknown eligibility when the available evidence is incomplete. Actual account balances and charges can differ.",
   },
   {
+    id: "postforge", name: "PostForge", repository: "postforge",
+    group: "foundations", license: "MIT", evidenceId: "ev-repo-postforge",
+    featured: true,
+    topic: "Publishing platform",
+    website: "https://postforge.tgoliveira11.tech/",
+    readmeReviewedOn: "2026-12-18",
+    description: "I built this site with PostForge. Try its Markdown editor and explore how articles move from draft to publication.",
+    publisher: {
+      name: "PostForge Publisher MCP",
+      guide: "/mcp/postforge-publisher",
+      description: "Draft and revise Markdown articles, upload images, and choose categories and tags from an MCP client.",
+      policy: "Request immediate or scheduled publication. An administrator approves requests by default.",
+    },
+    usage: "A Next.js template with search, authentication and editorial review.",
+  },
+  {
     id: "outpost", name: "Outpost", repository: "outpost",
     group: "foundations", license: "MIT", evidenceId: "ev-repo-outpost",
     description: "Transactional messaging outbox for Next.js with durable storage, idempotent enqueueing, pluggable delivery providers, and lifecycle tracking.",
@@ -58,12 +75,6 @@ const projects = [
     group: "foundations", license: "MIT", evidenceId: "ev-repo-secure-auth",
     description: "Experimental secure-auth monorepo for Next.js and PostgreSQL, with a reusable account and authentication package and a reference consumer-demo.",
     usage: "This site uses a local build of the package. The upstream project describes its maturity as experimental.",
-  },
-  {
-    id: "postforge", name: "PostForge", repository: "postforge",
-    group: "foundations", license: "MIT", evidenceId: "ev-repo-postforge",
-    description: "Deployable Markdown publishing template with editorial workflows, asset management, search, and authentication.",
-    usage: "Upstream template from which this website is maintained.",
   },
   {
     id: "vault-core", name: "vault-core", repository: "vault-core",

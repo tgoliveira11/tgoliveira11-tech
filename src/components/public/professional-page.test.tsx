@@ -27,10 +27,14 @@ describe("professional pages server html", () => {
   it("connects the homepage, portfolio and matching article only", () => {
     const slug = "why-zerocost-mcp-returns-63-and-still-says-unknown";
     const home = load(renderToStaticMarkup(<FeaturedOpenSource />));
-    expect(home("h3").text()).toBe("ZeroCost MCP");
+    expect(home("h3").toArray().map((el) => home(el).text())).toEqual(["ZeroCost MCP", "PostForge"]);
+    expect(home('a[href="https://postforge.tgoliveira11.tech/"]')).toHaveLength(1);
+    expect(home('a[href="/mcp/postforge-publisher"]')).toHaveLength(1);
     expect(home(`a[href="/blog/${slug}"]`)).toHaveLength(1);
     expect(home('a[href="/open-source#mcp-servers"]')).toHaveLength(1);
     const article = load(renderToStaticMarkup(<RelatedProjects slug={slug} />));
+    expect(article('aside a[href*="#"]')).toHaveLength(1);
+    expect(article('aside a[href*="#"]').attr("href")).toBe("/open-source#mcp-servers");
     expect(article("aside h2").text()).toBe("ZeroCost MCP");
     expect(article('a[href^="/blog/"]')).toHaveLength(0);
     expect(renderToStaticMarkup(<RelatedProjects slug="unrelated" />)).toBe("");
@@ -38,6 +42,11 @@ describe("professional pages server html", () => {
 
   it("leads the MCP servers group with a single attributed ZeroCost repository link", () => {
     const $ = load(renderToStaticMarkup(<ProfessionalPageBody page="openSource" baseUrl="https://example.com" />));
+    expect($("#mcp-servers")).toHaveLength(1);
+    const publisher = $('#mcp-servers li').filter((_, el) => $(el).find("h3").text() === "PostForge Publisher MCP");
+    expect(publisher.find('a[href="/mcp/postforge-publisher"]').attr("data-analytics-event")).toBe("publisher_guide_click");
+    expect($('#foundations a[href="https://postforge.tgoliveira11.tech/"]')).toHaveLength(1);
+    expect($('a[href="https://github.com/tgoliveira11/postforge"]')).toHaveLength(1);
     const link = $('a[href="https://github.com/tgoliveira11/zerocost-mcp"]');
     expect(link).toHaveLength(1);
     expect(link.text()).toContain("GitHub");
