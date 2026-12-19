@@ -25,7 +25,11 @@ export function readOutpostRecipientHmacKey(): string {
 }
 
 export function buildOutpostClientOptions() {
-  const emailProviderName = resolveEmailProviderName();
+  const selected = resolveEmailProviderName();
+  if (selected === "outpost-server") {
+    throw new Error("Embedded email administration is retired");
+  }
+  const emailProviderName = selected;
   const from = readEmailFrom() ?? "PostForge <noreply@localhost>";
 
   const providers =

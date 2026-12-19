@@ -22,6 +22,17 @@ describe("readOutpostRecipientHmacKey", () => {
 });
 
 describe("buildOutpostClientOptions", () => {
+  it("refuses embedded dispatch in central mode even with legacy credentials", () => {
+    const original = process.env.EMAIL_PROVIDER;
+    try {
+      process.env.EMAIL_PROVIDER = "outpost-server";
+      expect(() => buildOutpostClientOptions()).toThrow(/Embedded email administration is retired/);
+    } finally {
+      if (original === undefined) delete process.env.EMAIL_PROVIDER;
+      else process.env.EMAIL_PROVIDER = original;
+    }
+  });
+
   it("uses FakeEmailProvider for console email mode", () => {
     const options = buildOutpostClientOptions();
     expect(options.providers).toHaveLength(1);

@@ -37,7 +37,7 @@ export function readUploadMaxFileSizeBytes(): number {
 
 export type UploadProviderName = "local" | "vercel-blob";
 
-export type EmailProviderName = "console" | "resend";
+export type EmailProviderName = "outpost-server" | "console" | "resend";
 
 export type ForcedPublicTheme = "light" | "dark";
 

@@ -7,6 +7,7 @@ import { isAdminEmail, requireAdminSession } from "@/modules/admin/authorization
 
 export async function enqueueOutpostDeliveryCheck() {
   const { user } = await requireAdminSession();
+  if (readEnv("EMAIL_PROVIDER")?.toLowerCase() === "outpost-server") throw new Error("Embedded delivery checks are disabled");
   const mode = readEnv("OUTPOST_ENCRYPTION_MODE");
   const keyId = readEnv("OUTPOST_ML_KEM_KEY_ID");
   if (
