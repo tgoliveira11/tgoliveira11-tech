@@ -9,12 +9,30 @@ export const PUBLIC_PROJECT_GROUPS = {
 
 type ProjectGroup = keyof typeof PUBLIC_PROJECT_GROUPS;
 
+type Reading = { title: string; url: string };
+
+export type McpServer = {
+  name: string;
+  registryName: string;
+  transport: "Streamable HTTP" | "Local stdio";
+  guide: string;
+  guideLabel: string;
+  description: string;
+  policy: string;
+  reading?: Reading;
+};
+
+export function registryUrl(server: McpServer) {
+  return `https://registry.modelcontextprotocol.io/v0.1/servers/${encodeURIComponent(server.registryName)}/versions/latest`;
+}
+
 export type OpenSourceProject = {
   id: string;
   name: string;
   url: string;
   featured?: boolean;
-  publisher?: { name: string; guide: string; description: string; policy: string };
+  mcpServers?: readonly McpServer[];
+  reading?: Reading;
   topic?: string;
   website?: string;
   documentation?: string;
@@ -33,6 +51,11 @@ export type OpenSourceProject = {
 const github = "https://github.com/tgoliveira11";
 const reviewedOn = "2026-12-11";
 
+const outpost = "https://outpost.tgoliveira11.tech";
+const zeroGuide = "https://github.com/tgoliveira11/zerocost-mcp/blob/main/docs/USAGE.md";
+const zeroDescription = "Compare cloud free tiers and estimate how much of a published quota your workload might use.";
+const zeroPolicy = "ZeroCost reports unknown eligibility when the available evidence is incomplete. Actual account balances and charges can differ.";
+
 const projects = [
   {
     id: "zerocost-mcp", name: "ZeroCost MCP", repository: "zerocost-mcp",
@@ -40,15 +63,20 @@ const projects = [
     featured: true,
     topic: "Cloud architecture",
     website: "https://zerocost.tgoliveira11.tech/",
-    documentation: "https://github.com/tgoliveira11/zerocost-mcp/blob/main/docs/USAGE.md",
+    documentation: zeroGuide,
+    mcpServers: [{
+      name: "ZeroCost MCP", registryName: "io.github.tgoliveira11/zerocost-mcp",
+      transport: "Streamable HTTP", guide: zeroGuide, guideLabel: "Documentation",
+      description: zeroDescription, policy: zeroPolicy,
+    }],
     interfaces: ["MCP", "REST", "CLI"],
     articles: [{
       slug: "why-zerocost-mcp-returns-63-and-still-says-unknown",
       title: "Why ZeroCost MCP Returns 63 and Still Says Unknown",
     }],
     readmeReviewedOn: "2026-12-18",
-    description: "Compare cloud free tiers and estimate how much of a published quota your workload might use.",
-    usage: "ZeroCost reports unknown eligibility when the available evidence is incomplete. Actual account balances and charges can differ.",
+    description: zeroDescription,
+    usage: zeroPolicy,
   },
   {
     id: "postforge", name: "PostForge", repository: "postforge",
@@ -58,19 +86,34 @@ const projects = [
     website: POSTFORGE_SITE_URL,
     readmeReviewedOn: "2026-12-18",
     description: "I built this site with PostForge. Try its Markdown editor and explore how articles move from draft to publication.",
-    publisher: {
+    mcpServers: [{
+      registryName: "io.github.tgoliveira11/postforge",
+      transport: "Streamable HTTP", guideLabel: "Publisher MCP guide",
       name: "PostForge Publisher MCP",
       guide: "/mcp/postforge-publisher",
       description: "Draft and revise Markdown articles, upload images, and choose categories and tags from an MCP client.",
       policy: "Request immediate or scheduled publication. An administrator approves requests by default.",
-    },
+    }],
     usage: "A Next.js template with search, authentication and editorial review.",
   },
   {
     id: "outpost", name: "Outpost", repository: "outpost",
     group: "foundations", license: "MIT", evidenceId: "ev-repo-outpost",
-    description: "Transactional messaging outbox for Next.js with durable storage, idempotent enqueueing, pluggable delivery providers, and lifecycle tracking.",
-    usage: "Used by this site's application stack.",
+    featured: true,
+    topic: "Transactional mail · TypeScript",
+    website: outpost + "/",
+    documentation: outpost + "/start",
+    readmeReviewedOn: "2026-12-19",
+    description: "Queue transactional mail alongside your business data in PostgreSQL and trace each message from submission to delivery.",
+    usage: "Run Outpost Standalone in a Node.js application or share a private Outpost Server (pre-release) across applications.",
+    reading: { title: "Choosing an Outpost deployment", url: outpost + "/blog/choosing-an-outpost-deployment" },
+    mcpServers: [{
+      name: "Outpost MCP", registryName: "io.github.tgoliveira11/outpost-mcp",
+      transport: "Local stdio", guide: outpost + "/agents", guideLabel: "MCP guide",
+      description: "Queue transactional mail for a verified project owner through a restricted Outpost Server project.",
+      policy: "Configure the host to require human approval for each send and keep credentials out of prompts.",
+      reading: { title: "How a local agent queues mail with approval", url: outpost + "/blog/local-agent-mail" },
+    }],
   },
   {
     id: "secure-auth-starter", name: "secure-auth", repository: "next-secure-auth-starter",
@@ -142,6 +185,10 @@ export const OPEN_SOURCE_PROJECTS: readonly OpenSourceProject[] = projects.map((
   liveMetadataChecked: true,
   readmeReviewedOn: project.readmeReviewedOn ?? reviewedOn,
 }));
+
+export const MCP_SERVERS = OPEN_SOURCE_PROJECTS.flatMap(project =>
+  (project.mcpServers ?? []).map(server => ({ project, server }))
+);
 
 type ExternalContribution = {
   url: string;

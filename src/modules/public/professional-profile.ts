@@ -9,14 +9,14 @@
  * facts change.
  */
 
-import { OPEN_SOURCE_PROJECTS, type OpenSourceProject } from "./open-source-portfolio";
+import { OPEN_SOURCE_PROJECTS, registryUrl, type OpenSourceProject } from "./open-source-portfolio";
 import { CANONICAL_ORIGIN, normalizePublicSiteOrigin } from "./site-origin";
 
 export { OPEN_SOURCE_PROJECTS } from "./open-source-portfolio";
 export { CANONICAL_ORIGIN as CONFIGURED_SITE_ORIGIN } from "./site-origin";
 export const PROFILE_JSON_PATH = "/profile.json";
 export const PROFESSIONAL_SCHEMA_VERSION = "1.0.0";
-export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-18";
+export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-19";
 
 const YEAR_MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
@@ -1032,7 +1032,18 @@ export function buildPublicProfileDocument(baseUrl: string) {
     education: PROFESSIONAL_PROFILE.education,
     certifications: PROFESSIONAL_PROFILE.certifications,
     languages: PROFESSIONAL_PROFILE.languages,
-    openSource: OPEN_SOURCE_PROJECTS,
+    openSource: OPEN_SOURCE_PROJECTS.map(project => {
+      if (!project.mcpServers) return project;
+      // Preserve the original Publisher field for profile clients.
+      const publisher = project.mcpServers.find(server => server.guide === "/mcp/postforge-publisher");
+      return {
+        ...project,
+        ...(publisher && { publisher }),
+        mcpServers: project.mcpServers.map(server => ({
+          ...server, guide: absolute(server.guide), registryUrl: registryUrl(server),
+        })),
+      };
+    }),
     evidence: PROFESSIONAL_EVIDENCE,
     resources: {
       about: absolute("/about"),
@@ -1108,17 +1119,21 @@ export function buildProfessionalPageJsonLd(page: ProfessionalPageKey, baseUrl: 
           name: project.name,
           codeRepository: project.url,
           ...(project.website && { url: project.website }),
-          ...(project.publisher && {
-            hasPart: {
+          ...(project.mcpServers?.length && {
+            hasPart: project.mcpServers.map(server => ({
               "@type": "SoftwareSourceCode",
-              name: project.publisher.name,
-              description: project.publisher.description,
-              url: origin + project.publisher.guide,
-            },
+              name: server.name,
+              description: server.description,
+              url: new URL(server.guide, origin).href,
+              identifier: server.registryName,
+              sameAs: registryUrl(server),
+              ...(server.reading && { subjectOf: { "@type": "BlogPosting", url: server.reading.url, headline: server.reading.title } }),
+            })),
           }),
-          ...((project.documentation || project.articles?.length) && {
+          ...((project.documentation || project.reading || project.articles?.length) && {
             subjectOf: [
               ...(project.documentation ? [{ "@type": "TechArticle", url: project.documentation }] : []),
+              ...(project.reading ? [{ "@type": "BlogPosting", url: project.reading.url, headline: project.reading.title }] : []),
               ...(project.articles ?? []).map(({ slug, title }) => ({
                 "@type": "BlogPosting", url: `${origin}/blog/${slug}`, headline: title,
               })),

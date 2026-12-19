@@ -5,7 +5,7 @@ import { Suspense, useCallback, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
 import { isValidSlug } from "@/modules/posts/slug";
-import { OPEN_SOURCE_PROJECTS } from "@/modules/public/open-source-portfolio";
+import { OPEN_SOURCE_PROJECTS, registryUrl } from "@/modules/public/open-source-portfolio";
 import { parsePublicHttpUrl } from "@/modules/public/site-origin";
 
 type GtagArguments =
@@ -238,6 +238,9 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
     return;
   }
 
+  const mcpSource = window.location.pathname === "/open-source" && data.analyticsComponent === "open_source" &&
+    data.analyticsSource === "mcp_servers" ? "mcp_servers" : undefined;
+
   if (eventName === "publisher_guide_click" || eventName === "publisher_section_click") {
     const { origin, pathname } = window.location;
     const url = parsePublicHttpUrl(href);
@@ -249,7 +252,10 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
       const portfolio = component === "open_source" && (pathname === "/open-source" || pathname === "/");
       const footer = component === "site_footer" && publicAnalyticsPath(pathname);
       if (portfolio || footer) {
-        emitEvent(measurementId, eventName, { component, link_url: linkUrl });
+        emitEvent(measurementId, eventName, {
+          component, link_url: linkUrl, source: mcpSource,
+          ...(portfolio && { repository_id: "tgoliveira11/postforge", project_target: "mcp_guide" }),
+        });
       }
     } else if (component === "publisher_guide" && pathname === PUBLISHER_GUIDE) {
       const sectionId = controlledValue(url.hash.slice(1), PUBLISHER_SECTIONS);
@@ -275,8 +281,13 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
       if (project.id !== "postforge" || destination !== project.website || !publicAnalyticsPath(pathname)) return;
     } else if (component !== "open_source" || (!home && !portfolio && !article)) return;
 
+    const server = project.mcpServers?.find(item =>
+      destination === registryUrl(item) || destination === item.guide || destination === item.reading?.url);
     const target = destination === project.website ? "website"
+      : portfolio && server && destination === registryUrl(server) ? "registry"
+      : portfolio && (destination === project.reading?.url || destination === server?.reading?.url) ? "article"
       : portfolio && destination === project.documentation ? "documentation"
+      : (home || portfolio) && destination === server?.guide ? "mcp_guide"
       : !portfolio && destination === project.url ? "repository"
       : !article && url.origin === origin && articles.includes(url.pathname) ? "article"
       : undefined;
@@ -286,7 +297,9 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
         repository_id: new URL(project.url).pathname.slice(1),
         link_url: destination,
         project_target: target,
-        article_slug: target === "article" ? url.pathname.slice("/blog/".length) : undefined,
+        source: mcpSource,
+        mcp_name: server?.registryName,
+        article_slug: target === "article" && url.origin === origin ? url.pathname.slice("/blog/".length) : undefined,
       });
     }
     return;
@@ -300,6 +313,7 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
       emitEvent(measurementId, eventName, {
         component: "open_source",
         repository_id: repositoryId,
+        source: mcpSource,
         link_url: linkUrl,
       });
     }

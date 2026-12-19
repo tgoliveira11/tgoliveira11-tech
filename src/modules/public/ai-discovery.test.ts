@@ -72,6 +72,9 @@ describe("AI discovery helpers", () => {
     expect(text).toContain("https://example.com/experience");
     expect(text).toContain("https://example.com/profile.json");
     expect(text).toContain("Engineering Lead - AI Platforms & Agentic Systems");
+    expect(text).toContain("https://example.com/mcp/postforge-publisher");
+    expect(text).toContain("https://outpost.tgoliveira11.tech/agents");
+    expect(text.match(/MCP Registry/g)).toHaveLength(3);
     expect(text).not.toContain("gmail");
     expect(text).toContain("AI Engineering");
     expect(text).toContain("measurement");
@@ -89,6 +92,9 @@ describe("AI discovery helpers", () => {
     expect(text).toContain("URL: https://example.com/blog/measuring-ai-platforms");
     expect(text).toContain("## Measurement");
     expect(text).toContain("TELUS enterprise conversational and agentic AI");
+    expect(text).toContain("https://example.com/mcp/postforge-publisher");
+    expect(text).toContain("https://outpost.tgoliveira11.tech/agents");
+    expect(text.match(/MCP Registry/g)).toHaveLength(3);
     expect(text).not.toContain("gmail");
     expect(text).toContain("Use product and reliability signals together.");
   });

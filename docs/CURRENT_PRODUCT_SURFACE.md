@@ -33,7 +33,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/projects` | shipped | Self-reported case studies with a chronological on-page index, including the GOL aircraft maintenance data platform |
 | `/resume` | shipped | Public HTML résumé. PDF download is not published |
 | `/recruiters` | shipped | Current role, role interests, languages, remote eligibility, and a 27-minute booking link |
-| `/open-source` | shipped | Curated public projects grouped by purpose, with ZeroCost MCP and PostForge Publisher MCP at `#mcp-servers`. The homepage features ZeroCost and [PostForge](https://postforge.tgoliveira11.tech/). The Publisher links to the [tool guide](https://www.tgoliveira11.tech/mcp/postforge-publisher) and shares the PostForge repository. |
+| `/open-source` | shipped | Curated public projects grouped by purpose, with ZeroCost, PostForge Publisher and Outpost at `#mcp-servers`. Each card links to its official registry record and guide. The homepage features ZeroCost, [PostForge](https://postforge.tgoliveira11.tech/) and [Outpost](https://outpost.tgoliveira11.tech/). The Publisher links to the [tool guide](https://www.tgoliveira11.tech/mcp/postforge-publisher) and shares the PostForge repository. |
 | `/contact` | shipped | LinkedIn and GitHub. No form and no published email |
 | `/profile.json` | shipped | Public JSON profile, GET only |
 | `/opengraph-image` | shipped | Default branded social preview image |

@@ -130,6 +130,23 @@ describe("Google Analytics public wiring", () => {
     })]]);
   });
 
+  it("attributes registry and Outpost links only on the curated surfaces", () => {
+    const { browser, events } = stubBrowser("https://example.test/open-source", "");
+    const data = { analyticsEvent: "project_link_click", analyticsComponent: "open_source", projectId: "outpost" };
+    const registry = "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tgoliveira11%2Foutpost-mcp/versions/latest";
+    const site = "https://outpost.tgoliveira11.tech";
+    trackGoogleAnalyticsClick(measurementId, registry + "?private#private", data);
+    trackGoogleAnalyticsClick(measurementId, registry.replace("outpost-mcp", "postforge"), data);
+    trackGoogleAnalyticsClick(measurementId, site + "/blog/local-agent-mail", data);
+    trackGoogleAnalyticsClick(measurementId, site + "/blog/unlisted", data);
+    browser.location = new URL("https://example.test/");
+    trackGoogleAnalyticsClick(measurementId, site + "/agents", data);
+    trackGoogleAnalyticsClick(measurementId, registry, data);
+    expect(events().map(([, , fields]) => fields.project_target)).toEqual(["registry", "article", "mcp_guide"]);
+    expect(events()[0][2]).toMatchObject({ link_url: registry, repository_id: "tgoliveira11/outpost" });
+    expect(JSON.stringify(events())).not.toContain("private");
+  });
+
   it("limits Publisher events to public entry points and known guide sections", () => {
     const { browser, events } = stubBrowser("https://example.test/open-source", "");
     const guide = "https://example.test/mcp/postforge-publisher";
