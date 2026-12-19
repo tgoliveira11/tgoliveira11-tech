@@ -1,3 +1,4 @@
+import { MCP_SERVERS, registryUrl } from "./open-source-portfolio";
 import { normalizePublicSiteOrigin } from "./site-origin";
 import { CURRENT_ROLE, PROFILE_JSON_PATH, PROFESSIONAL_PAGES, PROFESSIONAL_PROFILE, PROFESSIONAL_PROJECTS, PUBLIC_IDENTITY_FACTS } from "./professional-profile";
 import type { BlogConfig } from "./blog-config";
@@ -59,6 +60,13 @@ function renderPublicPages(config: BlogConfig): string {
   ].join("\n");
 }
 
+function renderMcpServers(config: BlogConfig): string {
+  return MCP_SERVERS.map(({ server }) => {
+    const guide = new URL(server.guide, baseUrl(config)).href;
+    return `- [${server.name}](${guide}) (${server.transport}) — ${server.description} ${server.policy} [MCP Registry](${registryUrl(server)})`;
+  }).join("\n");
+}
+
 function renderArticleIndex(config: BlogConfig, posts: PublicPostBundle[]): string {
   if (posts.length === 0) {
     return "- No published articles yet.";
@@ -117,6 +125,10 @@ This file is a concise, AI-readable map of the public content on ${baseUrl(sourc
 
 ${renderPublicPages(source.config)}
 
+## MCP Servers
+
+${renderMcpServers(source.config)}
+
 ## Editorial Categories
 
 ${renderTaxonomy(source.config, "categories", source.categories)}
@@ -170,6 +182,10 @@ ${intro}
 ## Public Pages
 
 ${renderPublicPages(source.config)}
+
+## MCP Servers
+
+${renderMcpServers(source.config)}
 
 ## Case studies
 

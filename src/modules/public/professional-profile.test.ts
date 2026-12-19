@@ -172,12 +172,19 @@ describe("professional profile canon", () => {
     const origin = "https://example.com";
     const website = "https://postforge.tgoliveira11.tech/";
     const { openSource } = buildPublicProfileDocument(origin);
+    expect(new Set(openSource.map(project => project.url)).size).toBe(openSource.length);
+    expect(openSource.find(project => project.id === "outpost")).toMatchObject({
+      mcpServers: [expect.objectContaining({
+        guide: "https://outpost.tgoliveira11.tech/agents",
+        registryUrl: "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tgoliveira11%2Foutpost-mcp/versions/latest",
+      })],
+    });
     expect(openSource.filter((project) => project.url === "https://github.com/tgoliveira11/postforge")).toHaveLength(1);
     const list = buildProfessionalPageJsonLd("openSource", origin).find((node) => node["@type"] === "ItemList");
     expect(list?.itemListElement).toContainEqual(expect.objectContaining({
       item: expect.objectContaining({
         name: "PostForge", url: website,
-        hasPart: expect.objectContaining({ name: "PostForge Publisher MCP", url: origin + "/mcp/postforge-publisher" }),
+        hasPart: [expect.objectContaining({ name: "PostForge Publisher MCP", url: origin + "/mcp/postforge-publisher" })],
       }),
     }));
   });

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { publicPostPath } from "@/modules/posts/slug";
-import { OPEN_SOURCE_PROJECTS, type OpenSourceProject } from "@/modules/public/open-source-portfolio";
+import { MCP_SERVERS, OPEN_SOURCE_PROJECTS, registryUrl, type McpServer, type OpenSourceProject } from "@/modules/public/open-source-portfolio";
 
 type Surface = "home" | "portfolio" | "article";
 
@@ -11,9 +11,10 @@ export function ProjectLinks({ project, surface }: { project: OpenSourceProject;
     { url: project.website, label: `Explore ${project.name}` },
     { url: !portfolio || project.website ? project.url : undefined, label: "GitHub" },
     { url: portfolio ? project.documentation : undefined, label: "Documentation" },
+    { url: portfolio ? project.reading?.url : undefined, label: project.reading?.title },
   ].filter((link) => link.url);
-  const publisher = surface === "home" && project.publisher;
-  if (!publisher && !links.length && !articles.length) return null;
+  const guides = surface === "home" && project.group !== "mcp-servers" ? project.mcpServers ?? [] : [];
+  if (!guides.length && !links.length && !articles.length) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-x-5">
@@ -24,7 +25,7 @@ export function ProjectLinks({ project, surface }: { project: OpenSourceProject;
           {label}<span aria-hidden="true">↗</span>
         </a>
       ))}
-      {publisher && <PublisherLink guide={publisher.guide} />}
+      {guides.map(server => <GuideLink key={server.registryName} project={project} server={server} />)}
       {articles.map(({ slug, title }) => (
         <Link key={slug} href={publicPostPath(slug)} className="editorial-text-link"
           data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
@@ -36,12 +37,70 @@ export function ProjectLinks({ project, surface }: { project: OpenSourceProject;
   );
 }
 
-export function PublisherLink({ guide }: { guide: string }) {
+function GuideLink({ project, server, card = false }: { project: OpenSourceProject; server: McpServer; card?: boolean }) {
+  const source = card ? "mcp_servers" : undefined;
+  if (server.guide === "/mcp/postforge-publisher") {
+    return (
+      <Link href={server.guide} className="editorial-text-link"
+        data-analytics-source={source} data-analytics-event="publisher_guide_click" data-analytics-component="open_source">
+        {server.guideLabel}<span aria-hidden="true">→</span>
+      </Link>
+    );
+  }
   return (
-    <Link href={guide} className="editorial-text-link"
-      data-analytics-event="publisher_guide_click" data-analytics-component="open_source">
-      Publisher MCP guide<span aria-hidden="true">→</span>
-    </Link>
+    <a data-analytics-source={source} href={server.guide} className="editorial-text-link"
+      data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
+      {server.guideLabel}<span aria-hidden="true">↗</span>
+    </a>
+  );
+}
+
+export function McpCards() {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {MCP_SERVERS.map(({ project, server }) => (
+        <li key={server.registryName} className="flex min-w-0 flex-col gap-3 rounded-lg border border-[var(--border)] bg-[var(--card)] p-5">
+          <div>
+            <h3 className="text-lg font-semibold">{server.name}</h3>
+            <p className="text-sm text-[var(--muted)]">{[project.license, server.transport].filter(Boolean).join(" · ")}</p>
+          </div>
+          <p>{server.description}</p>
+          <p className="text-sm text-[var(--muted)]">{server.policy}</p>
+          <div className="mt-auto">
+            <div className="flex flex-wrap gap-x-4">
+              {project.website && <a href={project.website} className="editorial-text-link"
+                data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source"
+                data-project-id={project.id}>
+                Explore {project.name}<span aria-hidden="true">↗</span>
+              </a>}
+              <GuideLink card project={project} server={server} />
+              <a href={registryUrl(server)} className="editorial-text-link"
+                aria-label={server.name + " on MCP Registry"}
+                data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
+                MCP Registry<span aria-hidden="true">↗</span>
+              </a>
+              {project.group === "mcp-servers" && <a href={project.url} className="editorial-text-link"
+                data-analytics-source="mcp_servers" data-analytics-event="github_cta_click" data-analytics-component="open_source">
+                GitHub<span aria-hidden="true">↗</span>
+              </a>}
+            </div>
+            {project.articles?.map(({ slug, title }) => (
+              <Link key={slug} href={publicPostPath(slug)} className="editorial-text-link"
+                data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
+                {title}<span aria-hidden="true">→</span>
+              </Link>
+            ))}
+            {server.reading && <a href={server.reading.url} className="editorial-text-link"
+              data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
+              {server.reading.title}<span aria-hidden="true">↗</span>
+            </a>}
+          </div>
+          <p className="border-t border-[var(--border)] pt-3 text-xs text-[var(--muted)]">
+            Reviewed <time dateTime={project.readmeReviewedOn}>{project.readmeReviewedOn}</time>
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }
 

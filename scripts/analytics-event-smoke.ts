@@ -11,6 +11,7 @@ async function main() {
   assert(fixture.allowedHosts.includes(base.hostname), "Use a loopback preview");
 
   const guide = "/mcp/postforge-publisher";
+  const registryProjects = new Set<string>();
   const guideSources = new Set<string>();
   const sections = new Set<string>();
   const routes = [...fixture.htmlPages, guide, ...fixture.seeded.listingPaths, fixture.seeded.articlePath];
@@ -75,7 +76,14 @@ async function main() {
       }
       if (name === "project_link_click") {
         assert(fields.repository_id);
-        assert(["website", "documentation", "article", "repository"].includes(String(fields.project_target)));
+        if (fields.project_target === "registry") {
+          assert.equal(route, "/open-source");
+          assert.equal(fields.source, "mcp_servers");
+          assert.equal(destination.hostname, "registry.modelcontextprotocol.io");
+          assert.equal(decodeURIComponent(destination.pathname.split("/")[3]), fields.mcp_name);
+          registryProjects.add(String(fields.repository_id));
+        }
+        assert(["website", "documentation", "article", "repository", "mcp_guide", "registry"].includes(String(fields.project_target)));
       }
       if (name === "case_study_index_click") {
         assert.equal(fields.case_study_id, destination.hash.slice(1));
@@ -92,6 +100,9 @@ async function main() {
     }
   }
 
+  for (const repository of ["outpost", "postforge", "zerocost-mcp"]) {
+    assert(registryProjects.has("tgoliveira11/" + repository), repository);
+  }
   assert.deepEqual([...guideSources].sort(), ["open_source", "site_footer"]);
   assert.deepEqual([...sections].sort(), Array.from({ length: 7 }, (_, i) => "section-" + (i + 1)));
   assert.deepEqual([...tested].sort(), [

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Feature Outpost and its local MCP, link all three MCP Registry entries and expose their guides in the public profile and AI discovery files. Track portfolio destinations and provide a separate registry check for editorial review.
+
 - Exclude embedded delivery from hosted central builds and bind account links to their Secure Auth token digest.
 
 - Add opt-in Outpost Server delivery and an admin-only canary for account email. See [migration](docs/central-mail.md).

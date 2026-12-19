@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ProjectLinks, PublisherLink } from "./open-source-project";
+import { McpCards, ProjectLinks } from "./open-source-project";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import {
   CURRENT_ROLE,
@@ -388,7 +388,7 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
           {group === "mcp-servers" && (
             <p>Model Context Protocol servers that give AI agents access to specialized tools and structured data.</p>
           )}
-          <ul className="grid gap-4 sm:grid-cols-2 [&>li:only-child]:col-span-full">
+          {group === "mcp-servers" ? <McpCards /> : <ul className="grid gap-4 sm:grid-cols-2 [&>li:only-child]:col-span-full">
             {OPEN_SOURCE_PROJECTS.filter((project) => project.group === group).map((project) => (
               <li key={project.id} className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--card)] p-4">
                 <h3 className="text-lg font-semibold">
@@ -413,16 +413,7 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
                 <ProjectLinks project={project} surface="portfolio" />
               </li>
             ))}
-            {group === "mcp-servers" && OPEN_SOURCE_PROJECTS.map(({ id, publisher, license }) => publisher && (
-              <li key={id} className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--card)] p-4">
-                <h3 className="text-lg font-semibold">{publisher.name}</h3>
-                <p className="text-sm text-[var(--muted)]">{license} · MCP · Markdown</p>
-                <p>{publisher.description}</p>
-                <p className="text-sm text-[var(--muted)]">{publisher.policy}</p>
-                <PublisherLink guide={publisher.guide} />
-              </li>
-            ))}
-          </ul>
+          </ul>}
         </section>
       ))}
       <section aria-labelledby="external-contributions-heading" className="space-y-4">

@@ -27,7 +27,9 @@ describe("professional pages server html", () => {
   it("connects the homepage, portfolio and matching article only", () => {
     const slug = "why-zerocost-mcp-returns-63-and-still-says-unknown";
     const home = load(renderToStaticMarkup(<FeaturedOpenSource />));
-    expect(home("h3").toArray().map((el) => home(el).text())).toEqual(["ZeroCost MCP", "PostForge"]);
+    expect(home('a[href="https://outpost.tgoliveira11.tech/"]')).toHaveLength(1);
+    expect(home('a[href="https://outpost.tgoliveira11.tech/agents"]')).toHaveLength(1);
+    expect(home("h3").toArray().map((el) => home(el).text())).toEqual(["ZeroCost MCP", "PostForge", "Outpost"]);
     expect(home('a[href="https://postforge.tgoliveira11.tech/"]')).toHaveLength(1);
     expect(home('a[href="/mcp/postforge-publisher"]')).toHaveLength(1);
     expect(home(`a[href="/blog/${slug}"]`)).toHaveLength(1);
@@ -42,6 +44,21 @@ describe("professional pages server html", () => {
 
   it("leads the MCP servers group with a single attributed ZeroCost repository link", () => {
     const $ = load(renderToStaticMarkup(<ProfessionalPageBody page="openSource" baseUrl="https://example.com" />));
+    expect($("#mcp-servers h3").toArray().map(el => $(el).text())).toEqual([
+      "ZeroCost MCP", "PostForge Publisher MCP", "Outpost MCP",
+    ]);
+    const registry = $('#mcp-servers a[href^="https://registry.modelcontextprotocol.io/"]');
+    expect(registry.toArray().map(el => $(el).attr("href"))).toEqual(
+      ["zerocost-mcp", "postforge", "outpost-mcp"].map(name =>
+        "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tgoliveira11%2F" + name + "/versions/latest")
+    );
+    const outpost = "https://outpost.tgoliveira11.tech";
+    for (const path of ["/agents", "/blog/local-agent-mail"]) {
+      expect($('#mcp-servers a[href="' + outpost + path + '"]')).toHaveLength(1);
+    }
+    for (const path of ["/start", "/blog/choosing-an-outpost-deployment"]) {
+      expect($('#foundations a[href="' + outpost + path + '"]')).toHaveLength(1);
+    }
     expect($("#mcp-servers")).toHaveLength(1);
     const publisher = $('#mcp-servers li').filter((_, el) => $(el).find("h3").text() === "PostForge Publisher MCP");
     expect(publisher.find('a[href="/mcp/postforge-publisher"]').attr("data-analytics-event")).toBe("publisher_guide_click");

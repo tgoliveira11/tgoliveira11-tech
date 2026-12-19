@@ -6,18 +6,25 @@ data and does not depend on live GitHub access at runtime.
 
 ## Adding an MCP server
 
-Add a project to the `mcp-servers` group in display order. Use the GitHub
-repository name for `repository` and the canonical project URL for `website`
-(include the trailing slash for a bare origin). Supply `documentation`,
-`interfaces`, `topic` and `articles` where available. Each article needs its
-published slug and English title. Update both when a post is renamed.
+Keep one project per repository in the curated list. Use the `mcp-servers`
+group for a standalone MCP project and keep platforms in their existing group.
+Add one entry per server to the project's `mcpServers` array. Include its
+registry name, transport, guide URL and label, description and operating policy.
+An optional `reading` link points to an external technical article. Use
+`articles` for local slugs that should also display a related project panel.
 
-The portfolio, project structured data and related article panels use this
-entry. The homepage shows entries with `featured: true` in portfolio order.
-PostForge includes a `publisher` object so its MCP appears alongside standalone
-servers while the profile and structured data count the repository once. With no selection the section is omitted.
-Check the links in both directions and verify `/open-source#mcp-servers`
-at narrow and wide widths. See [analytics events](analytics-events.md).
+The homepage shows every featured project in list order. The portfolio
+renders a card per server and links directly to the official registry's
+latest JSON record. The public profile and JSON-LD group servers by
+repository. Both AI discovery files expose guides and registry links.
+
+Run `npm run portfolio:registry` during each portfolio review. The command
+checks for unique registry names, active latest entries, matching repositories
+and the advertised transports. Investigate a failure before changing a link.
+Registry access is separate from page rendering, builds and offline tests.
+The local Outpost package uses stdio. Its host must request human approval
+for each send. The registry entry for PostForge describes its showcase
+installation, whose credentials are independent from this site's guide.
 
 ## Portfolio navigation
 
