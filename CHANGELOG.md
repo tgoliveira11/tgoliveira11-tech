@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Exclude embedded delivery from hosted central builds and bind account links to their Secure Auth token digest.
+
 - Add opt-in Outpost Server delivery and an admin-only canary for account email. See [migration](docs/central-mail.md).
 
 ### Added
