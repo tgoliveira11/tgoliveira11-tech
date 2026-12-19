@@ -1,7 +1,7 @@
 import { PROFESSIONAL_PAGES } from "@/modules/public/professional-profile";
 import Link from "next/link";
 import type { BlogConfig } from "@/modules/public/blog-config";
-import { POSTFORGE_REPO_URL } from "@/modules/public/postforge-meta";
+import { POSTFORGE_SITE_URL } from "@/modules/public/postforge-meta";
 import {
   getPublicSiteTitle,
   PUBLIC_SITE_CONFIG,
@@ -132,10 +132,13 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
           <p className="text-xs sm:text-sm">
             Powered by{" "}
             <a
-              href={POSTFORGE_REPO_URL}
+              href={POSTFORGE_SITE_URL}
+              data-analytics-event="project_link_click"
+              data-analytics-component="site_footer"
+              data-project-id="postforge"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[var(--foreground)] hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+              className="text-[var(--foreground)] underline-offset-4 hover:underline focus-visible:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
             >
               PostForge
             </a>

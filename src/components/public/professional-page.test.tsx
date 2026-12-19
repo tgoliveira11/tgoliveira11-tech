@@ -134,6 +134,18 @@ describe("professional pages server html", () => {
     expect(closing('a[target="_blank"]')).toHaveLength(2);
   });
 
+  it("links only the PostForge name in the footer credit to the project website", () => {
+    const $ = load(renderToStaticMarkup(<SiteFooter config={config} />));
+    const credit = $('footer p:contains("Powered by")');
+    const link = credit.find("a");
+    expect(link).toHaveLength(1);
+    expect(link.text().trim()).toBe("PostForge");
+    expect(link.attr("href")).toBe("https://postforge.tgoliveira11.tech/");
+    expect(link.attr("data-analytics-component")).toBe("site_footer");
+    expect(link.attr("data-analytics-event")).toBe("project_link_click");
+    expect(link.attr("data-project-id")).toBe("postforge");
+  });
+
   it("assigns exactly one recruiter event to each entry link", () => {
     const placements = [
       [renderToStaticMarkup(<HomeHero primaryPostsHref="/blog" />), "home_hero"],

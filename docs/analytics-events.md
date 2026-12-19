@@ -41,7 +41,7 @@ navigation only. They do not indicate tool usage, article submission or publicat
 | `professional_nav_click` | Professional navigation in the hero, footer, professional pages, or article context | `component`, `link_url` |
 | `recruiter_booking_click` | Recruiters page booking CTA | `component` (`professional_contact`), `source` (`recruiter_top`), page context. The calendar URL is omitted. |
 | `recruiter_cta_click` | “For recruiters” links in the hero, navigation, footer, professional pages, and article context | `component`, `link_url` |
-| `project_link_click` | Curated website, documentation and article links, plus repository links from home and related articles | `component`, `repository_id`, `link_url`, `project_target` |
+| `project_link_click` | Curated portfolio links (`open_source`) and the PostForge website credit in the public footer (`site_footer`) | `component`, `repository_id`, `link_url`, `project_target` |
 | `github_cta_click` | GitHub CTA in About, footer, professional contact, or Open source | `component`, `link_url`; `repository_id` on owned project links on Open source |
 | `article_cta_click` | Article LinkedIn CTA | `component`, `link_url` |
 | `article_author_about_click` | Article author-box About link | `component`, `link_url` |
