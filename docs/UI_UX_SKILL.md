@@ -281,6 +281,10 @@ PublicLayout
 
 ### Public theme
 
+- Scope the portfolio palette to `.public-site` in `src/app/(public)/editorial.css`. Use primary with on-primary for filled buttons and the ring token for focus. Leave admin and account themes independent.
+- Exercise Projects in touch-enabled WebKit and Chromium. Open each destination from the top and after scrolling. A blur with no next focus target can precede a tap on WebKit. Close on outside interaction, link activation or Escape.
+
+
 - Visitors can toggle light/dark via the header theme control by default
 - Keep the public theme control visible on mobile and desktop.
 - `PUBLIC_SITE_THEME=light` or `PUBLIC_SITE_THEME=dark` sets the public default until a visitor chooses a theme.

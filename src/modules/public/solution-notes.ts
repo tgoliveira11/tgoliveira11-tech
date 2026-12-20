@@ -8,6 +8,7 @@ export type Solution = {
   decision: string;
   check: string;
   preview?: string;
+  illustrationAlt?: string;
 };
 
 // Verification prompts are reproducible review steps, not claims about test coverage.
@@ -41,18 +42,21 @@ const notes: Record<string, Solution> = {
     preview: "SelahKeep public introduction and vault privacy features",
   },
   "secure-auth-starter": {
+    illustrationAlt: "A key inside a shield represents account authentication.",
     kind: "Library", skill: "Security", maturity: "Experimental",
     problem: "How can multiple applications share account flows?",
     decision: "Separate the PostgreSQL-backed authentication package from its example consumer.",
     check: "Compare sign-in and sign-out in the sample consumer. Each deployment needs its own session configuration.",
   },
   "vault-core": {
+    illustrationAlt: "A vault door with a central locking wheel.",
     kind: "Library", skill: "Security", maturity: "Published source",
     problem: "How can vault applications reuse recovery logic without coupling it to a UI?",
     decision: "Keep key envelopes independent of the optional React session helpers.",
     check: "Review the recovery examples with disposable data. The integrating application owns storage and session policy.",
   },
   "professional-site": {
+    illustrationAlt: "A portfolio page with a portrait beside the introduction.",
     kind: "Application", skill: "Platforms", maturity: "Operational",
     problem: "How can readers and automated clients discover the same professional evidence?",
     decision: "Generate the public profile and rendered pages from shared data.",
@@ -65,30 +69,35 @@ const notes: Record<string, Solution> = {
     check: "Follow an attendance request across service boundaries. The sample introduces multiple deployment units.",
   },
   cashflow: {
+    illustrationAlt: "Daily balances shown as a bar chart with a trend line.",
     kind: "Application", skill: "Architecture", maturity: "Published source",
     problem: "How can daily balances be traced to individual transactions?",
     decision: "Combine MVC and REST with Entity Framework Core persistence.",
     check: "Compare sample debits and credits with a daily report. The example does not cover every reconciliation policy.",
   },
   "aef-scope-verifier": {
+    illustrationAlt: "A Git branch enters a checked change boundary.",
     kind: "Tool", skill: "Delivery", maturity: "Experimental",
     problem: "How can a reviewer check the scope of a Git change?",
     decision: "Compare committed evidence with independently supplied trust pins.",
     check: "Repeat the documented Python examples. Confidence depends on how the reference pins were obtained.",
   },
   "wallet-address-import": {
+    illustrationAlt: "Two wallet address sources converge for review.",
     kind: "Library", skill: "Security", maturity: "Published source",
     problem: "How can a browser import addresses without requesting signing rights?",
     decision: "Use read-only discovery and address validation across supported networks.",
     check: "Try the documented samples with test addresses. Address discovery does not prove ownership.",
   },
   "horizontal-carousel": {
+    illustrationAlt: "A highlighted slide between two navigation arrows.",
     kind: "Library", skill: "Interface design", maturity: "Published source",
     problem: "How can one React component serve both pointer and button navigation?",
     decision: "Expose arrows and drag gestures in a reusable horizontal layout.",
     check: "Compare button and drag navigation at narrow widths. Host styles affect card sizing.",
   },
   netscanner: {
+    illustrationAlt: "A radar sweep highlights devices on a local network.",
     kind: "Tool", skill: "Architecture", maturity: "Published source",
     problem: "How can administrators recognize devices on a local network?",
     decision: "Combine inventory and classification in a live dashboard.",

@@ -11,7 +11,10 @@ type ProjectGroup = keyof typeof PUBLIC_PROJECT_GROUPS;
 
 type Reading = { title: string; url: string };
 
+export type CardIllustration = { file: string; alt: string };
+
 export type McpServer = {
+  illustration?: CardIllustration;
   name: string;
   registryName: string;
   transport: "Streamable HTTP" | "Local stdio";
@@ -90,6 +93,7 @@ const projects = [
       registryName: "io.github.tgoliveira11/postforge",
       transport: "Streamable HTTP", guideLabel: "Publisher MCP guide",
       name: "PostForge Publisher MCP",
+      illustration: { file: "postforge-publisher", alt: "A pencil revises a manuscript before publication." },
       guide: "/mcp/postforge-publisher",
       description: "Draft and revise Markdown articles, upload images, and choose categories and tags from an MCP client.",
       policy: "Request immediate or scheduled publication. An administrator approves requests by default.",
@@ -108,6 +112,7 @@ const projects = [
     usage: "Run Outpost Standalone in a Node.js application or share a private Outpost Server (pre-release) across applications.",
     reading: { title: "Choosing an Outpost deployment", url: outpost + "/blog/choosing-an-outpost-deployment" },
     mcpServers: [{
+      illustration: { file: "outpost-server", alt: "An envelope with a delivery check mark." },
       name: "Outpost MCP", registryName: "io.github.tgoliveira11/outpost-mcp",
       transport: "Local stdio", guide: outpost + "/agents", guideLabel: "MCP guide",
       description: "Queue transactional mail for a verified project owner through a restricted Outpost Server project.",
@@ -193,6 +198,7 @@ export const MCP_SERVERS = OPEN_SOURCE_PROJECTS.flatMap(project =>
 );
 
 type ExternalContribution = {
+  illustration: CardIllustration;
   url: string;
   repository: string;
   title: string;
@@ -204,6 +210,7 @@ export const EXTERNAL_OPEN_SOURCE_CONTRIBUTIONS: readonly ExternalContribution[]
   url: "https://github.com/monemarcal/codequeen/commit/2e73c59a0754f21f142627d86621829775669bc8",
   repository: "monemarcal/codequeen",
   title: "CodeQueen repository synchronization",
+  illustration: { file: "codequeen", alt: "Two repositories exchanging updates." },
   status: "accepted",
   description: "I contributed Python and GitHub Actions workflows to synchronize branches, tags and linked records between CodeQueen repositories.",
 }];

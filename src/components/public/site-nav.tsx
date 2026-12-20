@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 const projects = [
   { href: "/portfolio", label: "All projects" },
@@ -18,6 +18,21 @@ export function SiteNav({ children }: { children?: ReactNode }) {
   function close() {
     if (menu.current) menu.current.open = false;
   }
+
+  useEffect(() => {
+    // WebKit can blur the summary before dispatching a tap to a link.
+    // Dismiss only when the new interaction is known to be outside.
+    function dismissOutside(event: Event) {
+      const panel = menu.current;
+      if (panel?.open && !event.composedPath().includes(panel)) panel.open = false;
+    }
+    document.addEventListener("pointerdown", dismissOutside, true);
+    document.addEventListener("focusin", dismissOutside, true);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside, true);
+      document.removeEventListener("focusin", dismissOutside, true);
+    };
+  }, []);
 
   function link(href: string, label: string) {
     return <Link href={href} aria-current={pathname === href ? "page" : pathname.startsWith(href + "/") ? "location" : undefined}
@@ -37,9 +52,7 @@ export function SiteNav({ children }: { children?: ReactNode }) {
           <li>{link("/experience", "Experience")}</li>
           <li>{link("/projects", "Case Studies")}</li>
           <li className="editorial-nav-more">
-            <details data-current={inProjects || undefined} ref={menu} onBlur={event => {
-              if (!event.currentTarget.contains(event.relatedTarget)) close();
-            }}>
+            <details data-current={inProjects || undefined} ref={menu}>
               <summary>Projects <span aria-hidden="true">⌄</span></summary>
               <ul className="editorial-nav-dropdown">
                 {projects.map(({ href, label }) => <li key={href}>{link(href, label)}</li>)}

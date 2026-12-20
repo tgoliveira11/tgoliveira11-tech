@@ -49,10 +49,10 @@ export function SearchForm({
         type="submit"
         className={
           isHeader
-            ? "shrink-0 rounded-md bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-[var(--background)] transition hover:bg-[var(--primary-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+            ? "shrink-0 rounded-md bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-[var(--on-primary)] transition hover:bg-[var(--primary-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
             : isHero
-              ? "min-h-11 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-medium text-[var(--background)] transition hover:bg-[var(--primary-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] sm:shrink-0"
-              : "min-h-11 rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--background)] hover:bg-[var(--primary-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+              ? "min-h-11 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-medium text-[var(--on-primary)] transition hover:bg-[var(--primary-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] sm:shrink-0"
+              : "min-h-11 rounded-md bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--on-primary)] hover:bg-[var(--primary-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
         }
       >
         {isHeader ? "Go" : "Search"}

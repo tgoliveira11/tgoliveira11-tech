@@ -142,12 +142,6 @@ body {
 }
 
 /* Public site surfaces — editorial, not admin-like */
-.public-site {
-  background:
-    radial-gradient(ellipse 90% 60% at 50% -10%, var(--accent-muted), transparent 55%),
-    var(--background);
-}
-
 .public-hero::before {
   content: "";
   position: absolute;

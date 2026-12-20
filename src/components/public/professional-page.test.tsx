@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { FeaturedOpenSource, RelatedProjects } from "./open-source-project";
 import { load } from "cheerio";
 import { describe, expect, it, vi } from "vitest";
@@ -24,6 +25,23 @@ const config: BlogConfig = {
 };
 
 describe("professional pages server html", () => {
+  it("gives every open source card a distinct local image with alternative text", () => {
+    const $ = load(renderToStaticMarkup(<ProfessionalPageBody page="openSource" baseUrl="https://example.com" />));
+    const cards = $("section > ul > li").has("h3");
+    expect(cards.length).toBeGreaterThanOrEqual(14);
+    const paths = new Set<string>();
+    for (const card of cards) {
+      const image = $(card).children("img");
+      expect(image).toHaveLength(1);
+      const path = image.attr("src") ?? "";
+      expect(path).toMatch(/^\/portfolio\/[a-z0-9-]+\.(svg|webp)$/);
+      expect(existsSync("public" + path)).toBe(true);
+      expect(image.attr("alt")?.trim()).toBeTruthy();
+      paths.add(path);
+    }
+    expect(paths.size).toBe(cards.length);
+  });
+
   it("places both controls in the same header actions row", () => {
     const nav = load(renderToStaticMarkup(<SiteNav><button>Theme</button></SiteNav>));
     expect(nav('.editorial-header-actions > button + a[href="/recruiters"]')).toHaveLength(1);
