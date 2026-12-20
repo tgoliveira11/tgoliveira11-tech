@@ -197,7 +197,7 @@ CI, manual releases and PostForge synchronization use Node.js 26.x LTS for proje
 | `AUTH_COOKIE_PREFIX` | `tgoliveira11-tech` |
 | Docker Postgres container | `tgoliveira11-tech-postgres` |
 | Footer priority links | LinkedIn, GitHub, RSS; no public email address or direct email action |
-| Mobile navigation | Public navigation keeps hiring paths and the theme control visible on mobile and desktop |
+| Mobile navigation | Theme and recruiter controls share one row. The mobile hero pairs a compact portrait with the current role. The Projects menu highlights its active section. |
 | Privacy-sensitive public feeds | `/rss.xml`, `/llms.txt`, and `/llms-full.txt` use `no-store` so content removals do not remain in shared caches |
 | Legacy URL redirects | `src/proxy.ts` + `src/lib/legacy-post-redirect.ts` |
 | Site rework reference project plan | `docs/github-reference-project-plan.md` |

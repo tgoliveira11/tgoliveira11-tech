@@ -5,6 +5,14 @@ import { CURRENT_ROLE, PROFESSIONAL_PROFILE } from "@/modules/public/professiona
 export function HomeHero() {
   return (
     <section className="editorial-hero" aria-labelledby="home-hero-heading">
+      <figure className="editorial-portrait">
+        <Image src="/images/about/thiago-oliveira.jpg" alt={`Portrait of ${PROFESSIONAL_PROFILE.name}`}
+          width={1122} height={1402} sizes="(max-width: 767px) 96px, 336px" preload />
+        <figcaption>
+          <strong>{CURRENT_ROLE.title}</strong>
+          <span>{CURRENT_ROLE.organization}</span>
+        </figcaption>
+      </figure>
       <div className="editorial-hero-copy">
         <h1 id="home-hero-heading" className="editorial-display editorial-home-title">
           Engineering leadership for enterprise AI and scalable technology platforms.
@@ -27,10 +35,6 @@ export function HomeHero() {
           </Link>
         </div>
       </div>
-      <figure className="editorial-portrait">
-        <Image src="/images/about/thiago-oliveira.jpg" alt={`Portrait of ${PROFESSIONAL_PROFILE.name}`}
-          width={1122} height={1402} sizes="(max-width: 767px) 240px, 336px" preload />
-      </figure>
     </section>
   );
 }

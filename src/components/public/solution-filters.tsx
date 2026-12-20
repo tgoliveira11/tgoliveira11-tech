@@ -15,11 +15,11 @@ export function SolutionFilters({ sections }: {
   const count = items.filter(matches).length;
   return (
     <div className="space-y-10">
-      <fieldset className="flex flex-wrap items-end gap-4">
+      <fieldset className="grid min-w-0 grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap sm:gap-4">
         <legend className="sr-only">Filter projects</legend>
         {keys.map(key => (
-          <label key={key} className="grid gap-1 text-sm font-medium">{facets[key]}
-            <select value={filters[key]} className="rounded-md border border-[var(--border)] bg-[var(--card)] p-2"
+          <label key={key} className="grid min-w-0 gap-1 text-sm font-medium max-[390px]:col-span-2 first-of-type:col-span-2">{facets[key]}
+            <select value={filters[key]} className="min-h-11 min-w-0 rounded-md border border-[var(--border)] bg-[var(--card)] p-2"
               onChange={e => setFilters({ ...filters, [key]: e.target.value })}>
               <option value="">All</option>
               {[...new Set(items.map(item => item[key]))].sort().map(value => <option key={value}>{value}</option>)}
@@ -28,7 +28,7 @@ export function SolutionFilters({ sections }: {
         ))}
         <button className="editorial-text-link" type="button"
           onClick={() => setFilters({ kind: "", skill: "", maturity: "" })}>Reset filters</button>
-        <span role="status" className="py-2 text-sm">{count ? `${count} results` : "No matches. Try another filter."}</span>
+        <span role="status" className="inline-flex min-h-11 items-center justify-end text-sm">{count ? `${count} results` : "No matches. Try another filter."}</span>
       </fieldset>
       {sections.map(({ id, name, items }) => {
         const visible = items.filter(matches);
