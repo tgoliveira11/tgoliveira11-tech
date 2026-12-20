@@ -24,6 +24,19 @@ const config: BlogConfig = {
 };
 
 describe("professional pages server html", () => {
+  it("places both controls in the same header actions row", () => {
+    const nav = load(renderToStaticMarkup(<SiteNav><button>Theme</button></SiteNav>));
+    expect(nav('.editorial-header-actions > button + a[href="/recruiters"]')).toHaveLength(1);
+  });
+
+  it("groups the responsive portrait with the current role and employer", () => {
+    const hero = load(renderToStaticMarkup(<HomeHero />));
+    expect(hero("figure img").attr("sizes")).toContain("96px");
+    expect(hero("figure figcaption").text()).toContain("TELUS Digital");
+    expect(hero("figure figcaption").text()).toContain("Engineering Lead");
+    expect(hero("figure + .editorial-hero-copy h1")).toHaveLength(1);
+  });
+
   it("connects the homepage, portfolio and matching article only", () => {
     const slug = "why-zerocost-mcp-returns-63-and-still-says-unknown";
     const home = load(renderToStaticMarkup(<FeaturedOpenSource />));

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Align public header controls and project filters, improve dark theme contrast and show the active project section. Pair the mobile portrait with the current role and retain the full vertical portrait on larger screens.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

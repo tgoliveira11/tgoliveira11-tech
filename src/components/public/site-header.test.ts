@@ -51,9 +51,9 @@ describe("site header admin convenience link", () => {
     expect(readSource("src/app/(public)/editorial.css")).toMatch(/\.public-main\s*\{\s*scroll-margin-block-start:/);
   });
 
-  it("offers a compact theme control on both mobile and desktop", () => {
+  it("shares one theme control across breakpoints", () => {
     const source = readSource("src/components/public/site-header.tsx");
 
-    expect(source.match(/<ThemeToggle compact \/>/g)).toHaveLength(2);
+    expect(source.match(/<ThemeToggle compact \/>/g)).toHaveLength(1);
   });
 });

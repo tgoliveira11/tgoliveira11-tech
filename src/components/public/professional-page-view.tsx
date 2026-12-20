@@ -344,7 +344,7 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
         </h1>
         <p className={recruiters ? "editorial-lead" : "text-[var(--muted)]"}>{details.description}</p>
         {recruiters && (
-          <div className="flex flex-wrap gap-3">
+          <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
             <a
               href="https://calendar.app.google/2A6jcwsf55462cQS9"
               target="_blank"
