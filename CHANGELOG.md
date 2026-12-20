@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-20
+
+### Changed
+
+- Unify project navigation, show all MCP servers and add compact category previews with complete collections and on-demand search.
+- Align page headings and contextual navigation across the public portfolio, career pages and Insights.
+
 ## [0.4.2] - 2026-12-20
 
 ### Changed
@@ -273,7 +280,7 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 - Local dev on port `3011`; Docker Postgres on host port `5434`.
 - Upstream sync from [tgoliveira11/postforge](https://github.com/tgoliveira11/postforge).
 
-[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.4.3...HEAD
 [0.1.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.2
@@ -289,3 +296,4 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 [0.4.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.0
 [0.4.1]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.1
 [0.4.2]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.2
+[0.4.3]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.3

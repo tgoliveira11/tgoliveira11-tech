@@ -7,7 +7,16 @@ export const PUBLIC_PROJECT_GROUPS = {
   tools: "Developer tools and components",
 } as const;
 
-type ProjectGroup = keyof typeof PUBLIC_PROJECT_GROUPS;
+export type ProjectGroup = keyof typeof PUBLIC_PROJECT_GROUPS;
+export const groupPath = (group: ProjectGroup) => "/portfolio/category/" + group;
+export const projectGroups = Object.keys(PUBLIC_PROJECT_GROUPS) as ProjectGroup[];
+export const categoryPaths = projectGroups.map(groupPath);
+export const projectNavigation = [
+  { href: "/portfolio", label: "Overview" },
+  { href: groupPath("mcp-servers"), label: "MCP Servers" },
+  { href: "/products", label: "Products" },
+  { href: "/open-source", label: "Open Source" },
+];
 
 type Reading = { title: string; url: string };
 

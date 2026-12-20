@@ -10,7 +10,7 @@ import { ProfessionalPageBody } from "@/components/public/professional-page-view
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteNav } from "@/components/public/site-nav";
 import type { BlogConfig } from "@/modules/public/blog-config";
-import { PROFESSIONAL_PAGES } from "@/modules/public/professional-profile";
+
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/experience" }));
 
@@ -142,9 +142,11 @@ describe("professional pages server html", () => {
     expect(openSource).toContain("Contributions to other projects");
     expect(openSource).toContain("secure-auth monorepo");
     expect(openSource).toContain("consumer-demo");
-    for (const page of Object.values(PROFESSIONAL_PAGES)) {
-      expect(experience).toContain(`href="${page.path}"`);
-    }
+    const profile = load(experience)('nav[aria-label="Professional profile"]');
+    expect(profile.find("a").toArray().map(link => link.attribs.href)).toEqual(["/experience", "/skills", "/resume", "/contact"]);
+    expect(profile.find('[aria-current="page"]').attr("href")).toBe("/experience");
+    expect(load(projects)('nav[aria-label="Professional profile"]')).toHaveLength(0);
+    expect(load(experience)('a[href="/recruiters"]')).toHaveLength(0);
   });
 
   it("indexes every case study in display order, with a unique keyboard-focusable destination", () => {
@@ -199,7 +201,6 @@ describe("professional pages server html", () => {
       [renderToStaticMarkup(<HomeHero />), "home_hero"],
       [renderToStaticMarkup(<SiteNav />), "site_nav"],
       [renderToStaticMarkup(<SiteFooter config={config} />), "site_footer"],
-      [renderToStaticMarkup(<ProfessionalPageBody page="experience" baseUrl={config.baseUrl} />), "professional_page"],
       [renderToStaticMarkup(<ProfessionalContextLinks categorySlug="engineering-leadership" />), "article_professional_context"],
     ];
 

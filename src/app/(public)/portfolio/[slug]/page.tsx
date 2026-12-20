@@ -1,3 +1,4 @@
+import { groupPath, PUBLIC_PROJECT_GROUPS } from "@/modules/public/open-source-portfolio";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicLayout } from "@/components/public/public-layout";
@@ -26,10 +27,10 @@ export default async function TechnicalDetails({ params }: Props) {
   return (
     <PublicLayout config={await getBlogConfig()}>
       <article className="mx-auto max-w-4xl [overflow-wrap:anywhere] space-y-8">
-        <nav aria-label="Breadcrumb"><Link href="/portfolio" className="editorial-text-link">Projects</Link> / {project.name}</nav>
+        <nav aria-label="Breadcrumb"><Link href="/portfolio" className="editorial-text-link">Projects</Link> / <Link href={groupPath(project.group)} className="editorial-text-link">{PUBLIC_PROJECT_GROUPS[project.group]}</Link> / {project.name}</nav>
         <header className="space-y-4">
           <p className="editorial-kicker">{info.kind} · {info.maturity} · {project.license ?? "Public source · no license identified"}</p>
-          <h1 className="editorial-display text-5xl">{project.name}</h1>
+          <h1 className="section-title">{project.name}</h1>
           <p className="text-xl">{info.problem}</p>
           <p>{project.description}</p>
           <ProjectLinks project={project} surface="details" />
@@ -52,7 +53,7 @@ export default async function TechnicalDetails({ params }: Props) {
           <section key={server.registryName} className="space-y-3">
             <h2 className="text-2xl font-semibold">{server.name}</h2>
             <p>{server.description} {server.policy}</p>
-            <Link className="editorial-text-link" href="/open-source#mcp-servers">MCP guides and registry →</Link>
+            <Link className="editorial-text-link" href={groupPath("mcp-servers")}>MCP guides and registry →</Link>
           </section>
         ))}
         <ProjectNav />

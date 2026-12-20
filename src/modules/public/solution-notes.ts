@@ -63,6 +63,7 @@ const notes: Record<string, Solution> = {
     check: "Compare the public profile with the catalogue. Private work can only be summarized.",
   },
   "workforce-management": {
+    illustrationAlt: "An attendance calendar with a checked shift.",
     kind: "Application", skill: "Architecture", maturity: "MVP",
     problem: "How can identity and attendance evolve independently?",
     decision: "Use a GraphQL gateway over services with separate databases.",

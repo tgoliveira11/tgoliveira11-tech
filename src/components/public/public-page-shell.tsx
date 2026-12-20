@@ -7,5 +7,5 @@ export function PublicPageShell({
   children: ReactNode;
   className?: string;
 }) {
-  return <div className={`space-y-10 ${className}`.trim()}>{children}</div>;
+  return <div className={`space-y-6 ${className}`.trim()}>{children}</div>;
 }

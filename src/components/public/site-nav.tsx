@@ -4,11 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef } from "react";
 
-const projects = [
-  { href: "/portfolio", label: "All projects" },
-  { href: "/products", label: "Products" },
-  { href: "/open-source", label: "Open Source" },
-];
+import { projectNavigation as projects } from "@/modules/public/open-source-portfolio";
 
 export function SiteNav({ children }: { children?: ReactNode }) {
   const pathname = usePathname();
@@ -35,7 +31,7 @@ export function SiteNav({ children }: { children?: ReactNode }) {
   }, []);
 
   function link(href: string, label: string) {
-    return <Link href={href} aria-current={pathname === href ? "page" : pathname.startsWith(href + "/") ? "location" : undefined}
+    return <Link href={href} aria-current={pathname === href ? "page" : href !== "/portfolio" && pathname.startsWith(href + "/") ? "location" : undefined}
       data-analytics-event="professional_nav_click" data-analytics-component="site_nav"
       onClick={close}>{label}</Link>;
   }

@@ -829,7 +829,7 @@ export const PROFESSIONAL_PAGES = {
   projects: { path: "/projects", label: "Case Studies", description: "Explore six decisions in engineering leadership, from enterprise AI and cloud architecture to mobility and payments." },
   resume: { path: "/resume", label: "Resume", description: "Résumé for Thiago Goulart de Oliveira, engineering and delivery leader." },
   recruiters: { path: "/recruiters", label: "For Recruiters", description: "Open to leadership opportunities across enterprise AI, technology platforms, architecture and product engineering." },
-  openSource: { path: "/open-source", label: "Open source", description: "MCP servers, libraries and developer tools by Thiago Goulart de Oliveira, with source code, documentation and contributions to other projects." },
+  openSource: { path: "/open-source", label: "Open Source", description: "MCP servers, libraries and developer tools by Thiago Goulart de Oliveira, with source code, documentation and contributions to other projects." },
   contact: { path: "/contact", label: "Contact", description: "LinkedIn and GitHub for Thiago Goulart de Oliveira." },
 } as const satisfies Record<ProfessionalPageKey, { path: string; label: string; description: string }>;
 

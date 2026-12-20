@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { solution } from "@/modules/public/solution-notes";
-import { PUBLIC_PROJECT_GROUPS } from "@/modules/public/open-source-portfolio";
+import { groupPath, projectGroups, projectNavigation, PUBLIC_PROJECT_GROUPS, type ProjectGroup } from "@/modules/public/open-source-portfolio";
 import { SolutionFilters } from "./solution-filters";
 import Link from "next/link";
 import { publicPostPath } from "@/modules/posts/slug";
@@ -80,7 +80,7 @@ function GuideLink({ project, server, card = false }: { project: OpenSourceProje
   );
 }
 
-function McpCard({ project, server }: { project: OpenSourceProject; server: McpServer }) {
+function McpCard({ project, server, source }: { source: boolean; project: OpenSourceProject; server: McpServer }) {
   return (
     <>
       {server.illustration ? <Illustration {...server.illustration} /> : <Preview project={project} />}
@@ -106,7 +106,7 @@ function McpCard({ project, server }: { project: OpenSourceProject; server: McpS
                 MCP Registry<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
               </a>
               {project.group === "mcp-servers" && <a target="_blank" rel="noopener noreferrer" href={project.url} className="editorial-text-link"
-                data-analytics-source="mcp_servers" data-analytics-event="github_cta_click" data-analytics-component="open_source">
+                data-analytics-source="mcp_servers" data-project-id={project.id} data-analytics-event={source ? "github_cta_click" : "project_link_click"} data-analytics-component="open_source">
                 GitHub<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
               </a>}
             </div>
@@ -128,17 +128,18 @@ function McpCard({ project, server }: { project: OpenSourceProject; server: McpS
   );
 }
 
-export function SolutionCatalog({ scope }: { scope: "products" | "source" | "all" }) {
-  const sections = Object.entries(PUBLIC_PROJECT_GROUPS).map(([id, title]) => {
-    const name = id === "applications" ? "Applications and architecture samples" : title;
+export function SolutionCatalog({ scope, group }: { group?: ProjectGroup; scope: "products" | "source" | "all" }) {
+  const overview = scope === "all" && !group;
+  const sections = projectGroups.filter(id => !group || group === id).map(id => {
+    const name = PUBLIC_PROJECT_GROUPS[id];
     const items = OPEN_SOURCE_PROJECTS.filter(project => {
       if (scope === "products") return id === "foundations" && solution(project).kind === "Product";
-      return project.group === id && (scope === "all" || (id !== "mcp-servers" && project.license));
+      return id !== "mcp-servers" && project.group === id && (scope === "all" || project.license);
     }).map(project => {
       const info = solution(project);
       return {
-        id: project.id, ...info,
-        content: <>
+        id: project.id, repository: project.id, ...info, search: project.name + " " + project.description,
+        content: overview ? <SummaryCard project={project} /> : <>
           <Preview project={project} />
           <div>
             <h3 className="text-lg font-semibold">{project.name}</h3>
@@ -154,23 +155,37 @@ export function SolutionCatalog({ scope }: { scope: "products" | "source" | "all
         </>,
       };
     });
-    if (id === "mcp-servers" && scope === "source") {
+    if (id === "mcp-servers" && scope !== "products") {
       for (const { project, server } of MCP_SERVERS) {
-        if (!project.license) continue;
-        items.push({ ...solution(project), id: server.registryName, kind: "MCP server",
-          content: <McpCard server={server} project={project} /> });
+        if (scope === "source" && !project.license) continue;
+        items.push({ ...solution(project), id: server.registryName, repository: project.id, kind: "MCP server",
+          search: server.name + " " + server.description,
+          content: overview ? <SummaryCard project={project} server={server} /> :
+            <McpCard source={scope === "source"} server={server} project={project} /> });
       }
     }
-    return { id, name: scope === "products" ? "Product catalogue" : name, items };
+    return { id, href: groupPath(id), name: scope === "products" ? "Product catalogue" : name, items };
   });
-  return <SolutionFilters sections={sections} />;
+  return <SolutionFilters sections={sections} overview={overview} category={!!group} />;
 }
 
-export function ProjectNav() {
-  return <nav aria-label="Project collections" className="flex flex-wrap gap-x-6">
-    {[["/portfolio", "All projects"], ["/products", "Explore Products"], ["/open-source", "Explore Open Source"]].map(([path, label]) =>
-      <Link key={path} href={path} className="editorial-text-link" data-analytics-event="professional_nav_click"
-        data-analytics-component="open_source">{label} →</Link>)}
+function SummaryCard({ project, server }: { project: OpenSourceProject; server?: McpServer }) {
+  return <>
+    {server?.illustration ? <Illustration {...server.illustration} /> : <Preview project={project} />}
+    <div className="flex flex-1 flex-col gap-1">
+      <h3 className="text-lg font-semibold">{server?.name ?? project.name}</h3>
+      <p className="text-sm text-[var(--muted)]">{server?.transport ?? solution(project).kind} · {solution(project).maturity}</p>
+      <p className="text-sm">{server?.description ?? project.description}</p>
+      <div className="mt-auto">{server ? <GuideLink card server={server} project={project} /> : <TechnicalLink project={project} />}</div>
+    </div>
+  </>;
+}
+
+export function ProjectNav({ current }: { current?: string }) {
+  return <nav aria-label="Project collections" className="section-links">
+    {projectNavigation.map(({href, label}) =>
+      <Link key={href} href={href} aria-current={current === href ? "page" : undefined}
+        data-analytics-event="professional_nav_click" data-analytics-component="open_source">{label}</Link>)}
   </nav>;
 }
 
@@ -190,8 +205,12 @@ export function FeaturedOpenSource() {
   return (
     <section className="editorial-section" aria-labelledby="featured-source-heading">
       <div className="editorial-section-heading">
-        <h2 id="featured-source-heading" className="editorial-display">Products &amp; Open Source</h2>
+        <h2 id="featured-source-heading" className="editorial-display">Featured projects</h2>
         <nav aria-label="Explore projects" className="flex flex-wrap gap-x-4">
+          <Link className="editorial-text-link" href="/portfolio" data-analytics-event="professional_nav_click"
+            data-analytics-component="open_source">All projects →</Link>
+          <Link className="editorial-text-link" href={groupPath("mcp-servers")} data-analytics-event="professional_nav_click"
+            data-analytics-component="open_source">MCP Servers →</Link>
           <Link className="editorial-text-link" href="/products" data-analytics-event="professional_nav_click"
             data-analytics-component="open_source">Explore Products →</Link>
           <PortfolioLink group="mcp-servers" />
@@ -208,7 +227,7 @@ export function FeaturedOpenSource() {
                     <span className="inline-block" key={index}>{index > 0 && " · "}{label}</span>
                   ))}
               </p>
-              <h3 className="editorial-display mt-2 text-3xl">{project.name}</h3>
+              <h3 className="mt-2 text-xl font-semibold">{project.name}</h3>
             </div>
             <div>
               <p className="mb-2 font-medium">{solution(project).problem}</p>
