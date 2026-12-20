@@ -7,30 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Reorganize professional navigation, experience, recruitment and editorial discovery. Add six case narratives, product and source collections, thirteen technical pages and journey tracking.
-- Restore the public theme selector on all screen sizes. Use PUBLIC_SITE_THEME as a default that visitors can override.
-- Remove personal location from public content, discovery metadata and the JSON profile. Consumers should tolerate missing location fields.
-
-- Isolate hosted mail staging backups so reused dependency caches cannot block a production build.
-
-- Feature Outpost and its local MCP, link all three MCP Registry entries and expose their guides in the public profile and AI discovery files. Track portfolio destinations and provide a separate registry check for editorial review.
-
-- Exclude embedded delivery from hosted central builds and bind account links to their Secure Auth token digest.
-
-- Add opt-in Outpost Server delivery and an admin-only canary for account email. See [migration](docs/central-mail.md).
+## [0.4.0] - 2026-12-20
 
 ### Added
 
+- Feature Outpost and its local MCP, link all three MCP Registry entries and expose their guides in the public profile and AI discovery files. Track portfolio destinations and provide a separate registry check for editorial review.
+- Add opt-in Outpost Server delivery and an admin-only canary for account email. See [migration](https://github.com/tgoliveira11/tgoliveira11-tech/blob/v0.4.0/docs/central-mail.md).
 - Let admins choose **Never expires** for new Publisher MCP keys. The default remains 30 days.
-
 - Feature PostForge alongside ZeroCost on the homepage and link the PostForge Publisher MCP card to its tool guide.
 
 ### Changed
 
+- Reorganize professional navigation, experience, recruitment and editorial discovery. Add six case narratives, product and source collections, thirteen technical pages and journey tracking.
+- Restore the public theme selector on all screen sizes. Use PUBLIC_SITE_THEME as a default that visitors can override.
+- Remove personal location from public content, discovery metadata and the JSON profile. Consumers should tolerate missing location fields.
+- Exclude embedded delivery from hosted central builds and bind account links to their Secure Auth token digest.
 - Link the footer credit to the PostForge website and distinguish its clicks from portfolio links in analytics.
 
 ### Fixed
 
+- Isolate hosted mail staging backups so reused dependency caches cannot block a production build.
 - Use native section links for portfolio navigation from the homepage and ZeroCost article to keep a single fragment (#59).
 
 ## [0.3.5] - 2026-12-19
@@ -260,7 +256,7 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 - Local dev on port `3011`; Docker Postgres on host port `5434`.
 - Upstream sync from [tgoliveira11/postforge](https://github.com/tgoliveira11/postforge).
 
-[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.3.5...HEAD
+[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.4.0...HEAD
 [0.1.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.2
@@ -273,3 +269,4 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 [0.3.3]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.3.3
 [0.3.4]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.3.4
 [0.3.5]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.3.5
+[0.4.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.0
