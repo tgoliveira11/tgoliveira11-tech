@@ -1,7 +1,7 @@
 import { CaseCatalog } from "./case-catalog";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ProjectNav, SolutionCatalog } from "./open-source-project";
+import { Illustration, ProjectNav, SolutionCatalog } from "./open-source-project";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import {
   CURRENT_ROLE,
@@ -239,7 +239,7 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
             ["Enterprise AI & Platforms", "Take AI systems from prototype to production with evaluation, observability and operational ownership.", "AI Engineering Lead · Platform Engineering Leader"],
             ["Architecture & Delivery", "Coordinate platform migrations, integration risks and delivery across teams and cloud providers.", "Solutions Architect · Technical Program Manager"],
           ].map(([title, value, roles]) => (
-            <div key={title} className="space-y-2 border-t border-[var(--ed-line)] pt-4">
+            <div key={title} className="space-y-2 border-t border-[var(--border)] pt-4">
               <h3 className="font-semibold">{title}</h3>
               <p>{value}</p>
               <p className="text-sm text-[var(--muted)]">Example roles · {roles}</p>
@@ -284,14 +284,17 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
         {EXTERNAL_OPEN_SOURCE_CONTRIBUTIONS.length > 0 ? (
           <ul className="space-y-4">
             {EXTERNAL_OPEN_SOURCE_CONTRIBUTIONS.map((contribution) => (
-              <li key={contribution.url}>
-                <h3 className="font-semibold">
-                  <a href={contribution.url} className={linkClass} target="_blank" rel="noopener noreferrer">
-                    {contribution.title} ↗<span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                </h3>
-                <p className="text-sm text-[var(--muted)]">{contribution.repository} · {contribution.status}</p>
-                <p>{contribution.description}</p>
+              <li key={contribution.url} className="grid items-center gap-5 rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 sm:grid-cols-[14rem_1fr]">
+                <Illustration {...contribution.illustration} />
+                <div className="min-w-0 space-y-2">
+                  <h3 className="font-semibold">
+                    <a href={contribution.url} className={linkClass} target="_blank" rel="noopener noreferrer">
+                      {contribution.title} ↗<span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </h3>
+                  <p className="text-sm text-[var(--muted)]">{contribution.repository} · {contribution.status}</p>
+                  <p>{contribution.description}</p>
+                </div>
               </li>
             ))}
           </ul>

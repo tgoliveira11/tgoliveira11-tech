@@ -4,7 +4,7 @@ import { PUBLIC_PROJECT_GROUPS } from "@/modules/public/open-source-portfolio";
 import { SolutionFilters } from "./solution-filters";
 import Link from "next/link";
 import { publicPostPath } from "@/modules/posts/slug";
-import { MCP_SERVERS, OPEN_SOURCE_PROJECTS, registryUrl, type McpServer, type OpenSourceProject } from "@/modules/public/open-source-portfolio";
+import { MCP_SERVERS, OPEN_SOURCE_PROJECTS, registryUrl, type CardIllustration, type McpServer, type OpenSourceProject } from "@/modules/public/open-source-portfolio";
 
 type Surface = "home" | "portfolio" | "article" | "details" | "products";
 
@@ -50,8 +50,14 @@ function TechnicalLink({ project }: { project: OpenSourceProject }) {
   </Link>;
 }
 
+export function Illustration({ file, alt }: CardIllustration) {
+  return <Image src={`/portfolio/${file}.svg`} alt={alt} unoptimized width={480} height={300}
+    className="w-full rounded-md border border-[var(--border)]" />;
+}
+
 export function Preview({ project }: { project: OpenSourceProject }) {
-  const { preview } = solution(project);
+  const { preview, illustrationAlt } = solution(project);
+  if (illustrationAlt) return <Illustration file={project.id} alt={illustrationAlt} />;
   return preview ? <Image src={`/portfolio/${project.id}.webp`} unoptimized alt={preview} width={1280} height={800}
     className="w-full rounded-md border border-[var(--border)]" /> : null;
 }
@@ -77,7 +83,7 @@ function GuideLink({ project, server, card = false }: { project: OpenSourceProje
 function McpCard({ project, server }: { project: OpenSourceProject; server: McpServer }) {
   return (
     <>
-      {project.group === "mcp-servers" && <Preview project={project} />}
+      {server.illustration ? <Illustration {...server.illustration} /> : <Preview project={project} />}
           <div>
             <h3 className="text-lg font-semibold">{server.name}</h3>
             <p className="text-sm text-[var(--muted)]">{[project.license, server.transport, solution(project).maturity].filter(Boolean).join(" · ")}</p>
@@ -193,7 +199,7 @@ export function FeaturedOpenSource() {
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         {featured.map((project) => (
-          <div key={project.id} className="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere] rounded-xl border border-[var(--ed-line)] bg-[var(--ed-surface)] p-5">
+          <div key={project.id} className="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere] rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
             <Preview project={project} />
             <div>
               <p className="editorial-kicker flex flex-wrap gap-x-1">

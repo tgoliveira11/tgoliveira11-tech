@@ -4,6 +4,10 @@ The English copy and source links for `/open-source` live in
 `src/modules/public/open-source-portfolio.ts`. The site builds from that curated
 data and does not depend on live GitHub access at runtime.
 
+## Card artwork
+
+Every Open Source card needs a distinct local image and useful alternative text. Use a real WebP capture with a preview description or provide illustrationAlt and an original 480 × 300 SVG under public/portfolio named after the project ID. Use separate illustrations for MCP entries sharing a platform card and for external contributions. Keep illustrations static and free of external dependencies.
+
 ## Adding an MCP server
 
 Keep one project per repository in the curated list. Use the `mcp-servers`

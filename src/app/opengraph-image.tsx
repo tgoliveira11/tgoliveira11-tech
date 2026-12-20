@@ -18,8 +18,8 @@ export default function OpenGraphImage() {
       <div
         style={{
           alignItems: "stretch",
-          background: "#f7f8f4",
-          color: "#172019",
+          background: "#f6f9fd",
+          color: "#15283f",
           display: "flex",
           flexDirection: "column",
           fontFamily: "Arial, Helvetica, sans-serif",
@@ -32,7 +32,7 @@ export default function OpenGraphImage() {
         <div style={{ display: "flex", flexDirection: "column", gap: "26px" }}>
           <div
             style={{
-              color: "#286140",
+              color: "#1856a4",
               fontSize: 28,
               fontWeight: 700,
               letterSpacing: 0,
@@ -55,7 +55,7 @@ export default function OpenGraphImage() {
           </div>
           <div
             style={{
-              color: "#455348",
+              color: "#465d74",
               display: "flex",
               fontSize: 34,
               lineHeight: 1.24,
@@ -67,8 +67,8 @@ export default function OpenGraphImage() {
         </div>
         <div
           style={{
-            borderTop: "3px solid #286140",
-            color: "#455348",
+            borderTop: "3px solid #1856a4",
+            color: "#465d74",
             display: "flex",
             fontSize: 26,
             justifyContent: "space-between",
