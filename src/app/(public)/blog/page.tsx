@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TopicsSection } from "@/components/public/topics-section";
 import { redirect } from "next/navigation";
 import { cache, Suspense } from "react";
@@ -37,11 +38,14 @@ export default async function BlogListingPage({
     <PublicLayout config={config}>
       <PublicPageShell>
         <PublicPageHero
-          eyebrow="Archive"
           title="Insights"
           description="All published articles on AI engineering, architecture, engineering leadership, technology strategy, and career reflections."
         />
 
+        <nav className="section-links" aria-label="Browse insights">
+          <Link href="/categories">Categories</Link>
+          <Link href="/tags">Tags</Link>
+        </nav>
         <section aria-labelledby="blog-posts-heading">
           <h2 id="blog-posts-heading" className="sr-only">
             All posts

@@ -1,5 +1,5 @@
 import { CASES } from "./case-studies";
-import { MCP_SERVERS, OPEN_SOURCE_PROJECTS, registryUrl } from "./open-source-portfolio";
+import { groupPath, projectGroups, PUBLIC_PROJECT_GROUPS, MCP_SERVERS, OPEN_SOURCE_PROJECTS, registryUrl } from "./open-source-portfolio";
 import { normalizePublicSiteOrigin } from "./site-origin";
 import { CURRENT_ROLE, PROFILE_JSON_PATH, PROFESSIONAL_PAGES, PROFESSIONAL_PROFILE, PUBLIC_IDENTITY_FACTS } from "./professional-profile";
 import type { BlogConfig } from "./blog-config";
@@ -55,6 +55,7 @@ function renderPublicPages(config: BlogConfig): string {
     `- [Professional profile (JSON)](${absoluteUrl(config, PROFILE_JSON_PATH)})`,
     `- [Projects](${absoluteUrl(config, "/portfolio")})`,
     `- [Products](${absoluteUrl(config, "/products")})`,
+    ...projectGroups.map(id => `- [${PUBLIC_PROJECT_GROUPS[id]}](${absoluteUrl(config, groupPath(id))})`),
     ...OPEN_SOURCE_PROJECTS.map(({ id, name }) => `- [${name}](${absoluteUrl(config, "/portfolio/" + id)})`),
     ...CASES.map(({ id, name }) => `- [${name}](${absoluteUrl(config, `/projects/${id}`)})`),
     `- [About](${absoluteUrl(config, ABOUT_PAGE_PATH)})`,

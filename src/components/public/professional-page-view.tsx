@@ -134,7 +134,7 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
         <h2 className="text-2xl font-semibold">Engineering, architecture and product</h2>
         <p>{PROFESSIONAL_PROFILE.summary}</p>
         <div className="flex flex-wrap gap-x-6 gap-y-3">
-          {Object.entries({ about: "About me", skills: "Competencies", resume: "View résumé", projects: "Explore case studies" }).map(([path, label]) => (
+          {Object.entries({ about: "About me", projects: "Explore case studies" }).map(([path, label]) => (
             <Link key={path} href={"/" + path} className={linkClass} data-analytics-event="professional_nav_click" data-analytics-component="professional_page">{label}</Link>
           ))}
         </div>
@@ -275,8 +275,8 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
     </div>
   ),
   openSource: (
-    <div className="space-y-10">
-      <ProjectNav />
+    <div className="space-y-6">
+      <ProjectNav current="/open-source" />
       <SolutionCatalog scope="source" />
       <p>See the <Link href="/portfolio" className={linkClass}>full catalogue</Link> for projects without a confirmed license.</p>
       <section aria-labelledby="external-contributions-heading" className="space-y-4">
@@ -320,14 +320,14 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
   const recruiters = page === "recruiters";
   const profileNav = (
     <nav aria-label="Professional profile" className="print:hidden">
-      <ul className="flex flex-wrap gap-x-5 gap-y-2">
-        {Object.values(PROFESSIONAL_PAGES).map(({ path, label }) => (
+      <ul className="section-links">
+        {[PROFESSIONAL_PAGES.experience, PROFESSIONAL_PAGES.skills, PROFESSIONAL_PAGES.resume, PROFESSIONAL_PAGES.contact].map(({ path, label }) => (
           <li key={path}>
             <Link
               href={path}
               aria-current={path === details.path ? "page" : undefined}
               className={linkClass}
-              data-analytics-event={path === PROFESSIONAL_PAGES.recruiters.path ? "recruiter_cta_click" : "professional_nav_click"}
+              data-analytics-event="professional_nav_click"
               data-analytics-component="professional_page"
             >
               {label}
@@ -340,12 +340,12 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
 
   return (
     <PublicPageShell className={recruiters ? "editorial-recruiter" : ""}>
-      <header className={recruiters ? "editorial-recruiter-intro" : "space-y-3"}>
+      <header className={recruiters ? "editorial-recruiter-intro" : "public-page-hero space-y-2"}>
         {recruiters && <p className="editorial-kicker">For Recruiters</p>}
-        <h1 className={recruiters ? "editorial-display" : "text-4xl font-semibold tracking-tight"}>
+        <h1 className={recruiters ? "editorial-display" : "section-title"}>
           {resume ? PROFESSIONAL_PROFILE.name : recruiters ? "Engineering & Technology Leadership | Enterprise AI" : details.label}
         </h1>
-        <p className={recruiters ? "editorial-lead" : "text-[var(--muted)]"}>{details.description}</p>
+        <p className={recruiters ? "editorial-lead" : "max-w-[85ch] text-base leading-relaxed text-[var(--muted)]"}>{details.description}</p>
         {recruiters && (
           <div className="mt-4 grid gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
             <a
@@ -377,7 +377,7 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
           </div>
         )}
       </header>
-      {!recruiters && profileNav}
+      {["experience", "skills", "resume", "contact"].includes(page) && profileNav}
       {pageContent[page]}
       {recruiters && <div className="editorial-recruiter-nav">{profileNav}</div>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: stringifyJsonLd(structuredData) }} />

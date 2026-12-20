@@ -1,20 +1,34 @@
 import { load } from "cheerio";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { OPEN_SOURCE_PROJECTS } from "@/modules/public/open-source-portfolio";
+import { MCP_SERVERS, projectGroups, OPEN_SOURCE_PROJECTS } from "@/modules/public/open-source-portfolio";
 import { solution } from "@/modules/public/solution-notes";
-import { FeaturedOpenSource, SolutionCatalog } from "./open-source-project";
+import { FeaturedOpenSource, ProjectNav, SolutionCatalog } from "./open-source-project";
 
 describe("portfolio collections", () => {
   it("keeps every project discoverable and uses one technical route per repository", () => {
     const all = load(renderToStaticMarkup(<SolutionCatalog scope="all" />));
     const source = load(renderToStaticMarkup(<SolutionCatalog scope="source" />));
     const products = load(renderToStaticMarkup(<SolutionCatalog scope="products" />));
+    expect(all("details:not([open]) input[type=search]")).toHaveLength(1);
+    for (const group of projectGroups) {
+      expect(all("#" + group + " li")).toHaveLength(3);
+      expect(all('a[href="/portfolio/category/' + group + '"]')).toHaveLength(1);
+    }
+    for (const page of [all, source, load(renderToStaticMarkup(<SolutionCatalog scope="all" group="mcp-servers" />))]) {
+      expect(page("#mcp-servers h3").toArray().map(el => page(el).text())).toEqual(MCP_SERVERS.map(({server}) => server.name));
+    }
+    const navigation = load(renderToStaticMarkup(<ProjectNav current="/portfolio" />));
+    expect(navigation("a").toArray().map(link => link.attribs.href)).toEqual([
+      "/portfolio", "/portfolio/category/mcp-servers", "/products", "/open-source",
+    ]);
+    expect(navigation("[aria-current=page]").text()).toBe("Overview");
     expect(all("select")).toHaveLength(3);
     expect(products("h3").toArray().map(el => products(el).text())).toEqual(["PostForge", "Outpost", "SelahKeep"]);
     for (const project of OPEN_SOURCE_PROJECTS) {
       const selector = `a[href="/portfolio/${project.id}"]`;
-      expect(all(selector)).toHaveLength(1);
+      const category = load(renderToStaticMarkup(<SolutionCatalog scope="all" group={project.group} />));
+      expect(category(selector)).toHaveLength(1);
       expect(source(selector).length > 0).toBe(Boolean(project.license));
       expect(products(selector)).toHaveLength(solution(project).kind === "Product" ? 1 : 0);
       expect(solution(project).check).toBeTruthy();

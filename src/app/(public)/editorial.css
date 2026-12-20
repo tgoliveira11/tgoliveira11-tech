@@ -159,7 +159,7 @@
 @media (max-width: 1023px) {
   .editorial-header {
     /* Reserve the panel height below the two header rows, even in landscape. */
-    --project-panel-height: min(9.5rem, 45dvh);
+    --project-panel-height: min(12.25rem, 45dvh);
   }
   .editorial-header:has(details[open]) { padding-bottom: var(--project-panel-height); }
   .editorial-header-grid {
@@ -216,7 +216,7 @@ h1.editorial-home-title {
   line-height: 1.04;
   letter-spacing: -.05em;
 }
-h2.editorial-display { font-size: clamp(2.3rem, 4.5vw, 4rem); }
+h2.editorial-display { font-size: clamp(1.5rem, 3vw, 2.25rem); }
 .editorial-kicker {
   color: var(--primary);
   font-size: .71rem;
@@ -392,4 +392,40 @@ h2.editorial-display { font-size: clamp(2.3rem, 4.5vw, 4rem); }
   .editorial-hero-copy .editorial-text-link { grid-column: 1 / -1; justify-self: center; }
   .editorial-hero-copy .editorial-button { font-size: .8rem; padding-inline: .55rem; }
   h1.editorial-home-title { font-size: clamp(1.9rem, 8.9vw, 2.6rem); }
+}
+
+.section-title {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.section-links {
+  display: flex;
+  gap: .25rem .75rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+.section-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: .875rem;
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.section-links a:is([aria-current], :hover, :focus-visible) {
+  border-color: currentColor;
+  color: var(--foreground);
+}
+@media (width < 40rem) {
+  .project-overview > li {
+    display: grid;
+    grid-template-columns: min(25%, 6rem) minmax(0, 1fr);
+    align-items: start;
+    padding: .75rem;
+  }
 }

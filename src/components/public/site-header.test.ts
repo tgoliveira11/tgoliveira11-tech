@@ -34,8 +34,9 @@ describe("site header admin convenience link", () => {
     expect(readSource("src/components/public/site-header.tsx")).toContain("sticky top-0");
     expect(nav).toContain('aria-label="Search"');
     expect(nav).toContain('<summary>Projects');
+    expect(nav).toContain("projectNavigation");
     expect(nav).toContain('event.key === "Escape"');
-    for (const path of ["/experience", "/projects", "/recruiters", "/portfolio", "/products", "/open-source"]) {
+    for (const path of ["/experience", "/projects", "/recruiters"]) {
       expect(nav).toContain('"' + path + '"');
     }
   });

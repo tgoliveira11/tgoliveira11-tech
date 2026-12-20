@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { load } from "cheerio";
 import { trackGoogleAnalyticsClick, trackGoogleAnalyticsNavigation } from "../src/components/public/google-analytics";
-import { OPEN_SOURCE_PROJECTS } from "../src/modules/public/open-source-portfolio";
+import { categoryPaths, OPEN_SOURCE_PROJECTS } from "../src/modules/public/open-source-portfolio";
 import { CASES } from "../src/modules/public/case-studies";
 import fixture from "./fixtures/professional-http-smoke.json";
 
@@ -16,7 +16,7 @@ async function main() {
   const registryProjects = new Set<string>();
   const guideSources = new Set<string>();
   const sections = new Set<string>();
-  const routes = [...fixture.htmlPages, guide, "/products", "/portfolio",
+  const routes = [...fixture.htmlPages, ...categoryPaths, guide, "/products", "/portfolio",
     ...OPEN_SOURCE_PROJECTS.map(item => "/portfolio/" + item.id),
     ...CASES.map(item => "/projects/" + item.id), ...fixture.seeded.listingPaths, fixture.seeded.articlePath];
   const tested = new Set<string>();
@@ -81,7 +81,7 @@ async function main() {
       if (name === "project_link_click") {
         assert(fields.repository_id);
         if (fields.project_target === "registry") {
-          assert.equal(route, "/open-source");
+          assert(["/open-source", "/portfolio/category/mcp-servers"].includes(route));
           assert.equal(fields.source, "mcp_servers");
           assert.equal(destination.hostname, "registry.modelcontextprotocol.io");
           assert.equal(decodeURIComponent(destination.pathname.split("/")[3]), fields.mcp_name);

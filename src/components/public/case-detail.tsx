@@ -12,7 +12,7 @@ export function CaseDetail({ item }: { item: typeof CASES[number] }) {
       </nav>
       <header className="space-y-3">
         <p className="editorial-kicker">{item.company} · {item.period}</p>
-        <h1 className="editorial-display text-4xl sm:text-5xl">{item.title}</h1>
+        <h1 className="section-title">{item.title}</h1>
         <p>{item.role}</p>
       </header>
       <section className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6">

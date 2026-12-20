@@ -5,7 +5,7 @@ import { Suspense, useCallback, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
 import { isValidSlug } from "@/modules/posts/slug";
-import { OPEN_SOURCE_PROJECTS, registryUrl } from "@/modules/public/open-source-portfolio";
+import { categoryPaths, OPEN_SOURCE_PROJECTS, registryUrl } from "@/modules/public/open-source-portfolio";
 import { parsePublicHttpUrl } from "@/modules/public/site-origin";
 
 type GtagArguments =
@@ -16,7 +16,7 @@ type WebVitalsMetric = Parameters<Parameters<typeof useReportWebVitals>[0]>[0];
 type SearchParamsLike = Pick<URLSearchParams, "get">;
 
 const PROFESSIONAL_PAGE_PATHS = new Set([
-  "/portfolio", "/products",
+  "/portfolio", "/products", ...categoryPaths,
   "/experience",
   "/skills",
   "/projects",
@@ -241,7 +241,7 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
     return;
   }
 
-  const mcpSource = window.location.pathname === "/open-source" && data.analyticsComponent === "open_source" &&
+  const mcpSource = ["/open-source", "/portfolio", "/portfolio/category/mcp-servers"].includes(window.location.pathname) && data.analyticsComponent === "open_source" &&
     data.analyticsSource === "mcp_servers" ? "mcp_servers" : undefined;
 
   if (eventName === "publisher_guide_click" || eventName === "publisher_section_click") {
@@ -252,7 +252,7 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
     const component = data.analyticsComponent;
     const linkUrl = origin + PUBLISHER_GUIDE;
     if (eventName === "publisher_guide_click") {
-      const portfolio = component === "open_source" && (pathname === "/open-source" || pathname === "/");
+      const portfolio = component === "open_source" && ["/", "/open-source", "/portfolio", "/portfolio/category/mcp-servers"].includes(pathname);
       const footer = component === "site_footer" && publicAnalyticsPath(pathname);
       if (portfolio || footer) {
         emitEvent(measurementId, eventName, {
@@ -278,7 +278,7 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
     const articles = project.articles?.map(({ slug }) => `/blog/${slug}`) ?? [];
     const home = pathname === "/" && project.featured;
     const portfolio = pathname === "/open-source";
-    const catalog = portfolio || pathname === "/products" || pathname === "/portfolio" ||
+    const catalog = portfolio || categoryPaths.includes(pathname) || pathname === "/products" || pathname === "/portfolio" ||
       pathname === "/portfolio/" + project.id;
     const article = articles.includes(pathname);
     const destination = `${url.origin}${url.pathname}`;
