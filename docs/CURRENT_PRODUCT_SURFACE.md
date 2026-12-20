@@ -21,7 +21,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 
 | Route | Status | Notes |
 |-------|--------|-------|
-| `/` | shipped | Home — professional introduction, selected work, a featured open-source project, featured insights, and recent posts |
+| `/` | shipped | Leadership introduction, experience, four cases, three solutions, selected insights, more articles and recruiter contact |
 | `/blog` | shipped | Paginated post index (`PUBLIC_POSTS_PAGE_SIZE`, default 5), with requests past the end redirected to the last page |
 | `/blog/[slug]` | shipped | Published post detail with canonical metadata, Open Graph Article tags, Twitter card, BlogPosting JSON-LD and related open-source projects for matching slugs |
 | `/tags`, `/tags/[slug]` | shipped | Tag index and paginated filtered posts |
@@ -30,12 +30,15 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/about` | shipped | Static about page, aligned to the canonical professional profile, with separate case study and article links |
 | `/experience` | shipped | Résumé employment history, most recent first |
 | `/skills` | shipped | Skill groups with practice, evidence, and last-known period |
-| `/projects` | shipped | Self-reported case studies with a chronological on-page index, including the GOL aircraft maintenance data platform |
+| `/projects` | shipped | Six case studies with competency filters and stable fragments |
+| `/projects/[slug]` | shipped | Interview narrative, conceptual diagram and catalog return |
+| `/portfolio`, `/products` | shipped | Filterable catalog and product selection |
+| `/portfolio/[slug]` | shipped | One technical page per repository shared across collections |
 | `/resume` | shipped | Public HTML résumé. PDF download is not published |
 | `/recruiters` | shipped | Current role, role interests, languages, remote eligibility, and a 27-minute booking link |
-| `/open-source` | shipped | Curated public projects grouped by purpose, with ZeroCost, PostForge Publisher and Outpost at `#mcp-servers`. Each card links to its official registry record and guide. The homepage features ZeroCost, [PostForge](https://postforge.tgoliveira11.tech/) and [Outpost](https://outpost.tgoliveira11.tech/). The Publisher links to the [tool guide](https://www.tgoliveira11.tech/mcp/postforge-publisher) and shares the PostForge repository. |
+| `/open-source` | shipped | Licensed repositories and verified external contributions, with ZeroCost, PostForge Publisher and Outpost at `#mcp-servers`. Each card links to its official registry record and guide. The homepage features ZeroCost, [PostForge](https://postforge.tgoliveira11.tech/) and [Outpost](https://outpost.tgoliveira11.tech/). The Publisher links to the [tool guide](https://www.tgoliveira11.tech/mcp/postforge-publisher) and shares the PostForge repository. |
 | `/contact` | shipped | LinkedIn and GitHub. No form and no published email |
-| `/profile.json` | shipped | Public JSON profile, GET only |
+| `/profile.json` | shipped | Public JSON profile, GET only. Personal and role location fields are omitted |
 | `/opengraph-image` | shipped | Default branded social preview image |
 | `/rss.xml` | shipped | RSS feed (dynamic) |
 | `/sitemap.xml` | shipped | Sitemap (dynamic) |
@@ -194,7 +197,7 @@ CI, manual releases and PostForge synchronization use Node.js 26.x LTS for proje
 | `AUTH_COOKIE_PREFIX` | `tgoliveira11-tech` |
 | Docker Postgres container | `tgoliveira11-tech-postgres` |
 | Footer priority links | LinkedIn, GitHub, RSS; no public email address or direct email action |
-| Mobile navigation | Hamburger menus aligned beside the public/Admin titles; mobile headers do not reserve space for theme controls |
+| Mobile navigation | Public navigation keeps hiring paths and the theme control visible on mobile and desktop |
 | Privacy-sensitive public feeds | `/rss.xml`, `/llms.txt`, and `/llms-full.txt` use `no-store` so content removals do not remain in shared caches |
 | Legacy URL redirects | `src/proxy.ts` + `src/lib/legacy-post-redirect.ts` |
 | Site rework reference project plan | `docs/github-reference-project-plan.md` |

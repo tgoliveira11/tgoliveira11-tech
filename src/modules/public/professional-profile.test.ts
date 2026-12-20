@@ -59,7 +59,6 @@ function validInput(): ProfessionalIntegrityInput {
         id: "a",
         title: "Title",
         organization: "Org",
-        location: "São Paulo, Brazil",
         start: "2020-01",
         end: null,
         status: "current",
@@ -144,7 +143,7 @@ describe("professional profile canon", () => {
       { region: "India", count: 16 },
       { region: "US", count: 4 },
     ]);
-    expect(PROFESSIONAL_PROFILE.location).toMatchObject({ city: "São Paulo", country: "Brazil" });
+    expect(PROFESSIONAL_PROFILE).not.toHaveProperty("location");
     expect(PROFESSIONAL_PROFILE.languages.map((language) => language.proficiency)).toEqual([
       "Native/Bilingual",
       "Full Professional",

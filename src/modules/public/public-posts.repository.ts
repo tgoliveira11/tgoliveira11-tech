@@ -62,7 +62,7 @@ export async function countPublishedPosts(options?: { excludePostId?: string }):
 }
 
 export async function listPublishedPostBundles(
-  options: { limit?: number; offset?: number; excludePostId?: string } = {}
+  options: { limit?: number; offset?: number; excludePostId?: string; preferredSlugs?: string[] } = {}
 ): Promise<PublicPostBundle[]> {
   const where = options.excludePostId
     ? and(publishedPostFilter(), ne(posts.id, options.excludePostId))
@@ -72,7 +72,11 @@ export async function listPublishedPostBundles(
     .select()
     .from(posts)
     .where(where)
-    .orderBy(...getPublicPostOrderBy())
+    .orderBy(
+      ...(options.preferredSlugs?.length
+        ? [sql`case when ${inArray(posts.slug, options.preferredSlugs)} then 0 else 1 end`] : []),
+      ...getPublicPostOrderBy()
+    )
     .limit(options.limit ?? 12)
     .offset(options.offset ?? 0);
 

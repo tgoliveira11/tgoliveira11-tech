@@ -1,5 +1,5 @@
 import { CURRENT_ROLE, PROFESSIONAL_PROFILE } from "./professional-profile";
-import { PUBLIC_AUTHOR_PROFILE, PUBLIC_PROFILE_LINKS } from "./author-profile";
+import { PUBLIC_PROFILE_LINKS } from "./author-profile";
 
 /** Repo-specific About page content for tgoliveira11-tech. */
 export const ABOUT_PAGE_PATH = "/about" as const;
@@ -23,7 +23,7 @@ export const ABOUT_PAGE_CONTENT = {
     eyebrow: "ABOUT",
     headline: "Engineering leadership grounded in architecture, product, and business.",
     subheadline: PROFESSIONAL_PROFILE.summary,
-    location: `${PUBLIC_AUTHOR_PROFILE.location}. ${PROFESSIONAL_PROFILE.availability.statement}.`,
+    availability: `${PROFESSIONAL_PROFILE.availability.statement}.`,
     role: `${CURRENT_ROLE.title} at ${CURRENT_ROLE.organization}`,
   },
   intro: [

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Reorganize professional navigation, experience, recruitment and editorial discovery. Add six case narratives, product and source collections, thirteen technical pages and journey tracking.
+- Restore the public theme selector on all screen sizes. Use PUBLIC_SITE_THEME as a default that visitors can override.
+- Remove personal location from public content, discovery metadata and the JSON profile. Consumers should tolerate missing location fields.
+
 - Isolate hosted mail staging backups so reused dependency caches cannot block a production build.
 
 - Feature Outpost and its local MCP, link all three MCP Registry entries and expose their guides in the public profile and AI discovery files. Track portfolio destinations and provide a separate registry check for editorial review.

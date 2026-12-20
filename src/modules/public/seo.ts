@@ -243,7 +243,6 @@ export function buildPersonJsonLd(baseUrl: string): Record<string, unknown> {
     alternateName: PROFESSIONAL_PROFILE.alternateNames,
     description: PROFESSIONAL_PROFILE.summary,
     worksFor: { "@type": "Organization", name: CURRENT_ROLE.organization },
-    homeLocation: { "@type": "Place", name: `${PROFESSIONAL_PROFILE.location.city}, ${PROFESSIONAL_PROFILE.location.country}` },
     knowsLanguage: PROFESSIONAL_PROFILE.languages.map(({ name }) => name),
     sameAs: [PUBLIC_AUTHOR_PROFILE.linkedIn, PUBLIC_AUTHOR_PROFILE.github],
     knowsAbout: publicKnowsAboutTopics(),

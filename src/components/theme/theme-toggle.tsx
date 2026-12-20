@@ -3,11 +3,8 @@
 import { useTheme } from "./theme-provider";
 
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
-  const { theme, toggleTheme, ready, canToggleTheme } = useTheme();
+  const { theme, toggleTheme, ready } = useTheme();
 
-  if (!canToggleTheme) {
-    return null;
-  }
 
   const isDark = theme === "dark";
 

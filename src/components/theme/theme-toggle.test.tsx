@@ -10,7 +10,6 @@ vi.mock("@/components/theme/theme-provider", () => ({
     theme: "dark",
     toggleTheme: vi.fn(),
     ready: true,
-    canToggleTheme: false,
     setTheme: vi.fn(),
   }),
 }));
@@ -18,7 +17,7 @@ vi.mock("@/components/theme/theme-provider", () => ({
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 describe("ThemeToggle", () => {
-  it("renders nothing when theme cannot be toggled", () => {
-    expect(renderToStaticMarkup(<ThemeToggle compact />)).toBe("");
+  it("offers the other theme with an accessible name", () => {
+    expect(renderToStaticMarkup(<ThemeToggle compact />)).toContain("Switch to light mode");
   });
 });

@@ -1,3 +1,5 @@
+import { CASES } from "./case-studies";
+import { OPEN_SOURCE_PROJECTS } from "./open-source-portfolio";
 import { normalizePublicSiteOrigin } from "./site-origin";
 import { ABOUT_PAGE_PATH } from "./about-content";
 import { PROFESSIONAL_DATA_UPDATED_AT, PROFESSIONAL_PAGES } from "./professional-profile";
@@ -22,7 +24,9 @@ export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitema
     { url: `${baseUrl}/mcp/postforge-publisher`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/tags`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     { url: `${baseUrl}/categories`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
-    ...[ABOUT_PAGE_PATH, ...Object.values(PROFESSIONAL_PAGES).map(({ path }) => path)].map((path) => ({
+    ...[ABOUT_PAGE_PATH, "/portfolio", "/products",
+      ...CASES.map(item => "/projects/" + item.id),
+      ...OPEN_SOURCE_PROJECTS.map(project => "/portfolio/" + project.id), ...Object.values(PROFESSIONAL_PAGES).map(({ path }) => path)].map((path) => ({
       url: `${baseUrl}${path}`,
       lastModified: new Date(`${PROFESSIONAL_DATA_UPDATED_AT}T00:00:00.000Z`),
       changeFrequency: "monthly" as const,

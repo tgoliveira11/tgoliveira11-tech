@@ -1,8 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { ForcedPublicTheme } from "@/lib/env";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import type { PublicThemeDefault } from "@/lib/env";
 import {
   applyTheme,
   getStoredTheme,
@@ -16,7 +16,6 @@ type ThemeContextValue = {
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
   ready: boolean;
-  canToggleTheme: boolean;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -27,21 +26,20 @@ function isPublicPath(pathname: string): boolean {
 
 export function ThemeProvider({
   children,
-  forcedPublicTheme = null,
+  defaultPublicTheme = null,
 }: {
   children: React.ReactNode;
-  forcedPublicTheme?: ForcedPublicTheme | null;
+  defaultPublicTheme?: PublicThemeDefault | null;
 }) {
   const pathname = usePathname();
   const isPublicRoute = isPublicPath(pathname);
-  const effectiveForcedTheme = isPublicRoute ? forcedPublicTheme : null;
+  const fallback = isPublicRoute ? defaultPublicTheme : null;
   const [theme, setThemeState] = useState<Theme>("light");
   const [ready, setReady] = useState(false);
-  const initialized = useRef(false);
+
 
   useEffect(() => {
-    const initialTheme = effectiveForcedTheme ?? getStoredTheme() ?? "light";
-    initialized.current = true;
+    const initialTheme = getStoredTheme() ?? fallback ?? "light";
     applyTheme(initialTheme);
     queueMicrotask(() => {
       setThemeState(initialTheme);
@@ -49,7 +47,7 @@ export function ThemeProvider({
     });
 
     function onStorage(event: StorageEvent) {
-      if (effectiveForcedTheme || event.key !== THEME_STORAGE_KEY || !event.newValue) {
+      if (event.key !== THEME_STORAGE_KEY || !event.newValue) {
         return;
       }
       if (event.newValue === "light" || event.newValue === "dark") {
@@ -60,42 +58,21 @@ export function ThemeProvider({
 
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [effectiveForcedTheme]);
+  }, [fallback]);
 
-  useEffect(() => {
-    if (!initialized.current) {
-      return;
+  const value = useMemo<ThemeContextValue>(() => {
+    function choose(next: Theme) {
+      applyTheme(next);
+      persistTheme(next);
+      setThemeState(next);
     }
-
-    if (effectiveForcedTheme) {
-      applyTheme(effectiveForcedTheme);
-      return;
-    }
-
-    applyTheme(theme);
-    persistTheme(theme);
-  }, [theme, effectiveForcedTheme]);
-
-  const value = useMemo<ThemeContextValue>(
-    () => ({
-      theme: effectiveForcedTheme ?? theme,
+    return {
+      theme,
       ready,
-      canToggleTheme: !effectiveForcedTheme,
-      setTheme: (nextTheme) => {
-        if (effectiveForcedTheme) {
-          return;
-        }
-        setThemeState(nextTheme);
-      },
-      toggleTheme: () => {
-        if (effectiveForcedTheme) {
-          return;
-        }
-        setThemeState((current) => (current === "light" ? "dark" : "light"));
-      },
-    }),
-    [theme, ready, effectiveForcedTheme]
-  );
+      setTheme: choose,
+      toggleTheme: () => choose(theme === "light" ? "dark" : "light"),
+    };
+  }, [theme, ready]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

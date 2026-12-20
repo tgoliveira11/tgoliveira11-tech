@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { load } from "cheerio";
 import { trackGoogleAnalyticsClick, trackGoogleAnalyticsNavigation } from "../src/components/public/google-analytics";
+import { OPEN_SOURCE_PROJECTS } from "../src/modules/public/open-source-portfolio";
+import { CASES } from "../src/modules/public/case-studies";
 import fixture from "./fixtures/professional-http-smoke.json";
 
 const measurementId = "G-LOCALTEST";
@@ -14,7 +16,9 @@ async function main() {
   const registryProjects = new Set<string>();
   const guideSources = new Set<string>();
   const sections = new Set<string>();
-  const routes = [...fixture.htmlPages, guide, ...fixture.seeded.listingPaths, fixture.seeded.articlePath];
+  const routes = [...fixture.htmlPages, guide, "/products", "/portfolio",
+    ...OPEN_SOURCE_PROJECTS.map(item => "/portfolio/" + item.id),
+    ...CASES.map(item => "/projects/" + item.id), ...fixture.seeded.listingPaths, fixture.seeded.articlePath];
   const tested = new Set<string>();
   let activations = 0;
 
@@ -83,10 +87,10 @@ async function main() {
           assert.equal(decodeURIComponent(destination.pathname.split("/")[3]), fields.mcp_name);
           registryProjects.add(String(fields.repository_id));
         }
-        assert(["website", "documentation", "article", "repository", "mcp_guide", "registry"].includes(String(fields.project_target)));
+        assert(["website", "documentation", "article", "repository", "mcp_guide", "registry", "technical_details"].includes(String(fields.project_target)));
       }
       if (name === "case_study_index_click") {
-        assert.equal(fields.case_study_id, destination.hash.slice(1));
+        assert.equal(fields.case_study_id, destination.hash.slice(1) || destination.pathname.split("/").pop());
       }
       if (name === "github_cta_click" && analyticsComponent === "open_source") {
         assert.equal(fields.repository_id, destination.pathname.slice(1));

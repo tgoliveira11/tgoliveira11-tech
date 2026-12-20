@@ -86,6 +86,8 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
                   Reflections
                 </Link>
               </li>
+              <li><Link href="/portfolio" data-analytics-event="professional_nav_click" data-analytics-component="site_footer">Projects</Link></li>
+              <li><Link href="/products" data-analytics-event="professional_nav_click" data-analytics-component="site_footer">Products</Link></li>
               <li>
                 <Link href="/about" className="hover:text-[var(--primary)]">
                   About
@@ -93,7 +95,7 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
               </li>
               <li>
                 <Link href="/blog" className="hover:text-[var(--primary)]">
-                  Articles
+                  Insights
                 </Link>
               </li>
               <li>

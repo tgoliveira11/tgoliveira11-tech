@@ -39,7 +39,7 @@ export type UploadProviderName = "local" | "vercel-blob";
 
 export type EmailProviderName = "outpost-server" | "console" | "resend";
 
-export type ForcedPublicTheme = "light" | "dark";
+export type PublicThemeDefault = "light" | "dark";
 
 export function readEmailProvider(): string | undefined {
   return readEnv("EMAIL_PROVIDER");
@@ -57,7 +57,7 @@ export function readEmailReplyTo(): string | undefined {
   return readEnv("EMAIL_REPLY_TO");
 }
 
-export function readPublicSiteTheme(): ForcedPublicTheme | null {
+export function readPublicSiteTheme(): PublicThemeDefault | null {
   const value = readEnv("PUBLIC_SITE_THEME")?.toLowerCase();
   if (!value) {
     return null;

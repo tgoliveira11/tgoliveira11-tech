@@ -6,21 +6,35 @@ import {
   readPublicPostsPageSize,
 } from "@/lib/env";
 import { normalizePage } from "@/lib/pagination";
-import { HOME_TOPICS_TAG_LIMIT, splitHomeEditorialSections } from "./public-display";
+import { HOME_TOPICS_TAG_LIMIT } from "./public-display";
+
+const selected = [
+  "2026-07-24-what-breaks-first-when-text-to-sql-moves-from-demo-to-production",
+  "2023-06-16-software-solution-system-architecture",
+  "2026-07-24-from-concept-to-commercialization-building-and-scaling-a-b2b-mobility-platform",
+];
+const more = [
+  "agentic-software-development-outpost-tgoliveira11-tech",
+  "why-zerocost-mcp-returns-63-and-still-says-unknown",
+  "aircraft-maintenance-data-platform",
+  "2023-06-04-api-security",
+  "2026-06-16-opinionated-authentication-foundation",
+];
 
 export async function getHomePagePosts() {
-  const config = await getBlogConfig();
-  const recentLimit = readHomeRecentPostsLimit();
-  const bundles = await repo.listPublishedPostBundles({
-    limit: recentLimit + 12,
-  });
-  const { featuredInsights, recent } = splitHomeEditorialSections(bundles, recentLimit);
-
-  return {
-    config,
-    featuredInsights,
-    recent,
+  const recentLimit = Math.max(5, Math.min(8, readHomeRecentPostsLimit()));
+  const preferredSlugs = [...selected, ...more];
+  const [config, bundles] = await Promise.all([
+    getBlogConfig(),
+    repo.listPublishedPostBundles({ limit: selected.length + recentLimit, preferredSlugs }),
+  ]);
+  // Preserve the publication filter and fall back to public order when a pick is unavailable.
+  const rank = (slug: string) => {
+    const index = preferredSlugs.indexOf(slug);
+    return index < 0 ? preferredSlugs.length : index;
   };
+  const ordered = [...bundles].sort((a, b) => rank(a.post.slug) - rank(b.post.slug));
+  return { config, featuredInsights: ordered.slice(0, selected.length), recent: ordered.slice(selected.length) };
 }
 
 export async function getBlogListingPage(page: number) {

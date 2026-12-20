@@ -29,18 +29,15 @@ describe("site header admin convenience link", () => {
     expect(source).toContain("Admin");
   });
 
-  it("uses a hamburger menu for mobile public navigation", () => {
-    const headerSource = readSource("src/components/public/site-header.tsx");
-    const navSource = readSource("src/components/public/site-nav.tsx");
-
-    expect(navSource).toContain('{isOpen ? "Close" : "Menu"}');
-    expect(navSource).not.toContain('aria-label="Toggle navigation"');
-    expect(navSource).toContain("aria-expanded");
-    expect(readSource("src/app/(public)/editorial.css")).toMatch(
-      /@media \(min-width: 1024px\) \{\s*\.editorial-nav-toggle \{ display: none; \}/,
-    );
-    expect(navSource).toContain("absolute left-4 right-4 top-full");
-    expect(headerSource).toContain("grid-cols-[minmax(0,1fr)_auto]");
+  it("keeps priority destinations visible and offers a keyboard-accessible projects menu", () => {
+    const nav = readSource("src/components/public/site-nav.tsx");
+    expect(readSource("src/components/public/site-header.tsx")).toContain("sticky top-0");
+    expect(nav).toContain('aria-label="Search"');
+    expect(nav).toContain('<summary>Projects');
+    expect(nav).toContain('event.key === "Escape"');
+    for (const path of ["/experience", "/projects", "/recruiters", "/portfolio", "/products", "/open-source"]) {
+      expect(nav).toContain('"' + path + '"');
+    }
   });
 
   it("places a keyboard-visible native skip link before the header and targets focusable main content", () => {
@@ -54,9 +51,9 @@ describe("site header admin convenience link", () => {
     expect(readSource("src/app/(public)/editorial.css")).toMatch(/\.public-main\s*\{\s*scroll-margin-block-start:/);
   });
 
-  it("shows the theme toggle only from the desktop navigation breakpoint", () => {
+  it("offers a compact theme control on both mobile and desktop", () => {
     const source = readSource("src/components/public/site-header.tsx");
 
-    expect(source).toContain('className="hidden shrink-0 items-center gap-2 lg:flex"');
+    expect(source.match(/<ThemeToggle compact \/>/g)).toHaveLength(2);
   });
 });

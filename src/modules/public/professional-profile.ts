@@ -16,7 +16,7 @@ export { OPEN_SOURCE_PROJECTS } from "./open-source-portfolio";
 export { CANONICAL_ORIGIN as CONFIGURED_SITE_ORIGIN } from "./site-origin";
 export const PROFILE_JSON_PATH = "/profile.json";
 export const PROFESSIONAL_SCHEMA_VERSION = "1.0.0";
-export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-19";
+export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-20";
 
 const YEAR_MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
@@ -43,7 +43,6 @@ export type ExperienceRole = {
   id: string;
   title: string;
   organization: string;
-  location: string;
   start: YearMonth;
   end: YearMonth | null;
   status: "current" | "prior";
@@ -188,7 +187,6 @@ export const PROFESSIONAL_EXPERIENCE = [
     id: "telus",
     title: "Engineering Lead - AI Platforms & Agentic Systems",
     organization: "TELUS Digital",
-    location: "Distributed, United States and India",
     start: "2025-01",
     end: null,
     status: "current",
@@ -216,7 +214,6 @@ export const PROFESSIONAL_EXPERIENCE = [
     id: "cbyk",
     title: "Senior Solutions Architect - GOL Airlines, via CBYK",
     organization: "CBYK Consultoria",
-    location: "São Paulo, Brazil",
     start: "2023-08",
     end: "2025-01",
     status: "prior",
@@ -233,7 +230,6 @@ export const PROFESSIONAL_EXPERIENCE = [
     id: "zuri",
     title: "Senior Solutions Architect | Senior Consulting Software Engineer",
     organization: "Zuri",
-    location: "São Paulo, Brazil",
     start: "2019-05",
     end: "2023-08",
     status: "prior",
@@ -250,7 +246,6 @@ export const PROFESSIONAL_EXPERIENCE = [
     id: "tecletaxi",
     title: "Co-Founder & Managing Director - TecleTaxi Corporativo",
     organization: "TecleTaxi Corporativo | Human Bios Group",
-    location: "São Paulo, Brazil",
     start: "2013-07",
     end: "2018-12",
     status: "prior",
@@ -278,7 +273,6 @@ export const PROFESSIONAL_EXPERIENCE = [
     id: "interfactory-delivery",
     title: "Project Manager",
     organization: "Interfactory Soluções de Tecnologia | Human Bios Group",
-    location: "São Paulo, Brazil",
     start: "2008-10",
     end: "2013-07",
     status: "prior",
@@ -294,7 +288,6 @@ export const PROFESSIONAL_EXPERIENCE = [
     id: "interfactory-architecture",
     title: "Solutions Architect",
     organization: "Interfactory Soluções de Tecnologia | Human Bios Group",
-    location: "São Paulo, Brazil",
     start: "2005-06",
     end: "2008-10",
     status: "prior",
@@ -309,7 +302,6 @@ export const PROFESSIONAL_EXPERIENCE = [
     id: "cadmus",
     title: "Lead Software Engineer | Software Engineer",
     organization: "Cadmus Soluções em TI",
-    location: "São Paulo, Brazil",
     start: "2002-12",
     end: "2005-05",
     status: "prior",
@@ -324,7 +316,6 @@ export const PROFESSIONAL_EXPERIENCE = [
     id: "eself",
     title: "Software Engineer",
     organization: "eSelf",
-    location: "São Paulo, Brazil",
     start: "2001-02",
     end: "2002-12",
     status: "prior",
@@ -788,7 +779,6 @@ export const PROFESSIONAL_PROFILE = {
   headline: "Engineering Leader · Engineering Management · Technical Program & Delivery Management",
   summary:
     "Engineering and delivery leader with 24+ years across software engineering, solution architecture, cloud platforms, product development, project management, and people leadership.",
-  location: { city: "São Paulo", country: "Brazil", countryCode: "BR" },
   availability: {
     statement: "Open to 100% remote roles with global companies hiring across LATAM",
     startDate: null,
@@ -836,9 +826,9 @@ export const PUBLIC_IDENTITY_FACTS = [
 export const PROFESSIONAL_PAGES = {
   experience: { path: "/experience", label: "Experience", description: "Employment history for Thiago Goulart de Oliveira, from the current TELUS Digital role back to February 2001." },
   skills: { path: "/skills", label: "Skills", description: "Skills linked to roles, projects, and writing, with practice and last-known period where the résumé supports them." },
-  projects: { path: "/projects", label: "Projects", description: "Self-reported professional case studies in enterprise AI, multi-cloud architecture, SaaS modernization, mobility, and payments." },
-  resume: { path: "/resume", label: "Resume", description: "Résumé for Thiago Goulart de Oliveira, engineering and delivery leader based in São Paulo." },
-  recruiters: { path: "/recruiters", label: "For recruiters", description: "Current role, role interests, languages, and remote eligibility for Thiago Goulart de Oliveira." },
+  projects: { path: "/projects", label: "Case Studies", description: "Explore six decisions in engineering leadership, from enterprise AI and cloud architecture to mobility and payments." },
+  resume: { path: "/resume", label: "Resume", description: "Résumé for Thiago Goulart de Oliveira, engineering and delivery leader." },
+  recruiters: { path: "/recruiters", label: "For Recruiters", description: "Open to leadership opportunities across enterprise AI, technology platforms, architecture and product engineering." },
   openSource: { path: "/open-source", label: "Open source", description: "MCP servers, libraries and developer tools by Thiago Goulart de Oliveira, with source code, documentation and contributions to other projects." },
   contact: { path: "/contact", label: "Contact", description: "LinkedIn and GitHub for Thiago Goulart de Oliveira." },
 } as const satisfies Record<ProfessionalPageKey, { path: string; label: string; description: string }>;
@@ -1010,7 +1000,6 @@ export function buildPublicProfileDocument(baseUrl: string) {
     alternateNames: PROFESSIONAL_PROFILE.alternateNames,
     headline: PROFESSIONAL_PROFILE.headline,
     summary: PROFESSIONAL_PROFILE.summary,
-    location: PROFESSIONAL_PROFILE.location,
     availability: PROFESSIONAL_PROFILE.availability,
     experienceYears: {
       statedMinimum: PROFESSIONAL_PROFILE.statedMinimumYears,
@@ -1091,7 +1080,9 @@ export function buildProfessionalPageJsonLd(page: ProfessionalPageKey, baseUrl: 
     nodes.push({
       "@context": "https://schema.org",
       "@type": "ItemList",
-      itemListElement: PROFESSIONAL_PROJECTS.map((project, index) => {
+      itemListElement: PROFESSIONAL_PROJECTS.flatMap<{ id: string; name: string; problem: string; relatedWritingId: keyof typeof PUBLISHED_WRITING | null }>(project => project.id === "gol-multi-cloud"
+        ? [project, { id: "gol-aircraft-maintenance", name: "Paper Records to Maintenance Data", problem: "Digitizing maintenance records at GOL.", relatedWritingId: null }]
+        : [project]).map((project, index) => {
         const writing = project.relatedWritingId ? PUBLISHED_WRITING[project.relatedWritingId] : null;
         return {
           "@type": "ListItem",
@@ -1100,6 +1091,7 @@ export function buildProfessionalPageJsonLd(page: ProfessionalPageKey, baseUrl: 
             "@type": "CreativeWork",
             name: project.name,
             description: project.problem,
+            url: origin + "/projects/" + project.id,
             ...(writing ? { subjectOf: { "@type": "Article", name: writing.label, url: `${origin}${writing.path}` } } : {}),
           },
         };
@@ -1111,7 +1103,7 @@ export function buildProfessionalPageJsonLd(page: ProfessionalPageKey, baseUrl: 
     nodes.push({
       "@context": "https://schema.org",
       "@type": "ItemList",
-      itemListElement: OPEN_SOURCE_PROJECTS.map((project, index) => ({
+      itemListElement: OPEN_SOURCE_PROJECTS.filter(project => project.license).map((project, index) => ({
         "@type": "ListItem",
         position: index + 1,
         item: {

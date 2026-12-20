@@ -10,7 +10,6 @@ export const PUBLIC_AUTHOR_PROFILE = {
   name: PROFESSIONAL_PROFILE.name,
   fullName: PROFESSIONAL_PROFILE.name,
   title: CURRENT_ROLE.title,
-  location: `${PROFESSIONAL_PROFILE.location.city}, ${PROFESSIONAL_PROFILE.location.country}`,
   ...PROFESSIONAL_PROFILE.profiles,
 } as const;
 

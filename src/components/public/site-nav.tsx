@@ -2,90 +2,60 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId, useRef, useState } from "react";
-import { EDITORIAL_CATEGORIES } from "@/modules/public/editorial-taxonomy";
+import { useRef } from "react";
 
-const primaryLinks = [
-  { href: "/projects", label: "Work" },
-  { href: "/blog", label: "Writing" },
-  { href: "/about", label: "About" },
-] as const;
-const profileLinks = [
-  { href: "/experience", label: "Experience" },
-  { href: "/skills", label: "Skills" },
-  { href: "/resume", label: "Resume" },
-  { href: "/open-source", label: "Open source" },
-  { href: "/contact", label: "Contact" },
-] as const;
+const projects = [
+  { href: "/portfolio", label: "All projects" },
+  { href: "/products", label: "Products" },
+  { href: "/open-source", label: "Open Source" },
+];
 
 export function SiteNav({ hideSearchLink = false }: { hideSearchLink?: boolean }) {
   const pathname = usePathname();
-  const menuId = useId();
-  const [isOpen, setIsOpen] = useState(false);
-  const menuToggle = useRef<HTMLButtonElement>(null);
-  const more = useRef<HTMLDetailsElement>(null);
+  const menu = useRef<HTMLDetailsElement>(null);
 
-  function closeNavigation() {
-    setIsOpen(false);
-    if (more.current) more.current.open = false;
+  function close() {
+    if (menu.current) menu.current.open = false;
   }
 
-  function isCurrent(href: string) {
-    return pathname === href || (href === "/blog" && pathname.startsWith("/blog/"));
+  function link(href: string, label: string) {
+    return <Link href={href} aria-current={pathname === href ? "page" : undefined}
+      data-analytics-event="professional_nav_click" data-analytics-component="site_nav"
+      onClick={close}>{label}</Link>;
   }
 
   return (
-    <nav aria-label="Main navigation" className="editorial-nav" onKeyDown={(event) => {
-      if (event.key !== "Escape") return;
-      if (more.current?.open) {
-        more.current.open = false;
-        more.current.querySelector("summary")?.focus();
-      } else if (isOpen) {
-        setIsOpen(false);
-        menuToggle.current?.focus();
+    <nav aria-label="Main navigation" className="editorial-nav" onKeyDown={event => {
+      if (event.key === "Escape" && menu.current?.open) {
+        close();
+        menu.current.querySelector("summary")?.focus();
       }
     }}>
-      <button type="button" ref={menuToggle} aria-controls={menuId} aria-expanded={isOpen}
-        onClick={() => isOpen ? closeNavigation() : setIsOpen(true)}
-        className="editorial-nav-toggle">
-        {isOpen ? "Close" : "Menu"} <span aria-hidden="true">{isOpen ? "×" : "☰"}</span>
-      </button>
-      <div id={menuId} className={`editorial-nav-panel absolute left-4 right-4 top-full ${isOpen ? "is-open" : ""}`}>
-        <ul className="editorial-nav-list">
-          {primaryLinks.map(({ href, label }) => (
-            <li key={href}><Link href={href} aria-current={isCurrent(href) ? "page" : undefined}
-              onClick={closeNavigation}>{label}</Link></li>
-          ))}
-          <li className="editorial-nav-more">
-            <details ref={more}>
-              <summary>Topics &amp; profile <span aria-hidden="true">⌄</span></summary>
-              <div className="editorial-nav-dropdown">
-                <div>
-                  <p>Topics</p>
-                  <ul>{EDITORIAL_CATEGORIES.map(({ slug, navLabel }) => (
-                    <li key={slug}><Link href={`/categories/${slug}`} onClick={closeNavigation}
-                      aria-current={pathname === `/categories/${slug}` ? "page" : undefined}>{navLabel}</Link></li>
-                  ))}</ul>
-                </div>
-                <div>
-                  <p>Profile</p>
-                  <ul>{profileLinks.map(({ href, label }) => (
-                    <li key={href}><Link href={href} onClick={closeNavigation}
-                      aria-current={isCurrent(href) ? "page" : undefined}>{label}</Link></li>
-                  ))}</ul>
-                </div>
-              </div>
-            </details>
-          </li>
-          {!hideSearchLink && <li><Link href="/search" aria-current={isCurrent("/search") ? "page" : undefined}
-            onClick={closeNavigation}>Search</Link></li>}
-          <li><Link href="/recruiters" className="editorial-nav-cta"
-            aria-current={isCurrent("/recruiters") ? "page" : undefined} onClick={closeNavigation}
-            data-analytics-event="recruiter_cta_click" data-analytics-component="site_nav">
-            For recruiters
-          </Link></li>
-        </ul>
-      </div>
+      <ul className="editorial-nav-list">
+        <li>{link("/experience", "Experience")}</li>
+        <li>{link("/projects", "Case Studies")}</li>
+        <li className="editorial-nav-more">
+          <details ref={menu} onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) close();
+          }}>
+            <summary>Projects <span aria-hidden="true">⌄</span></summary>
+            <ul className="editorial-nav-dropdown">
+              {projects.map(({ href, label }) => <li key={href}>{link(href, label)}</li>)}
+            </ul>
+          </details>
+        </li>
+        <li>{link("/blog", "Insights")}</li>
+        {!hideSearchLink && <li><Link href="/search" aria-label="Search" onClick={close}>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" /><path d="M15 15L22 22" />
+          </svg>
+        </Link></li>}
+        <li className="editorial-nav-hiring"><Link href="/recruiters" className="editorial-nav-cta"
+          aria-current={pathname === "/recruiters" ? "page" : undefined} onClick={close}
+          data-analytics-event="recruiter_cta_click" data-analytics-component="site_nav">
+          For Recruiters
+        </Link></li>
+      </ul>
     </nav>
   );
 }
