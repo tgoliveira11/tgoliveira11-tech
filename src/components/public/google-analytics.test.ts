@@ -217,6 +217,21 @@ describe("Google Analytics public wiring", () => {
     expect(events()[0]?.[2]).not.toHaveProperty("repository_id");
   });
 
+  it("tracks canonical case and technical detail journeys with curated paths", () => {
+    const { browser, events } = stubBrowser("https://example.test/", "");
+    const data = { analyticsEvent: "case_study_index_click", analyticsComponent: "case_study_index" };
+    trackGoogleAnalyticsClick(measurementId, "https://example.test/projects/enterprise-ai?private", data);
+    trackGoogleAnalyticsClick(measurementId, "https://example.test/projects/private", data);
+    browser.location = new URL("https://example.test/products");
+    trackGoogleAnalyticsClick(measurementId, "https://example.test/portfolio/postforge", {
+      analyticsEvent: "project_link_click", analyticsComponent: "open_source", projectId: "postforge",
+    });
+    expect(events()).toHaveLength(2);
+    expect(events()[0][2].case_study_id).toBe("enterprise-ai");
+    expect(events()[1][2].project_target).toBe("technical_details");
+    expect(JSON.stringify(events())).not.toContain("private");
+  });
+
   it("reports the six approved Projects index IDs and drops invalid destinations", () => {
     const { events } = stubBrowser("https://example.test/projects?private=1", "");
     const data = { analyticsEvent: "case_study_index_click", analyticsComponent: "case_study_index" };

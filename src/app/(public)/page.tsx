@@ -1,17 +1,13 @@
 import { PublicEmptyState } from "@/components/public/public-empty-state";
-import { AboutPreview } from "@/components/public/about-preview";
+import Link from "next/link";
 import { FeaturedInsightsSection } from "@/components/public/featured-insights-section";
-import { HomeHero } from "@/components/public/home-hero";
+import { ExperienceSummary, HomeHero } from "@/components/public/home-hero";
 import { PublicLayout } from "@/components/public/public-layout";
 import { RecentPostsSection } from "@/components/public/recent-posts-section";
 import { FeaturedOpenSource } from "@/components/public/open-source-project";
-import { SelectedWork } from "@/components/public/selected-work";
-import { TopicsSection } from "@/components/public/topics-section";
+import { SelectedCases } from "@/components/public/case-catalog";
 import { getBlogConfig } from "@/modules/public/blog-config";
-import {
-  getHomePagePosts,
-  getHomePageTopics,
-} from "@/modules/public/public-posts.service";
+import { getHomePagePosts } from "@/modules/public/public-posts.service";
 import { PROFESSIONAL_PROFILE } from "@/modules/public/professional-profile";
 import { buildPublicPageMetadata } from "@/modules/public/seo";
 
@@ -28,16 +24,12 @@ export async function generateMetadata() {
 export default async function HomePage() {
   const { config, featuredInsights, recent } = await getHomePagePosts();
   const hasPublishedPosts = featuredInsights.length > 0 || recent.length > 0;
-  const topics = hasPublishedPosts ? await getHomePageTopics() : null;
-
-  const primaryPostsHref =
-    featuredInsights.length > 0 ? "#featured-insights" : recent.length > 0 ? "#recent-posts" : "/blog";
-
   return (
     <PublicLayout config={config}>
       <div className="editorial-home space-y-14">
-        <HomeHero primaryPostsHref={primaryPostsHref} />
-        <SelectedWork />
+        <HomeHero />
+        <ExperienceSummary />
+        <SelectedCases />
         <FeaturedOpenSource />
 
         {featuredInsights.length > 0 ? (
@@ -49,13 +41,26 @@ export default async function HomePage() {
           />
         ) : null}
 
-        {hasPublishedPosts ? <RecentPostsSection posts={recent} heading="Latest articles" /> : null}
+        {hasPublishedPosts && <RecentPostsSection posts={recent} />}
 
-        {hasPublishedPosts && topics ? (
-          <TopicsSection categories={topics.popularCategories} tags={topics.popularTags} />
-        ) : null}
-
-        <AboutPreview />
+        <section aria-labelledby="connect" className="editorial-recruiter-panel">
+          <p className="editorial-kicker">For Recruiters</p>
+          <h2 className="editorial-display" id="connect">Let’s connect</h2>
+          <p>{PROFESSIONAL_PROFILE.availability.statement}.</p>
+          <div className="editorial-actions">
+            <Link className="editorial-button editorial-button-primary" href="/recruiters"
+              data-analytics-event="recruiter_cta_click" data-analytics-component="professional_contact">
+              For Recruiters <span aria-hidden="true">→</span>
+            </Link>
+            <Link className="editorial-text-link" href="/resume" data-analytics-event="professional_nav_click"
+              data-analytics-component="professional_contact">View résumé</Link>
+            <a className="editorial-text-link" href={PROFESSIONAL_PROFILE.profiles.linkedIn}
+              data-analytics-event="linkedin_cta_click" data-analytics-component="professional_contact"
+              target="_blank" rel="noopener noreferrer">
+              LinkedIn <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+        </section>
       </div>
     </PublicLayout>
   );

@@ -148,7 +148,7 @@ See `.env.example` for:
 
 | Variable | Purpose | Default | Server-only | Notes |
 |----------|---------|---------|-------------|-------|
-| `PUBLIC_SITE_THEME` | Force public site theme | unset | No (safe to document) | `light` or `dark` hides the public theme toggle; empty = visitor choice |
+| `PUBLIC_SITE_THEME` | Default public theme | unset | No (safe to document) | `light` or `dark` sets the initial theme for visitors without a saved preference. Empty defaults to light. |
 
 Examples:
 
@@ -158,7 +158,7 @@ PUBLIC_SITE_THEME=light
 PUBLIC_SITE_THEME=
 ```
 
-Applies to public pages only. Admin theme toggle remains available when forced.
+Applies to public pages only. A saved browser choice takes priority on all pages.
 
 ---
 

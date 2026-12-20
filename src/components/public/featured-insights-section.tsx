@@ -1,37 +1,27 @@
-import { FeaturedPostCard } from "@/components/public/featured-post-card";
-import { PostList } from "@/components/public/post-list";
-import { PublicSectionHeading } from "@/components/public/public-section-heading";
+import { PostCard } from "./post-card";
 import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
 
 export function FeaturedInsightsSection({ posts }: { posts: PublicPostBundle[] }) {
-  if (posts.length === 0) {
-    return null;
-  }
-
-  const [primary, ...secondary] = posts;
-
+  if (!posts.length) return null;
   return (
     <section id="featured-insights" aria-labelledby="featured-insights-heading" className="scroll-mt-24">
-      <PublicSectionHeading
-        id="featured-insights-heading"
-        title="Featured insights"
-        description="Selected writing on AI platforms, architecture, product engineering, leadership, and career reinvention."
-        action={{ href: "/blog", label: "View all articles" }}
-      />
-      <div className="space-y-5">
-        <FeaturedPostCard bundle={primary} label="Featured insight" />
-        {secondary.length > 0 ? (
-          <PostList
-            posts={secondary}
-            layout="grid"
-            variant="compact"
-            maxTags={3}
-            showPromotionBadges={false}
-            analyticsEvent="home_featured_insight_click"
-            analyticsComponent="featured_insights"
-          />
-        ) : null}
+      <div className="editorial-section-heading">
+        <h2 id="featured-insights-heading" className="editorial-display">Selected Insights</h2>
       </div>
+      <ul className="grid gap-4 md:grid-cols-3">
+        {posts.map(bundle => (
+          <li key={bundle.post.id}>
+            <PostCard
+              bundle={{ ...bundle, category: null }}
+              variant="compact"
+              maxTags={0}
+              showPromotionBadges={false}
+              analyticsEvent="home_featured_insight_click"
+              analyticsComponent="featured_insights"
+            />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

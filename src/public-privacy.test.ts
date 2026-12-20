@@ -71,7 +71,7 @@ describe("public privacy boundaries", () => {
 
     const pages = Object.keys(PROFESSIONAL_PAGES) as ProfessionalPageKey[];
     const publicHtml = [
-      renderToStaticMarkup(createElement(HomeHero, { primaryPostsHref: "/blog" })),
+      renderToStaticMarkup(createElement(HomeHero)),
       ...pages.map((page) =>
         renderToStaticMarkup(createElement(ProfessionalPageBody, { page, baseUrl: "https://example.com" })),
       ),

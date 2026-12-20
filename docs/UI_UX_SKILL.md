@@ -282,9 +282,9 @@ PublicLayout
 ### Public theme
 
 - Visitors can toggle light/dark via the header theme control by default
-- Public and Admin theme controls are hidden on mobile so they do not reserve header space
-- `PUBLIC_SITE_THEME=light` or `PUBLIC_SITE_THEME=dark` forces the public theme and hides the toggle
-- Forced theme applies to public pages only; admin keeps its own theme toggle
+- Keep the public theme control visible on mobile and desktop.
+- `PUBLIC_SITE_THEME=light` or `PUBLIC_SITE_THEME=dark` sets the public default until a visitor chooses a theme.
+- The public default does not apply to Admin.
 
 ### Admin posts filters
 

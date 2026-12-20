@@ -41,7 +41,7 @@ export function AboutPageContent({
             <figcaption className="mt-4 text-center text-sm text-[var(--muted)] lg:text-left">
               <p className="font-medium text-[var(--foreground)]">{PUBLIC_AUTHOR_PROFILE.fullName}</p>
               <p className="mt-1">{hero.role}</p>
-              <p className="mt-1">{hero.location}</p>
+              <p className="mt-1">{hero.availability}</p>
             </figcaption>
           </figure>
 

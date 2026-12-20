@@ -1,6 +1,7 @@
-import { MCP_SERVERS, registryUrl } from "./open-source-portfolio";
+import { CASES } from "./case-studies";
+import { MCP_SERVERS, OPEN_SOURCE_PROJECTS, registryUrl } from "./open-source-portfolio";
 import { normalizePublicSiteOrigin } from "./site-origin";
-import { CURRENT_ROLE, PROFILE_JSON_PATH, PROFESSIONAL_PAGES, PROFESSIONAL_PROFILE, PROFESSIONAL_PROJECTS, PUBLIC_IDENTITY_FACTS } from "./professional-profile";
+import { CURRENT_ROLE, PROFILE_JSON_PATH, PROFESSIONAL_PAGES, PROFESSIONAL_PROFILE, PUBLIC_IDENTITY_FACTS } from "./professional-profile";
 import type { BlogConfig } from "./blog-config";
 import { ABOUT_PAGE_CONTENT, ABOUT_PAGE_PATH } from "./about-content";
 import { PUBLIC_AUTHOR_PROFILE } from "./author-profile";
@@ -52,7 +53,10 @@ function renderPublicPages(config: BlogConfig): string {
     `- [Search](${absoluteUrl(config, "/search")})`,
     ...Object.values(PROFESSIONAL_PAGES).map(({ label, path }) => `- [${label}](${absoluteUrl(config, path)})`),
     `- [Professional profile (JSON)](${absoluteUrl(config, PROFILE_JSON_PATH)})`,
-    ...PROFESSIONAL_PROJECTS.map(({ id, name }) => `- [${name}](${absoluteUrl(config, `/projects#${id}`)})`),
+    `- [Projects](${absoluteUrl(config, "/portfolio")})`,
+    `- [Products](${absoluteUrl(config, "/products")})`,
+    ...OPEN_SOURCE_PROJECTS.map(({ id, name }) => `- [${name}](${absoluteUrl(config, "/portfolio/" + id)})`),
+    ...CASES.map(({ id, name }) => `- [${name}](${absoluteUrl(config, `/projects/${id}`)})`),
     `- [About](${absoluteUrl(config, ABOUT_PAGE_PATH)})`,
     `- [RSS](${absoluteUrl(config, "/rss.xml")})`,
     `- [Sitemap](${absoluteUrl(config, "/sitemap.xml")})`,
@@ -116,7 +120,6 @@ This file is a concise, AI-readable map of the public content on ${baseUrl(sourc
 - Language: en
 - Author: ${PUBLIC_AUTHOR_PROFILE.fullName}
 - Role: ${CURRENT_ROLE.title} at ${CURRENT_ROLE.organization}
-- Location: ${PUBLIC_AUTHOR_PROFILE.location}
 - Availability: ${PROFESSIONAL_PROFILE.availability.statement}
 - Focus: ${PROFESSIONAL_HEADLINE}
 - Experience: ${PUBLIC_IDENTITY_FACTS.map((fact) => fact.text).join(" ")}
@@ -139,7 +142,7 @@ ${renderTaxonomy(source.config, "tags", source.tags)}
 
 ## Case studies
 
-${PROFESSIONAL_PROJECTS.map((project) => `- [${project.name}](${absoluteUrl(source.config, `/projects#${project.id}`)}): ${project.limitations}`).join("\n")}
+${CASES.map((project) => `- [${project.name}](${absoluteUrl(source.config, `/projects/${project.id}`)}): ${project.impact}`).join("\n")}
 
 ## Published Articles
 
@@ -189,7 +192,7 @@ ${renderMcpServers(source.config)}
 
 ## Case studies
 
-${PROFESSIONAL_PROJECTS.map((project) => `- ${project.name}: ${project.limitations}`).join("\n")}
+${CASES.map((project) => `- ${project.name}: ${project.impact}`).join("\n")}
 
 ## Articles
 

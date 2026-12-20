@@ -20,14 +20,15 @@ export function SiteHeader({
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3">
           <Link
             href="/"
-            className="editorial-brand min-w-0"
+            className="editorial-brand min-w-0" aria-label={siteTitle}
           >
             <span aria-hidden="true">TO</span>
-            <strong>{siteTitle}</strong>
+            <strong className={showAdminLink ? "hidden sm:block" : undefined}>{siteTitle}</strong>
           </Link>
 
           <div className="flex min-w-0 items-center justify-end gap-2">
-            <div className="flex shrink-0 items-center lg:hidden">
+            <div className="mr-28 flex shrink-0 items-center gap-1 lg:hidden">
+              <ThemeToggle compact />
               {showAdminLink ? <AdminConvenienceLink /> : null}
             </div>
             <div className="min-w-0">

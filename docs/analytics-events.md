@@ -36,8 +36,8 @@ navigation only. They do not indicate tool usage, article submission or publicat
 | `about_work_cta_click` | About hero case studies CTA to /projects. Before this change it pointed to /blog. | `component`, `link_url` |
 | `about_selected_work_click` | About selected work article card | `component`, `article_slug`, `link_url` |
 | `linkedin_cta_click` | LinkedIn CTA in hero, About, footer, or professional pages | `component`, `link_url`, `source` on Recruiters (`recruiter_top` or `recruiter_bottom`) |
-| `professional_page_view` | View of `/experience`, `/skills`, `/projects`, `/resume`, `/recruiters`, `/open-source`, or `/contact` | `page_location`, `page_path` |
-| `case_study_index_click` | Activation of a case study link in the Projects index | `case_study_id`, `component` (`case_study_index`), `link_url` |
+| `professional_page_view` | View of `/experience`, `/skills`, `/projects`, `/resume`, `/recruiters`, `/open-source`, `/portfolio`, `/products`, known case and solution details or `/contact` | `page_location`, `page_path` |
+| `case_study_index_click` | Activation of a case study link on the homepage or Case Studies index | `case_study_id`, `component` (`case_study_index`), `link_url` |
 | `professional_nav_click` | Professional navigation in the hero, footer, professional pages, or article context | `component`, `link_url` |
 | `recruiter_booking_click` | Recruiters page booking CTA | `component` (`professional_contact`), `source` (`recruiter_top`), page context. The calendar URL is omitted. |
 | `recruiter_cta_click` | “For recruiters” links in the hero, navigation, footer, professional pages, and article context | `component`, `link_url` |
@@ -73,7 +73,7 @@ Use `page_path` and `component` to separate the homepage, related articles, publ
 For the Open source repository breakdown, register **Repository ID** as an event-scoped custom dimension for `repository_id` before rollout. Filter Event count to `github_cta_click`, page path `/open-source`, and break down by Repository ID (for example, `tgoliveira11/outpost`). The existing event remains one event per tracked click. The website only supplies repository identities for destinations in the curated portfolio and omits query strings and fragments.
 
 For project discovery, register `project_target` as an event-scoped dimension
-and compare `website`, `documentation`, `repository` and `article` by page path.
+and compare `technical_details`, `website`, `documentation`, `repository` and `article` by page path.
 Repository clicks on the portfolio itself keep the existing `github_cta_click`
 event. Each click emits one custom event. Project destinations must match the
 curated entry and the referring page. Queries and fragments are excluded.

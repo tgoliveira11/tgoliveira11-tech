@@ -19,13 +19,13 @@ export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get("x-csp-nonce") ?? undefined;
-  const forcedPublicTheme = readPublicSiteTheme();
+  const defaultPublicTheme = readPublicSiteTheme();
 
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
-        <ThemeScript forcedPublicTheme={forcedPublicTheme} nonce={nonce} />
-        <Providers uiConfig={secureAuth.uiConfig} forcedPublicTheme={forcedPublicTheme}>
+        <ThemeScript defaultPublicTheme={defaultPublicTheme} nonce={nonce} />
+        <Providers uiConfig={secureAuth.uiConfig} defaultPublicTheme={defaultPublicTheme}>
           {children}
         </Providers>
         <SpeedInsights />

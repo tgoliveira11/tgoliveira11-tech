@@ -96,7 +96,7 @@ describe("getHomePagePosts", () => {
 
     const result = await getHomePagePosts();
 
-    expect(listPublishedPostBundlesMock).toHaveBeenCalledWith({ limit: 15 });
+    expect(listPublishedPostBundlesMock).toHaveBeenCalledWith(expect.objectContaining({ limit: 8 }));
     expect(result.featuredInsights.map((bundle) => bundle.post.id)).toEqual([
       "post-a",
       "post-b",
@@ -105,7 +105,25 @@ describe("getHomePagePosts", () => {
     expect(result.recent).toEqual([]);
   });
 
-  it("respects HOME_RECENT_POSTS_LIMIT when slicing recent posts", async () => {
+  it("selects the strategy picks ahead of newer posts without repeating them", async () => {
+    const slugs = [
+      "2026-07-24-what-breaks-first-when-text-to-sql-moves-from-demo-to-production",
+      "2023-06-16-software-solution-system-architecture",
+      "2026-07-24-from-concept-to-commercialization-building-and-scaling-a-b2b-mobility-platform",
+      "agentic-software-development-outpost-tgoliveira11-tech",
+      "why-zerocost-mcp-returns-63-and-still-says-unknown",
+      "aircraft-maintenance-data-platform",
+      "2023-06-04-api-security",
+      "2026-06-16-opinionated-authentication-foundation",
+    ];
+    listPublishedPostBundlesMock.mockResolvedValue([...slugs].reverse().map(slug => makeBundle(slug, { slug })));
+    const { featuredInsights, recent } = await getHomePagePosts();
+    expect(listPublishedPostBundlesMock).toHaveBeenCalledWith({ limit: 8, preferredSlugs: slugs });
+    expect(featuredInsights.map(({ post }) => post.slug)).toEqual(slugs.slice(0, 3));
+    expect(recent.map(({ post }) => post.slug)).toEqual(slugs.slice(3));
+  });
+
+  it("keeps up to five available links even when the configured limit is lower", async () => {
     readHomeRecentPostsLimitMock.mockReturnValue(2);
     const bundles = [
       makeBundle("1", { publicOrder: 0 }),
@@ -120,9 +138,9 @@ describe("getHomePagePosts", () => {
 
     const result = await getHomePagePosts();
 
-    expect(listPublishedPostBundlesMock).toHaveBeenCalledWith({ limit: 14 });
-    expect(result.recent).toHaveLength(2);
-    expect(result.recent.map((bundle) => bundle.post.id)).toEqual(["6", "7"]);
+    expect(listPublishedPostBundlesMock).toHaveBeenCalledWith(expect.objectContaining({ limit: 8 }));
+    expect(result.recent).toHaveLength(4);
+    expect(result.recent.map((bundle) => bundle.post.id)).toEqual(["4", "5", "6", "7"]);
   });
 });
 

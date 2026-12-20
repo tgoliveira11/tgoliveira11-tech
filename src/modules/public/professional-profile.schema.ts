@@ -31,10 +31,6 @@ export const professionalCanonSchema = z.object({
       statement: z.string().min(1),
       startDate: z.null(),
     }),
-    location: z.object({
-      city: z.string().min(1),
-      country: z.string().min(1),
-    }),
     targetRoles: z.array(z.string().min(1)).min(1),
     languages: z.array(z.object({
       code: z.string().min(2),

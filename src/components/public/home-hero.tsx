@@ -1,54 +1,58 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PUBLIC_AUTHOR_PROFILE } from "@/modules/public/author-profile";
 import { CURRENT_ROLE, PROFESSIONAL_PROFILE } from "@/modules/public/professional-profile";
 
-export function HomeHero({ primaryPostsHref }: { primaryPostsHref: string }) {
+export function HomeHero() {
   return (
     <section className="editorial-hero" aria-labelledby="home-hero-heading">
       <div className="editorial-hero-copy">
         <h1 id="home-hero-heading" className="editorial-display editorial-home-title">
-          Engineering leadership for enterprise AI
+          Engineering leadership for enterprise AI and scalable technology platforms.
         </h1>
         <p className="editorial-lead">
-          I lead teams building agentic systems for production.
-        </p>
-        <p className="editorial-muted">
-          {CURRENT_ROLE.title}.
+          24+ years connecting engineering, architecture and product strategy with business outcomes. Today, I lead distributed teams delivering enterprise AI systems.
         </p>
         <div className="editorial-actions">
-          <Link href="/projects" className="editorial-button editorial-button-primary"
+          <Link href="/experience" className="editorial-button editorial-button-primary"
             data-analytics-event="professional_nav_click" data-analytics-component="home_hero">
-            View case studies <span aria-hidden="true">→</span>
+            View Experience
           </Link>
-          <Link href={primaryPostsHref} className="editorial-button editorial-button-secondary"
-            data-analytics-event="home_explore_work_click" data-analytics-component="home_hero">
-            {primaryPostsHref === "#featured-insights" ? "Featured articles"
-              : primaryPostsHref === "#recent-posts" ? "Latest articles" : "Browse articles"}
-            <span aria-hidden="true">{primaryPostsHref.startsWith("#") ? "↓" : "→"}</span>
+          <Link href="/projects" className="editorial-button editorial-button-secondary"
+            data-analytics-event="professional_nav_click" data-analytics-component="home_hero">
+            Explore Case Studies
           </Link>
           <Link href="/recruiters" className="editorial-text-link"
             data-analytics-event="recruiter_cta_click" data-analytics-component="home_hero">
-            For recruiters
+            For Recruiters <span aria-hidden="true">→</span>
           </Link>
-          <a href={PROFESSIONAL_PROFILE.profiles.linkedIn} className="editorial-text-link"
-            target="_blank" rel="noopener noreferrer"
-            data-analytics-event="linkedin_cta_click" data-analytics-component="home_hero">
-            LinkedIn <span aria-hidden="true">↗</span>
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
         </div>
       </div>
       <figure className="editorial-portrait">
         <Image src="/images/about/thiago-oliveira.jpg" alt={`Portrait of ${PROFESSIONAL_PROFILE.name}`}
           width={1122} height={1402} sizes="(max-width: 767px) 240px, 336px" preload />
-        <figcaption>{PUBLIC_AUTHOR_PROFILE.location}</figcaption>
       </figure>
+    </section>
+  );
+}
+
+export function ExperienceSummary() {
+  return (
+    <section aria-labelledby="career-summary" className="space-y-5">
+      <h2 id="career-summary" className="editorial-display">Professional Experience</h2>
+      <p className="editorial-lead">{CURRENT_ROLE.title} at TELUS Digital.</p>
+      <p className="max-w-4xl editorial-muted">
+        I lead enterprise AI engineering today. Earlier, I worked on multi-cloud architecture for GOL via CBYK
+        and the transition to SaaS at Zuri. I co-founded TecleTaxi and led its mobility business after
+        managing a portfolio of technology projects at Interfactory.
+      </p>
       <dl className="editorial-facts" aria-label="Professional facts">
         <div><dt>Experience</dt><dd>{PROFESSIONAL_PROFILE.statedMinimumYears}+ years</dd></div>
         <div><dt>Distributed organization</dt><dd>{CURRENT_ROLE.team.size} people</dd></div>
-        <div><dt>Architecture across clouds</dt><dd>AWS · Azure · GCP · OCI</dd></div>
+        <div><dt>4 cloud ecosystems</dt><dd>AWS · Azure · GCP · OCI</dd></div>
+        <div><dt>Earlier multidisciplinary team at TecleTaxi</dt><dd>About 50 people</dd></div>
       </dl>
+      <Link href="/experience" className="editorial-text-link" data-analytics-event="professional_nav_click"
+        data-analytics-component="home_hero">Explore experience <span aria-hidden="true">→</span></Link>
     </section>
   );
 }

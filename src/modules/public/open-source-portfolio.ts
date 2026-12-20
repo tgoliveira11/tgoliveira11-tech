@@ -135,6 +135,7 @@ const projects = [
   },
   {
     id: "selahkeep", name: "SelahKeep", repository: "selahkeep",
+    website: "https://www.selahkeep.com/",
     group: "applications", license: null, evidenceId: "ev-repo-selahkeep",
     description: "Encrypted notes and letters vault MVP exploring client-side encryption, passkeys, and recovery codes.",
     usage: "Public implementation of a privacy-focused product prototype.",
@@ -181,6 +182,7 @@ const projects = [
 export const OPEN_SOURCE_PROJECTS: readonly OpenSourceProject[] = projects.map(({ repository, ...project }) => ({
   ...project,
   url: `${github}/${repository}`,
+  documentation: ("documentation" in project && project.documentation) || `${github}/${repository}/blob/${repository === "CashFlow" ? "master" : "main"}/README.md`,
   role: "owner",
   liveMetadataChecked: true,
   readmeReviewedOn: project.readmeReviewedOn ?? reviewedOn,
@@ -198,4 +200,10 @@ type ExternalContribution = {
   description: string;
 };
 
-export const EXTERNAL_OPEN_SOURCE_CONTRIBUTIONS: readonly ExternalContribution[] = [];
+export const EXTERNAL_OPEN_SOURCE_CONTRIBUTIONS: readonly ExternalContribution[] = [{
+  url: "https://github.com/monemarcal/codequeen/commit/2e73c59a0754f21f142627d86621829775669bc8",
+  repository: "monemarcal/codequeen",
+  title: "CodeQueen repository synchronization",
+  status: "accepted",
+  description: "I contributed Python and GitHub Actions workflows to synchronize branches, tags and linked records between CodeQueen repositories.",
+}];

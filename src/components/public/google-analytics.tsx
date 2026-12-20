@@ -16,6 +16,7 @@ type WebVitalsMetric = Parameters<Parameters<typeof useReportWebVitals>[0]>[0];
 type SearchParamsLike = Pick<URLSearchParams, "get">;
 
 const PROFESSIONAL_PAGE_PATHS = new Set([
+  "/portfolio", "/products",
   "/experience",
   "/skills",
   "/projects",
@@ -79,6 +80,8 @@ declare global {
 }
 
 function publicAnalyticsPath(pathname: string): string | null {
+  if (pathname.startsWith("/projects/") && CASE_STUDY_IDS.has(pathname.slice(10))) return pathname;
+  if (OPEN_SOURCE_PROJECTS.some(project => pathname === "/portfolio/" + project.id)) return pathname;
   if (PUBLIC_PAGE_PATHS.has(pathname)) {
     return pathname;
   }
@@ -275,19 +278,22 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
     const articles = project.articles?.map(({ slug }) => `/blog/${slug}`) ?? [];
     const home = pathname === "/" && project.featured;
     const portfolio = pathname === "/open-source";
+    const catalog = portfolio || pathname === "/products" || pathname === "/portfolio" ||
+      pathname === "/portfolio/" + project.id;
     const article = articles.includes(pathname);
     const destination = `${url.origin}${url.pathname}`;
     if (component === "site_footer") {
       if (project.id !== "postforge" || destination !== project.website || !publicAnalyticsPath(pathname)) return;
-    } else if (component !== "open_source" || (!home && !portfolio && !article)) return;
+    } else if (component !== "open_source" || (!home && !catalog && !article)) return;
 
     const server = project.mcpServers?.find(item =>
       destination === registryUrl(item) || destination === item.guide || destination === item.reading?.url);
-    const target = destination === project.website ? "website"
-      : portfolio && server && destination === registryUrl(server) ? "registry"
-      : portfolio && (destination === project.reading?.url || destination === server?.reading?.url) ? "article"
-      : portfolio && destination === project.documentation ? "documentation"
-      : (home || portfolio) && destination === server?.guide ? "mcp_guide"
+    const target = destination === origin + "/portfolio/" + project.id ? "technical_details"
+      : destination === project.website ? "website"
+      : catalog && server && destination === registryUrl(server) ? "registry"
+      : catalog && (destination === project.reading?.url || destination === server?.reading?.url) ? "article"
+      : (catalog || home || article) && destination === project.documentation ? "documentation"
+      : (home || catalog) && destination === server?.guide ? "mcp_guide"
       : !portfolio && destination === project.url ? "repository"
       : !article && url.origin === origin && articles.includes(url.pathname) ? "article"
       : undefined;
@@ -322,18 +328,16 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
 
   const linkUrl = clickDestination(href);
   if (eventName === "case_study_index_click") {
-    const projectsUrl = `${window.location.origin}/projects`;
-    if (window.location.pathname !== "/projects" || linkUrl !== projectsUrl ||
-      data.analyticsComponent !== "case_study_index") {
-      return;
-    }
-
-    const caseStudyId = controlledValue(parsePublicHttpUrl(href)?.hash.slice(1), CASE_STUDY_IDS);
+    const url = parsePublicHttpUrl(href);
+    if (!url || !linkUrl || url.origin !== window.location.origin ||
+      !["/", "/projects"].includes(window.location.pathname) || data.analyticsComponent !== "case_study_index") return;
+    const id = url.pathname === "/projects" ? url.hash.slice(1) : url.pathname.match(/^\/projects\/([^/]+)$/)?.[1];
+    const caseStudyId = controlledValue(id, CASE_STUDY_IDS);
     if (caseStudyId) {
       emitEvent(measurementId, eventName, {
         case_study_id: caseStudyId,
         component: "case_study_index",
-        link_url: projectsUrl,
+        link_url: linkUrl,
       });
     }
     return;

@@ -66,7 +66,7 @@ describe("professional pages server html", () => {
     expect($('a[href="https://github.com/tgoliveira11/postforge"]')).toHaveLength(1);
     const link = $('a[href="https://github.com/tgoliveira11/zerocost-mcp"]');
     expect(link).toHaveLength(1);
-    expect(link.text()).toContain("GitHub");
+    expect(link.text()).toMatch(/Source code|GitHub/);
     expect(link.attr("data-analytics-event")).toBe("github_cta_click");
     expect(link.attr("data-analytics-component")).toBe("open_source");
     const card = $('#mcp-servers li').first();
@@ -96,8 +96,8 @@ describe("professional pages server html", () => {
     expect(experience).not.toContain("gmail");
     expect(skills).toContain("Accountable leadership");
     expect(skills).toContain("Python");
-    expect(projects).toContain("Limitations");
-    expect(projects).toContain("approximately 50 professionals");
+    expect(projects).toContain("Explore by competency");
+    expect(projects).toContain("Electronic forms replaced paper reports");
     expect(resume).toContain("Thiago Goulart de Oliveira");
     expect(resume).not.toContain(".pdf");
     expect(resume).not.toContain("Engineering Director");
@@ -107,7 +107,7 @@ describe("professional pages server html", () => {
     expect(contact).toContain("Connect on LinkedIn");
     expect(openSource).toContain("PostForge");
     expect(openSource).toContain("Outpost");
-    expect(openSource).toContain("Public source · no license identified");
+    expect(load(openSource)("li").text()).not.toContain("Public source · no license identified");
     expect(openSource).toContain("Contributions to other projects");
     expect(openSource).toContain("secure-auth monorepo");
     expect(openSource).toContain("consumer-demo");
@@ -118,13 +118,13 @@ describe("professional pages server html", () => {
 
   it("indexes every case study in display order, with a unique keyboard-focusable destination", () => {
     const html = load(renderToStaticMarkup(<ProfessionalPageBody page="projects" baseUrl={config.baseUrl} />));
-    const links = html('nav[aria-labelledby="case-study-index-title"] a').toArray();
+    const links = html('a[data-analytics-event="case_study_index_click"]').toArray();
     const targets = [
       "enterprise-ai", "gol-multi-cloud", "gol-aircraft-maintenance",
       "saas-modernization", "b2b-mobility", "frontpay",
     ];
 
-    expect(links.map((link) => html(link).attr("href"))).toEqual(targets.map((id) => `#${id}`));
+    expect(links.map((link) => html(link).attr("href"))).toEqual(targets.map((id) => `/projects/${id}`));
     expect(html("li[id][tabindex]").toArray().map((item) => html(item).attr("id"))).toEqual(targets);
     links.forEach((link, index) => {
       expect(html(link).attr("data-analytics-event")).toBe("case_study_index_click");
@@ -132,7 +132,7 @@ describe("professional pages server html", () => {
       const target = html(`#${targets[index]}`);
       expect(target).toHaveLength(1);
       expect(target.attr("tabindex")).toBe("-1");
-      expect(html(link).text().trim()).toBe(target.find("h2").text().trim());
+      expect(html(link).attr("aria-label")).toContain(target.find("h3").text().trim());
     });
   });
 
@@ -165,7 +165,7 @@ describe("professional pages server html", () => {
 
   it("assigns exactly one recruiter event to each entry link", () => {
     const placements = [
-      [renderToStaticMarkup(<HomeHero primaryPostsHref="/blog" />), "home_hero"],
+      [renderToStaticMarkup(<HomeHero />), "home_hero"],
       [renderToStaticMarkup(<SiteNav />), "site_nav"],
       [renderToStaticMarkup(<SiteFooter config={config} />), "site_footer"],
       [renderToStaticMarkup(<ProfessionalPageBody page="experience" baseUrl={config.baseUrl} />), "professional_page"],
@@ -181,10 +181,10 @@ describe("professional pages server html", () => {
   });
 
   it("exposes the case studies, article section, and résumé as explicit destinations", () => {
-    const home = renderToStaticMarkup(<HomeHero primaryPostsHref="#featured-insights" />);
+    const home = renderToStaticMarkup(<HomeHero />);
     expect(home).toContain("Engineering leadership for enterprise AI");
-    expect(home).toMatch(/href="\/projects"[^>]*>View case studies/);
-    expect(home).toMatch(/href="#featured-insights"[^>]*>Featured articles/);
+    expect(home).toMatch(/href="\/projects"[^>]*>Explore Case Studies/);
+    expect(home).toMatch(/href="\/experience"[^>]*>View Experience/);
 
     const recruiters = renderToStaticMarkup(<ProfessionalPageBody page="recruiters" baseUrl={config.baseUrl} />);
     expect(recruiters).toMatch(/href="\/resume"[^>]*>View résumé/);

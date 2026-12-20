@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import { FeaturedInsightsSection } from "./featured-insights-section";
 import { FeaturedPostCard } from "./featured-post-card";
 import { PostCard } from "./post-card";
 import { PostImage } from "./post-image";
@@ -61,6 +62,15 @@ const bundle: PublicPostBundle = {
 };
 
 describe("article card cover links", () => {
+  it("leaves tag navigation in the Insights archive", () => {
+    const article = { ...bundle, tags: [{ id: "example", name: "Example", slug: "example", createdAt: now, updatedAt: now }] };
+    const html = renderToStaticMarkup(<FeaturedInsightsSection posts={[article]} />);
+    expect(html).toContain("Selected Insights");
+    expect(html).toContain("home_featured_insight_click");
+    expect(html).not.toContain("/tags/");
+    expect(renderToStaticMarkup(<PostCard bundle={article} />)).toContain("/tags/example");
+  });
+
   it.each([PostCard, FeaturedPostCard])("describes article navigation on the cover link", (Card) => {
     const html = renderToStaticMarkup(<Card bundle={bundle} />);
     const coverLink = html.match(/<a\b[^>]*aria-label="Read Article title"[^>]*>/)?.[0];

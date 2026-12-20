@@ -85,7 +85,14 @@ External GitHub results reviewed:
 - [Beautiful Jekyll PR #1149](https://github.com/daattali/beautiful-jekyll/pull/1149)
   and [GitHub gitignore PR #4042](https://github.com/github/gitignore/pull/4042)
   were authored by the account and closed without merge.
-- [Codequeen commits](https://github.com/monemarcal/codequeen/commits/main/?author=tgoliveira11)
-  are attributable to the account on the default branch. The publicly visible
-  changes are small site-maintenance edits, so they are recorded here rather
-  than featured as portfolio work.
+- [CodeQueen synchronization](https://github.com/monemarcal/codequeen/commit/2e73c59a0754f21f142627d86621829775669bc8) is an accepted contribution to the MIT project on its default branch. Exclude the mirror from the ownership list.
+
+## Collection and evidence rules
+
+Use the same repository ID for the catalog, technical note, sitemap and event attribution.
+Maintain the evidence in `src/modules/public/solution-notes.ts` alongside the curated entries.
+Products can also appear in Open Source if the license is verified. Keep unlicensed public
+code in the full catalog and label its limits. Keep third-party contributions separate and
+link to accepted work. A working public demo supports a demo claim only. Recheck license,
+screenshots, documentation and status before changing maturity. Remove private identifiers
+and credentials from screenshots. Never query GitHub in the visitor request path.

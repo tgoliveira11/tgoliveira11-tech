@@ -1,28 +1,34 @@
+import Image from "next/image";
+import { solution } from "@/modules/public/solution-notes";
+import { PUBLIC_PROJECT_GROUPS } from "@/modules/public/open-source-portfolio";
+import { SolutionFilters } from "./solution-filters";
 import Link from "next/link";
 import { publicPostPath } from "@/modules/posts/slug";
 import { MCP_SERVERS, OPEN_SOURCE_PROJECTS, registryUrl, type McpServer, type OpenSourceProject } from "@/modules/public/open-source-portfolio";
 
-type Surface = "home" | "portfolio" | "article";
+type Surface = "home" | "portfolio" | "article" | "details" | "products";
 
 export function ProjectLinks({ project, surface }: { project: OpenSourceProject; surface: Surface }) {
   const portfolio = surface === "portfolio";
   const articles = surface === "article" ? [] : project.articles ?? [];
   const links = [
-    { url: project.website, label: `Explore ${project.name}` },
-    { url: !portfolio || project.website ? project.url : undefined, label: "GitHub" },
-    { url: portfolio ? project.documentation : undefined, label: "Documentation" },
-    { url: portfolio ? project.reading?.url : undefined, label: project.reading?.title },
+    { url: project.website, label: "Explore demo" },
+    { url: project.url, label: "Source code" },
+    { url: project.documentation, label: "Documentation" },
+    { url: portfolio || surface === "details" ? project.reading?.url : undefined, label: project.reading?.title },
   ].filter((link) => link.url);
   const guides = surface === "home" && project.group !== "mcp-servers" ? project.mcpServers ?? [] : [];
   if (!guides.length && !links.length && !articles.length) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-x-5">
+      {!project.website && <span className="text-sm text-[var(--muted)]">No public demo available</span>}
+      {surface !== "details" && <TechnicalLink project={project} />}
       {links.map(({ url, label }) => (
-        <a key={label} href={url} className="editorial-text-link"
+        <a target="_blank" rel="noopener noreferrer" key={label} href={url} className="editorial-text-link"
           data-analytics-event={portfolio && url === project.url ? "github_cta_click" : "project_link_click"}
           data-analytics-component="open_source" data-project-id={project.id}>
-          {label}<span aria-hidden="true">↗</span>
+          {label}<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
         </a>
       ))}
       {guides.map(server => <GuideLink key={server.registryName} project={project} server={server} />)}
@@ -37,6 +43,19 @@ export function ProjectLinks({ project, surface }: { project: OpenSourceProject;
   );
 }
 
+function TechnicalLink({ project }: { project: OpenSourceProject }) {
+  return <Link href={`/portfolio/${project.id}`} className="editorial-text-link"
+    data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
+    Technical details<span aria-hidden="true">→</span>
+  </Link>;
+}
+
+export function Preview({ project }: { project: OpenSourceProject }) {
+  const { preview } = solution(project);
+  return preview ? <Image src={`/portfolio/${project.id}.webp`} unoptimized alt={preview} width={1280} height={800}
+    className="w-full rounded-md border border-[var(--border)]" /> : null;
+}
+
 function GuideLink({ project, server, card = false }: { project: OpenSourceProject; server: McpServer; card?: boolean }) {
   const source = card ? "mcp_servers" : undefined;
   if (server.guide === "/mcp/postforge-publisher") {
@@ -48,40 +67,41 @@ function GuideLink({ project, server, card = false }: { project: OpenSourceProje
     );
   }
   return (
-    <a data-analytics-source={source} href={server.guide} className="editorial-text-link"
+    <a target="_blank" rel="noopener noreferrer" data-analytics-source={source} href={server.guide} className="editorial-text-link"
       data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
-      {server.guideLabel}<span aria-hidden="true">↗</span>
+      {server.guideLabel}<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
 }
 
-export function McpCards() {
+function McpCard({ project, server }: { project: OpenSourceProject; server: McpServer }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {MCP_SERVERS.map(({ project, server }) => (
-        <li key={server.registryName} className="flex min-w-0 flex-col gap-3 rounded-lg border border-[var(--border)] bg-[var(--card)] p-5">
+    <>
+      {project.group === "mcp-servers" && <Preview project={project} />}
           <div>
             <h3 className="text-lg font-semibold">{server.name}</h3>
-            <p className="text-sm text-[var(--muted)]">{[project.license, server.transport].filter(Boolean).join(" · ")}</p>
+            <p className="text-sm text-[var(--muted)]">{[project.license, server.transport, solution(project).maturity].filter(Boolean).join(" · ")}</p>
           </div>
+          <p className="font-medium">{solution(project).problem}</p>
           <p>{server.description}</p>
           <p className="text-sm text-[var(--muted)]">{server.policy}</p>
           <div className="mt-auto">
             <div className="flex flex-wrap gap-x-4">
-              {project.website && <a href={project.website} className="editorial-text-link"
+              {project.website && <a target="_blank" rel="noopener noreferrer" href={project.website} className="editorial-text-link"
                 data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source"
                 data-project-id={project.id}>
-                Explore {project.name}<span aria-hidden="true">↗</span>
+                Explore {project.name}<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
               </a>}
+              <TechnicalLink project={project} />
               <GuideLink card project={project} server={server} />
-              <a href={registryUrl(server)} className="editorial-text-link"
-                aria-label={server.name + " on MCP Registry"}
+              <a target="_blank" rel="noopener noreferrer" href={registryUrl(server)} className="editorial-text-link"
+                aria-label={server.name + " on MCP Registry (opens in a new tab)"}
                 data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
-                MCP Registry<span aria-hidden="true">↗</span>
+                MCP Registry<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
               </a>
-              {project.group === "mcp-servers" && <a href={project.url} className="editorial-text-link"
+              {project.group === "mcp-servers" && <a target="_blank" rel="noopener noreferrer" href={project.url} className="editorial-text-link"
                 data-analytics-source="mcp_servers" data-analytics-event="github_cta_click" data-analytics-component="open_source">
-                GitHub<span aria-hidden="true">↗</span>
+                GitHub<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
               </a>}
             </div>
             {project.articles?.map(({ slug, title }) => (
@@ -90,26 +110,70 @@ export function McpCards() {
                 {title}<span aria-hidden="true">→</span>
               </Link>
             ))}
-            {server.reading && <a href={server.reading.url} className="editorial-text-link"
+            {server.reading && <a target="_blank" rel="noopener noreferrer" href={server.reading.url} className="editorial-text-link"
               data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
-              {server.reading.title}<span aria-hidden="true">↗</span>
+              {server.reading.title}<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
             </a>}
           </div>
           <p className="border-t border-[var(--border)] pt-3 text-xs text-[var(--muted)]">
             Reviewed <time dateTime={project.readmeReviewedOn}>{project.readmeReviewedOn}</time>
           </p>
-        </li>
-      ))}
-    </ul>
+    </>
   );
 }
 
-function PortfolioLink({ group }: { group: OpenSourceProject["group"] }) {
+export function SolutionCatalog({ scope }: { scope: "products" | "source" | "all" }) {
+  const sections = Object.entries(PUBLIC_PROJECT_GROUPS).map(([id, title]) => {
+    const name = id === "applications" ? "Applications and architecture samples" : title;
+    const items = OPEN_SOURCE_PROJECTS.filter(project => {
+      if (scope === "products") return id === "foundations" && solution(project).kind === "Product";
+      return project.group === id && (scope === "all" || (id !== "mcp-servers" && project.license));
+    }).map(project => {
+      const info = solution(project);
+      return {
+        id: project.id, ...info,
+        content: <>
+          <Preview project={project} />
+          <div>
+            <h3 className="text-lg font-semibold">{project.name}</h3>
+            <p className="text-sm text-[var(--muted)]">{info.kind} · {info.maturity}</p>
+          </div>
+          <p className="font-medium">{info.problem}</p>
+          <p>{project.description}</p>
+          <p className="text-sm text-[var(--muted)]">{info.decision}</p>
+          <div className="mt-auto">
+            <ProjectLinks project={project} surface={scope === "source" ? "portfolio" : "products"} />
+            <p className="text-xs text-[var(--muted)]">{project.license ?? "Public source · no license identified"}</p>
+          </div>
+        </>,
+      };
+    });
+    if (id === "mcp-servers" && scope === "source") {
+      for (const { project, server } of MCP_SERVERS) {
+        if (!project.license) continue;
+        items.push({ ...solution(project), id: server.registryName, kind: "MCP server",
+          content: <McpCard server={server} project={project} /> });
+      }
+    }
+    return { id, name: scope === "products" ? "Product catalogue" : name, items };
+  });
+  return <SolutionFilters sections={sections} />;
+}
+
+export function ProjectNav() {
+  return <nav aria-label="Project collections" className="flex flex-wrap gap-x-6">
+    {[["/portfolio", "All projects"], ["/products", "Explore Products"], ["/open-source", "Explore Open Source"]].map(([path, label]) =>
+      <Link key={path} href={path} className="editorial-text-link" data-analytics-event="professional_nav_click"
+        data-analytics-component="open_source">{label} →</Link>)}
+  </nav>;
+}
+
+export function PortfolioLink({ group }: { group: OpenSourceProject["group"] }) {
   // Let the browser resolve the fragment once, independently of prefetched router state.
   return (
     <a className="editorial-text-link" href={`/open-source#${group}`}
       data-analytics-event="professional_nav_click" data-analytics-component="open_source">
-      View all projects <span aria-hidden="true">→</span>
+      Explore Open Source <span aria-hidden="true">→</span>
     </a>
   );
 }
@@ -120,23 +184,30 @@ export function FeaturedOpenSource() {
   return (
     <section className="editorial-section" aria-labelledby="featured-source-heading">
       <div className="editorial-section-heading">
-        <h2 id="featured-source-heading" className="editorial-display">Open source</h2>
-        <PortfolioLink group={featured[0].group} />
+        <h2 id="featured-source-heading" className="editorial-display">Products &amp; Open Source</h2>
+        <nav aria-label="Explore projects" className="flex flex-wrap gap-x-4">
+          <Link className="editorial-text-link" href="/products" data-analytics-event="professional_nav_click"
+            data-analytics-component="open_source">Explore Products →</Link>
+          <PortfolioLink group="mcp-servers" />
+        </nav>
       </div>
-      <div className="grid gap-4">
+      <div className="grid gap-4 lg:grid-cols-3">
         {featured.map((project) => (
-          <div key={project.id} className="editorial-source-card">
+          <div key={project.id} className="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere] rounded-xl border border-[var(--ed-line)] bg-[var(--ed-surface)] p-5">
+            <Preview project={project} />
             <div>
               <p className="editorial-kicker flex flex-wrap gap-x-1">
-                {[project.group === "mcp-servers" && "MCP server", project.topic, project.license]
+                {[solution(project).kind, solution(project).maturity]
                   .filter(Boolean).map((label, index) => (
                     <span className="inline-block" key={index}>{index > 0 && " · "}{label}</span>
                   ))}
               </p>
-              <h3>{project.name}</h3>
+              <h3 className="editorial-display mt-2 text-3xl">{project.name}</h3>
             </div>
             <div>
+              <p className="mb-2 font-medium">{solution(project).problem}</p>
               <p className="editorial-muted">{project.description}</p>
+              <p className="my-2 text-sm editorial-muted">{solution(project).decision}</p>
               <ProjectLinks project={project} surface="home" />
             </div>
           </div>
