@@ -76,6 +76,8 @@ try {
   await verify("unpublished",slug+"-edited","Browser revision");
   await publish();
   await verify("published",slug+"-edited","Browser revision");
+  await button("Unpublish");
+  await verify("unpublished",slug+"-edited","Browser revision");
   await p.goto(base+"/blog");
   await p.locator('header a[href="/admin"]').first().waitFor();
   const anon = await browser.newPage();

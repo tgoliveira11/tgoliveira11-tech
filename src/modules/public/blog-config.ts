@@ -40,7 +40,13 @@ const deploymentSettings = z.object({
 }).strict();
 
 async function loadSettings(): Promise<Map<string, string>> {
-  const raw = !readEnv("READER_SETTINGS_NAMESPACE") && readEnv("READER_PUBLIC_SETTINGS");
+  const namespace = readEnv("READER_SETTINGS_NAMESPACE");
+  if (namespace && readEnv("READER_EDITORIAL_SETTINGS") === "true") {
+    const { readSharedSettings } = await import("./settings-revision");
+    const fields = await readSharedSettings(namespace);
+    if (fields) return fields;
+  }
+  const raw = !namespace && readEnv("READER_PUBLIC_SETTINGS");
   if (raw) {
     const parsed = deploymentSettings.parse(JSON.parse(raw));
     return new Map(Object.entries(parsed));

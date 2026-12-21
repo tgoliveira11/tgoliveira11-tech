@@ -28,13 +28,19 @@ it("keeps preview and unconfigured readers away from the private store",async ()
 it("reads the private origin afresh and falls back on outage, transition or invalid data",async () => {
   vi.stubEnv("READER_SETTINGS_STORE","private");
   vi.stubEnv("VERCEL_ENV","production");
-  const response = (obj:unknown) => ({stream:new Response(JSON.stringify(obj)).body,blob:{size:200}});
+  const origin = "https://fixture.private.blob.vercel-storage.com";
+  vi.stubEnv("READER_SETTINGS_ORIGIN",origin);
+  const response = (obj:unknown,url=origin) => ({
+    stream:new Response(JSON.stringify(obj)).body,
+    blob:{size:200,url:url+"/reader-settings/"+namespace+".json"},
+  });
   get.mockResolvedValueOnce(response(record)).mockResolvedValueOnce(response({...record,state:"pending"}))
+    .mockResolvedValueOnce(response(record,"https://other.example"))
     .mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(null);
   expect((await readSharedSettings(namespace))?.get("rssEnabled")).toBe("false");
   expect(get).toHaveBeenCalledWith("reader-settings/"+namespace+".json",expect.objectContaining({
     access:"private",useCache:false,token:"fixture",
   }));
-  for (let n=0;n<3;n++) expect(await readSharedSettings(namespace)).toBeNull();
-  expect(get).toHaveBeenCalledTimes(4);
+  for (let n=0;n<4;n++) expect(await readSharedSettings(namespace)).toBeNull();
+  expect(get).toHaveBeenCalledTimes(5);
 });

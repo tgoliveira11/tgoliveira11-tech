@@ -35,7 +35,7 @@ const app = spawn(process.execPath,["node_modules/next/dist/bin/next","start","-
 });
 async function request(path) {
   const start=performance.now();
-  const response=await fetch(base+path,{signal:AbortSignal.timeout(15000),redirect:"manual"});
+  const response=await fetch(base+path,{signal:AbortSignal.timeout(Number(process.env.PILOT_OUTAGE_TIMEOUT_MS ?? 15000)),redirect:"manual"});
   const body=await response.text();
   console.log(offline?"offline":"online",path,response.status,Math.round(performance.now()-start));
   return {status:response.status,body};
@@ -55,10 +55,15 @@ try {
   await wait(200);
   for(const path of ["/experience","/projects","/portfolio","/recruiters","/resume","/robots.txt"])
     assert.equal((await request(path)).status,200);
-  for(const path of mutable) {
+  async function verifyUnavailable(path) {
     const r=await request(path);
     assert.doesNotMatch(r.body,visible);
     assert.ok(r.status>=500 || r.body.includes("NEXT_HTTP_ERROR") || r.body.includes("digest"));
+  }
+  if(process.env.PILOT_OUTAGE_BATCH==="true") {
+    await Promise.all(mutable.map(verifyUnavailable));
+  } else {
+    for (const path of mutable) await verifyUnavailable(path);
   }
   offline=false;
   for(const path of mutable) assert.match((await request(path)).body,visible);

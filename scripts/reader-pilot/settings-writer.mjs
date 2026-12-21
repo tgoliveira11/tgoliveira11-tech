@@ -5,26 +5,31 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import postgres from "postgres";
 import { get, put } from "@vercel/blob";
-import { publicFields, revision, fixtureFile, blobPath } from "../../src/modules/public/settings-revision.ts";
+import { publicFields, revision, fixtureFile, blobPath, settingsObjectUrl } from "../../src/modules/public/settings-revision.ts";
 
-export function privatePublisher(namespace, token) {
+export function privatePublisher(namespace, token, origin) {
   if (!token) throw new Error("Dedicated private credentials required");
+  const objectUrl = settingsObjectUrl(namespace,origin);
   const path = blobPath(namespace);
-  const opts = {access:"private",token, useCache:false};
+  async function replace(body,etag) {
+    if (!etag) throw new Error("Missing fence");
+    const result = await put(path,body,{
+      access:"private", token, addRandomSuffix:false, allowOverwrite:true,
+      ifMatch:etag, abortSignal:AbortSignal.timeout(800),
+    });
+    if (result.url !== objectUrl || !result.etag) throw new Error("Unexpected write target");
+    return result.etag;
+  }
   return {
+    namespace, objectUrl,
     async fence(body) {
-      const last = await get(path, opts);
+      // Operators must provision a pending object and matching SQL binding first.
+      const last = await get(path,{access:"private",token,useCache:false,abortSignal:AbortSignal.timeout(800)});
       await last?.stream?.cancel();
-      const result = await put(path, body, {
-        access:"private",token,addRandomSuffix:false,allowOverwrite:!!last,
-        ...(last ? {ifMatch:last.blob.etag} : {}),
-      });
-      return result.etag;
+      if (last?.blob.url !== objectUrl) throw new Error("Unexpected settings origin");
+      return replace(body,last.blob.etag);
     },
-    async promote(body, etag) {
-      if (!etag) throw new Error("Missing fence");
-      await put(path, body, {access:"private",token,addRandomSuffix:false,allowOverwrite:true,ifMatch:etag});
-    },
+    promote:replace,
   };
 }
 
@@ -37,6 +42,7 @@ export function localPublisher(namespace) {
     await rename(tmp,path);
   }
   return {
+    namespace, objectUrl:pathToFileURL(path).href,
     async fence(body) {
       await replace(body);
       return body;
@@ -50,12 +56,18 @@ export function localPublisher(namespace) {
 }
 
 export async function publish(sql, namespace, store, input = {}) {
+  if (namespace !== store.namespace) throw new Error("Namespace mismatch");
   const patch = publicFields.parse(input);
   const id = randomUUID();
   const fence = await sql.begin(async tx => {
+    await tx`set local lock_timeout = '1500ms'`;
+    await tx`set local idle_in_transaction_session_timeout = '3s'`;
     await tx`lock table public.blog_settings in access exclusive mode`;
-    const [binding] = await tx`select namespace from public.reader_settings_binding`;
+    const [binding] = await tx`select namespace,object_url from public.reader_settings_binding`;
     if (binding && binding.namespace !== namespace) throw new Error("Namespace mismatch");
+    if (binding ? binding.object_url !== store.objectUrl : !store.objectUrl.startsWith("file:")) {
+      throw new Error("Store binding mismatch");
+    }
     const [guard] = await tx`select tgenabled from pg_trigger where tgrelid='public.blog_settings'::regclass
       and tgname='reader_settings_guard'`;
     if (guard?.tgenabled !== "A") throw new Error("Missing settings write guard");
@@ -70,12 +82,14 @@ export async function publish(sql, namespace, store, input = {}) {
         on conflict (key) do update set value=excluded.value, updated_at=now()`;
     }
     await tx`alter table public.blog_settings enable always trigger reader_settings_guard`;
-    await tx`insert into public.reader_settings_binding(namespace,generation) values (${namespace},${id})
+    await tx`insert into public.reader_settings_binding(namespace,generation,object_url) values (${namespace},${id},${store.objectUrl})
       on conflict(singleton) do update set generation=excluded.generation`;
     return expected;
   });
   // Re-read committed state. Failure leaves a pending fence and live SQL reads.
   return sql.begin(async tx => {
+    await tx`set local lock_timeout = '1500ms'`;
+    await tx`set local idle_in_transaction_session_timeout = '3s'`;
     await tx`lock table public.blog_settings in share row exclusive mode`;
     const [current] = await tx`select generation from public.reader_settings_binding`;
     if (current.generation !== id) return false;

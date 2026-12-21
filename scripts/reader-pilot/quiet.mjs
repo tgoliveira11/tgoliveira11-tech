@@ -27,13 +27,14 @@ try {
   for(const child of children) assert.equal(child.exitCode,null);
   const start=Date.now();
   browser=await chromium.launch({executablePath:process.env.PILOT_CHROME});
-  const page=await browser.newPage({serviceWorkers:"block"});
+  const context=await browser.newContext({serviceWorkers:"block"});
+  const page=await context.newPage();
   const origin="http://127.0.0.1:3202";
   await page.route("**/*",r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
   assert.equal((await page.goto(origin+"/experience")).status(),200);
   const loaded=Date.now();
   await delay(15*minute);
-  await (await page.context().newPage()).bringToFront();
+  await (await context.newPage()).bringToFront();
   await delay(15*minute);
   await browser.close();
   await delay(Math.max(0,start+60*minute-Date.now()));

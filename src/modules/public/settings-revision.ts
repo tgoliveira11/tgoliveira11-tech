@@ -41,6 +41,13 @@ export function blobPath(namespace: string) {
   return "reader-settings/" + z.string().uuid().parse(namespace) + ".json";
 }
 
+export function settingsObjectUrl(namespace: string, origin: string | undefined) {
+  if (!origin || !/^https:\/\/[a-z0-9-]+\.private\.blob\.vercel-storage\.com$/.test(origin)) {
+    throw new Error("A dedicated private origin is required");
+  }
+  return origin + "/" + blobPath(namespace);
+}
+
 export async function readSharedSettings(namespace: string) {
   try {
     if (process.env.READER_SETTINGS_STORE === "fixture") {
@@ -48,13 +55,18 @@ export async function readSharedSettings(namespace: string) {
       return readRevision(await readFile(fixtureFile(namespace), "utf8"), namespace);
     }
     if (process.env.READER_SETTINGS_STORE !== "private" || process.env.VERCEL_ENV !== "production") return null;
+    const expected = settingsObjectUrl(namespace, process.env.READER_SETTINGS_ORIGIN);
     const { get } = await import("@vercel/blob");
     const { privateCredentials } = await import("./settings-store");
     const result = await get(blobPath(namespace), {
       ...privateCredentials(), access: "private", useCache: false,
       abortSignal: AbortSignal.timeout(800),
     });
-    if (!result?.stream || result.blob.size > 65536) return null;
+    if (!result?.stream) return null;
+    if (result.blob.url !== expected || result.blob.size > 65536) {
+      await result.stream.cancel();
+      return null;
+    }
     return readRevision(await new Response(result.stream).text(), namespace);
   } catch {
     // Absence, transition, store failure and unknown schemas all require SQL.

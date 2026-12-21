@@ -1,5 +1,7 @@
 # Isolated reader pilot
 
+For the follow-up using only the deployed baseline, see the [reader sleep study](reader-sleep.md). The historical fixture results below include different switches and cannot be used as stage-two savings.
+
 Production rollout from de6d301 enables READER_BATCH=true, READER_FEEDS=true, READER_LAZY_ADMIN=true, READER_SEARCH_NAVIGATION=true, READER_LINK_PREFETCH=off and READER_TOPIC_PREFETCH=off on Vercel. Keep settings live and both revision caches disabled. Never run the fixture SQL in production. Remove the six overrides and redeploy to restore defaults, or roll back to the preceding deployment immediately. All switches are off by default. No new public endpoint, database migration, polling job, index or analytics write is required.
 
 ## What changes

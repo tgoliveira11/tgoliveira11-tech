@@ -154,6 +154,7 @@ const categoryRedirects = [
 ].filter((redirect) => redirect.source !== redirect.destination);
 
 const nextConfig: NextConfig = {
+  outputFileTracingExcludes: { "/*": ["./.reader-fixture/**", "./.pilot-results/**"] },
   transpilePackages: ["next-auth"],
   serverExternalPackages: ["postgres", "bcryptjs", "@simplewebauthn/server"],
   images: {

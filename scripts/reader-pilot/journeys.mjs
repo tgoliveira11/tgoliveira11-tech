@@ -72,6 +72,9 @@ try {
           assert.ok(events.some(e=>e.status===2));
           const {sql,bytes,windows,activeMs,byTime,byBytes,matrix}=model(events,300);
           console.log(JSON.stringify({flow,port,javaScriptEnabled,pass,images,sql,bytes,windows,activeMs,byTime,byBytes,matrix}));
+          if (port===3199 && process.env.READER_EDITORIAL_SETTINGS==="true") {
+            assert.ok(!matrix.some(row=>row.op==="select:blog_settings"),flow);
+          }
           if (port===3199 && ["institutional","permanent"].includes(flow)) assert.equal(sql,0);
         }
         await page.close();

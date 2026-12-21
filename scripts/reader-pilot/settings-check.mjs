@@ -20,6 +20,11 @@ async function verify(origin) {
     const html = await fetch(local+"/experience",{redirect:"error"});
     const page = load(await html.text());
     assert.equal(page('link[rel="canonical"]').attr("href"),origin+"/experience");
+    if (process.env.READER_EDITORIAL_SETTINGS === "true") {
+      const blog = await fetch(local+"/blog",{redirect:"error"});
+      assert.equal(blog.status,200);
+      assert.equal(load(await blog.text())('link[rel="canonical"]').attr("href"),origin+"/blog");
+    }
     const profile = await fetch(local+"/profile.json",{redirect:"error"});
     assert.equal(profile.status,200);
     const etag = profile.headers.get("etag");
@@ -38,6 +43,7 @@ try {
   await assert.rejects(sql`truncate blog_settings`,/coordinated/);
   await assert.rejects(publish(sql,namespace,store,{uploadMaxFileSize:"123"}));
   await assert.rejects(publish(sql,randomUUID(),store),/Namespace mismatch/);
+  await assert.rejects(publish(sql,namespace,{...store,objectUrl:"file:///wrong"}),/Store binding/);
   await update(a);
   await verify(a);
   await writeFile(path,"invalid");

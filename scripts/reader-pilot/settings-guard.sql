@@ -15,6 +15,7 @@ ALTER TABLE public.blog_settings ENABLE ALWAYS TRIGGER reader_settings_guard;
 CREATE TABLE public.reader_settings_binding (
   singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
   namespace uuid NOT NULL,
+  object_url text NOT NULL,
   generation uuid NOT NULL
 );
 COMMIT;

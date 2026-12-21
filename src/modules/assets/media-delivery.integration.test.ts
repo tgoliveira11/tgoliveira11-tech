@@ -57,6 +57,15 @@ it.skipIf(!url)("repairs missing files and checks visibility before conditional 
     await setPostCoverAsset(id, null, userId);
     expect((await get(tag)).status).toBe(404);
     expect((await raw()).status).toBe(404);
+    await db.update(posts).set({
+      contentHtmlCache: null,
+      contentMarkdown: `![A legacy inline reference](${asset.publicUrl})`,
+    }).where(eq(posts.id, id));
+    expect((await raw()).status).toBe(200);
+    expect((await get(tag)).status).toBe(304);
+    await db.update(posts).set({ contentMarkdown: "Detached" }).where(eq(posts.id, id));
+    expect((await raw()).status).toBe(404);
+    expect((await get(tag)).status).toBe(404);
     await setPostCoverAsset(id, asset.id, userId);
     await unpublishPost(id, userId);
     expect((await get(tag)).status).toBe(404);

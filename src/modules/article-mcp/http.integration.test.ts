@@ -116,7 +116,18 @@ describe.skipIf(!testUrl)("article MCP HTTP and Secure Auth on disposable Postgr
     });
     expect(draft.status).toBe("draft");
     expect(await findPublishedPostBySlug(slug)).toBeUndefined();
-    const pending = await call("articles_submit", { postId: draft.postId, version: draft.version });
+    const renamed = randomUUID();
+    const revision = await call("articles_update", {
+      postId: draft.postId, version: draft.version, fields: { slug: renamed },
+    });
+    const scheduled = await call("articles_submit", {
+      postId: draft.postId, version: revision.version, scheduledAt: new Date(Date.now()+3600000).toISOString(),
+    });
+    expect(scheduled.state).toBe("pending");
+    expect(await findPublishedPostBySlug(renamed)).toBeUndefined();
+    const withdrawn = await call("articles_withdraw", { postId: draft.postId, version: scheduled.version });
+    expect(withdrawn.state).toBe("draft");
+    const pending = await call("articles_submit", { postId: draft.postId, version: withdrawn.version });
     expect(pending.state).toBe("pending");
     const report = await publisherReport();
     for (const [event, outcome] of [["articles_create", "success"], ["submit_immediate", "pending"]]) {
@@ -128,8 +139,12 @@ describe.skipIf(!testUrl)("article MCP HTTP and Secure Auth on disposable Postgr
 
     const review = await getPendingArticle(draft.postId);
     expect(review.version).toBe(pending.version);
+    expect(await findPublishedPostBySlug(renamed)).toBeUndefined();
+    const start = performance.now();
     await reviewArticle(userId, draft.postId, review.version, "approve");
-    const published = await findPublishedPostBySlug(slug);
+    const published = await findPublishedPostBySlug(renamed);
+    expect(performance.now()-start).toBeLessThanOrEqual(5000);
+    expect(await findPublishedPostBySlug(slug)).toBeUndefined();
     expect(published?.id).toBe(draft.postId);
     expect(published?.contentHtmlCache).toContain("<strong>Private</strong>");
     await apiKeyService.revokeKey(apiKey.id, userId);

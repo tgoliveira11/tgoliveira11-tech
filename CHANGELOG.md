@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Separate profile reads from live editorial queries. Add optional versioned public settings, request-scoped taxonomy reads, deferred secondary links and parallel search. See [reader sleep study](docs/reader-sleep.md).
+- Require a current publication reference for anonymous access to original images, including conditional requests.
+
+### Changed
+
 - Reduce speculative reads and search round trips with the production subset of the reader pilot. Verify native and enhanced navigation.
 
 ### Added
