@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CURRENT_ROLE, PROFESSIONAL_PROFILE } from "@/modules/public/professional-profile";
+import { CURRENT_ROLE, LEADERSHIP_HEADLINE, PROFESSIONAL_PROFILE } from "@/modules/public/professional-profile";
 
 export function HomeHero() {
   return (
@@ -14,8 +14,8 @@ export function HomeHero() {
         </figcaption>
       </figure>
       <div className="editorial-hero-copy">
-        <h1 id="home-hero-heading" className="editorial-display editorial-home-title">
-          Engineering leadership for enterprise AI and scalable technology platforms.
+        <h1 id="home-hero-heading" className="editorial-display">
+          {LEADERSHIP_HEADLINE}
         </h1>
         <p className="editorial-lead">
           24+ years connecting engineering, architecture and product strategy with business outcomes. Today, I lead distributed teams delivering enterprise AI systems.

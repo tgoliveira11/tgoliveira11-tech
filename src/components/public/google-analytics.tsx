@@ -37,7 +37,7 @@ const CLICK_EVENTS = new Set([
   "about_work_cta_click", "about_selected_work_click", "linkedin_cta_click",
   "professional_nav_click", "recruiter_cta_click", "recruiter_booking_click", "github_cta_click",
   "article_cta_click", "article_author_about_click", "related_article_click", "article_card_click",
-  "case_study_index_click", "project_link_click", "publisher_guide_click", "publisher_section_click",
+  "resume_download", "case_study_index_click", "project_link_click", "publisher_guide_click", "publisher_section_click",
 ]);
 const CLICK_COMPONENTS = new Set([
   "home_hero", "site_nav", "site_footer", "professional_page", "professional_contact",
@@ -48,7 +48,7 @@ const CASE_STUDY_IDS = new Set([
   "enterprise-ai", "gol-multi-cloud", "gol-aircraft-maintenance",
   "saas-modernization", "b2b-mobility", "frontpay",
 ]);
-const CLICK_SOURCES = new Set(["recruiter_top", "recruiter_bottom"]);
+const CLICK_SOURCES = new Set(["recruiter_top"]);
 const OUTBOUND_DESTINATIONS = new Set([
   "https://www.linkedin.com/in/tgoliveira",
   "https://github.com/tgoliveira11",
@@ -241,6 +241,15 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
     return;
   }
 
+  if (eventName === "resume_download") {
+    const link = parsePublicHttpUrl(href);
+    if (window.location.pathname === "/resume" && data.analyticsComponent === "professional_page" &&
+      link?.origin === window.location.origin && link.pathname === "/resume/pdf") {
+      emitEvent(measurementId, eventName, { component: "professional_page", link_url: link.origin + link.pathname });
+    }
+    return;
+  }
+
   const mcpSource = ["/open-source", "/portfolio", "/portfolio/category/mcp-servers"].includes(window.location.pathname) && data.analyticsComponent === "open_source" &&
     data.analyticsSource === "mcp_servers" ? "mcp_servers" : undefined;
 
@@ -329,7 +338,7 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
   if (eventName === "case_study_index_click") {
     const url = parsePublicHttpUrl(href);
     if (!url || !linkUrl || url.origin !== window.location.origin ||
-      !["/", "/projects"].includes(window.location.pathname) || data.analyticsComponent !== "case_study_index") return;
+      !["/", "/projects", "/experience"].includes(window.location.pathname) || data.analyticsComponent !== "case_study_index") return;
     const id = url.pathname === "/projects" ? url.hash.slice(1) : url.pathname.match(/^\/projects\/([^/]+)$/)?.[1];
     const caseStudyId = controlledValue(id, CASE_STUDY_IDS);
     if (caseStudyId) {

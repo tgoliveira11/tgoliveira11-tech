@@ -210,8 +210,7 @@
   letter-spacing: -.065em;
   text-wrap: balance;
 }
-h1.editorial-display { font-size: clamp(3.4rem, 7vw, 7.25rem); }
-h1.editorial-home-title {
+h1.editorial-display {
   font-size: clamp(2.35rem, 5vw, 4.75rem);
   line-height: 1.04;
   letter-spacing: -.05em;
@@ -306,6 +305,7 @@ h2.editorial-display { font-size: clamp(1.5rem, 3vw, 2.25rem); }
 .editorial-work-arrow { align-self: end; margin-top: auto; color: var(--primary); }
 
 .editorial-recruiter-intro { padding-block: .4rem 1.4rem; border-bottom: 1px solid var(--border); }
+:is(.editorial-hero-copy, .editorial-recruiter-intro) .editorial-lead { font-size: clamp(1.05rem, 1.7vw, 1.4rem); }
 .editorial-recruiter-intro .editorial-lead { max-width: 57ch; }
 
 .editorial-recruiter-content { display: grid; gap: .85rem; }
@@ -324,11 +324,9 @@ h2.editorial-display { font-size: clamp(1.5rem, 3vw, 2.25rem); }
 .editorial-role-company { color: #b8dcff; font-weight: 700; }
 .editorial-recruiter-panel { background: var(--card); }
 .editorial-recruiter-panel h2 { font: 400 clamp(1.55rem, 3vw, 2.1rem)/1.1 var(--ed-serif); letter-spacing: -.035em; }
-.editorial-role-list li, .editorial-language-list div { padding-block: .48rem; border-bottom: 1px solid var(--border); }
+.editorial-language-list div { padding-block: .48rem; border-bottom: 1px solid var(--border); }
 .editorial-language-list div { display: flex; gap: .5rem; justify-content: space-between; }
 .editorial-language-list dd { text-align: right; color: var(--muted); }
-.editorial-recruiter-panel a, .editorial-recruiter-nav a { color: var(--primary); }
-.editorial-recruiter-nav { border-top: 1px solid var(--border); padding-block: .85rem; }
 .public-site :is(.editorial-button-secondary, select, input, button[aria-pressed="false"], .editorial-header button) {
   border-color: var(--control-edge);
 }
@@ -379,9 +377,7 @@ h2.editorial-display { font-size: clamp(1.5rem, 3vw, 2.25rem); }
 }
 
 .editorial-home .editorial-recruiter-panel .editorial-button-primary { color: var(--on-primary); }
-.editorial-home .editorial-hero-copy .editorial-lead { font-size: clamp(1.05rem, 1.7vw, 1.4rem); }
 @media (max-width: 519px) {
-  .editorial-recruiter-intro h1 { font-size: clamp(2.5rem, 10.7vw, 3.4rem); }
   .editorial-hero-copy .editorial-actions {
     display: grid;
     grid-template-columns: auto auto;
@@ -391,7 +387,7 @@ h2.editorial-display { font-size: clamp(1.5rem, 3vw, 2.25rem); }
   }
   .editorial-hero-copy .editorial-text-link { grid-column: 1 / -1; justify-self: center; }
   .editorial-hero-copy .editorial-button { font-size: .8rem; padding-inline: .55rem; }
-  h1.editorial-home-title { font-size: clamp(1.9rem, 8.9vw, 2.6rem); }
+  h1.editorial-display { font-size: clamp(1.9rem, 8.9vw, 2.6rem); }
 }
 
 .section-title {
@@ -428,4 +424,29 @@ h2.editorial-display { font-size: clamp(1.5rem, 3vw, 2.25rem); }
     align-items: start;
     padding: .75rem;
   }
+}
+
+@media print {
+  .public-site:has(.executive-resume) {
+    --foreground: #142941;
+    --primary: #1856a4;
+    --muted: #364960;
+    --border: #c8d5e5;
+    color: var(--foreground);
+    background: white;
+  }
+  .public-main:has(.executive-resume) { padding: 0; }
+  .executive-resume { font-size: 10pt; line-height: 1.35; }
+  .executive-resume article > *, .executive-resume > * { margin-block: 0 10pt; }
+  .executive-resume h1 { font-size: 19pt; }
+  .executive-resume h2 { font-size: 13pt; break-after: avoid; }
+  .executive-resume h3 { font-size: 11pt; }
+  .executive-resume ol > li { padding-block: 6pt; break-inside: avoid; }
+  .executive-resume ol > li:nth-child(5) { break-before: page; }
+  .executive-resume section { break-inside: avoid; }
+  .executive-resume section:has(ol) { break-inside: auto; }
+  .executive-resume article > div { grid-template-columns: repeat(3, 1fr); }
+  .executive-resume a[download], .executive-resume a[href="/profile.json"] { display: none; }
+  .executive-resume a[target="_blank"] { min-height: 0; font-size: 0; }
+  .executive-resume a[target="_blank"]::after { content: attr(href); font-size: 8pt; }
 }

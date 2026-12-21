@@ -66,6 +66,16 @@ for (const route of fixture.htmlPages) {
   console.log(route, "200", canonical);
 }
 
+assert.equal(html["/resume"]('a[download][href="/resume/pdf"]').length, 1);
+const resume = await request("/resume/pdf");
+assert.equal(resume.status, 200);
+assert.match(resume.headers.get("content-type") ?? "", /^application\/pdf/);
+assert.match(resume.headers.get("content-disposition") ?? "", /^attachment/);
+assert.equal(Buffer.from(await resume.arrayBuffer()).subarray(0, 5).toString(), "%PDF-");
+for (const path of ["/experience", "/resume"]) {
+  assert.equal(html["/contact"](`main a[href="${path}"]`).length, 1);
+}
+
 const profileResponse = await request(fixture.profilePath);
 assert.equal(profileResponse.status, 200);
 assert.match(profileResponse.headers.get("content-type") ?? "", /application\/json/);

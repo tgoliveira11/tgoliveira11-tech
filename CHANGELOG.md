@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Add collapsible category and searchable tag lists to Insights.
+- Link a narrative career timeline to case studies and offer an executive résumé with a two-page PDF generated from public data.
+- Share the homepage headline and responsive typography with For Recruiters and consolidate its links and role descriptions.
+- Remove repeated career links and missing-information notices from Contact.
+
 ## [0.4.4] - 2026-12-21
 
 ### Changed

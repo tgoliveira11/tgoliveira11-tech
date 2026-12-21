@@ -35,9 +35,9 @@ navigation only. They do not indicate tool usage, article submission or publicat
 | `about_cta_click` | About hero articles CTA to /blog | `component`, `link_url` |
 | `about_work_cta_click` | About hero case studies CTA to /projects. Before this change it pointed to /blog. | `component`, `link_url` |
 | `about_selected_work_click` | About selected work article card | `component`, `article_slug`, `link_url` |
-| `linkedin_cta_click` | LinkedIn CTA in hero, About, footer, or professional pages | `component`, `link_url`, `source` on Recruiters (`recruiter_top` or `recruiter_bottom`) |
+| `linkedin_cta_click` | LinkedIn CTA in hero, About, footer, or professional pages | `component`, `link_url`, `source` on Recruiters (`recruiter_top`) |
 | `professional_page_view` | View of `/experience`, `/skills`, `/projects`, `/resume`, `/recruiters`, `/open-source`, `/portfolio`, `/products`, known case and solution details or `/contact` | `page_location`, `page_path` |
-| `case_study_index_click` | Activation of a case study link on the homepage or Case Studies index | `case_study_id`, `component` (`case_study_index`), `link_url` |
+| `case_study_index_click` | Activation of a case study link on the homepage, Experience timeline or Case Studies index | `case_study_id`, `component` (`case_study_index`), `link_url` |
 | `professional_nav_click` | Professional navigation in the hero, footer, professional pages, or article context | `component`, `link_url` |
 | `recruiter_booking_click` | Recruiters page booking CTA | `component` (`professional_contact`), `source` (`recruiter_top`), page context. The calendar URL is omitted. |
 | `recruiter_cta_click` | “For recruiters” links in the hero, navigation, footer, professional pages, and article context | `component`, `link_url` |
@@ -60,7 +60,7 @@ navigation only. They do not indicate tool usage, article submission or publicat
 
 ## Notes
 
-- `resume_download` is not emitted. The PDF résumé is not a public route until the owner reviews contact exposure.
+- `resume_download` measures activation of the public PDF link on /resume. Only the fixed same-origin /resume/pdf destination is recorded.
 - Validate payloads with the local GA stub tests. Live reports that use search terms, UTM values, or clicked text will have no new values for those dimensions. Search-results event counts, click event counts, and controlled click attribution remain available when the manual stream is enabled.
 - Clicks are not recruiter leads. Search Console impressions, citations, and contact events stay separate measures. See `docs/agent-ready-identity/monitoring-runbook.md`.
 - Internal canonical URLs are not modified with UTM parameters.

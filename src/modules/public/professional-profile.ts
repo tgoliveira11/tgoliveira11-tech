@@ -14,6 +14,7 @@ import { CANONICAL_ORIGIN, normalizePublicSiteOrigin } from "./site-origin";
 
 export { OPEN_SOURCE_PROJECTS } from "./open-source-portfolio";
 export { CANONICAL_ORIGIN as CONFIGURED_SITE_ORIGIN } from "./site-origin";
+export const LEADERSHIP_HEADLINE = "Engineering leadership for enterprise AI and scalable technology platforms.";
 export const PROFILE_JSON_PATH = "/profile.json";
 export const PROFESSIONAL_SCHEMA_VERSION = "1.0.0";
 export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-20";
@@ -824,13 +825,13 @@ export const PUBLIC_IDENTITY_FACTS = [
 ] as const;
 
 export const PROFESSIONAL_PAGES = {
-  experience: { path: "/experience", label: "Experience", description: "Employment history for Thiago Goulart de Oliveira, from the current TELUS Digital role back to February 2001." },
+  experience: { path: "/experience", label: "Experience", description: "I started building web applications in 2001. Since then, I’ve designed payment systems, co-founded a mobility company and led engineering teams building enterprise AI." },
   skills: { path: "/skills", label: "Skills", description: "Skills linked to roles, projects, and writing, with practice and last-known period where the résumé supports them." },
   projects: { path: "/projects", label: "Case Studies", description: "Explore six decisions in engineering leadership, from enterprise AI and cloud architecture to mobility and payments." },
-  resume: { path: "/resume", label: "Resume", description: "Résumé for Thiago Goulart de Oliveira, engineering and delivery leader." },
+  resume: { path: "/resume", label: "Resume", description: "Executive résumé for Thiago Goulart de Oliveira covering engineering leadership, enterprise AI, cloud architecture and product delivery." },
   recruiters: { path: "/recruiters", label: "For Recruiters", description: "Open to leadership opportunities across enterprise AI, technology platforms, architecture and product engineering." },
   openSource: { path: "/open-source", label: "Open Source", description: "Platforms, libraries, applications, developer tools and MCP servers by Thiago Goulart de Oliveira, with source code, documentation and contributions to other projects." },
-  contact: { path: "/contact", label: "Contact", description: "LinkedIn and GitHub for Thiago Goulart de Oliveira." },
+  contact: { path: "/contact", label: "Contact", description: "Message me on LinkedIn about engineering leadership roles or explore my work on GitHub." },
 } as const satisfies Record<ProfessionalPageKey, { path: string; label: string; description: string }>;
 
 export const CURRENT_ROLE = PROFESSIONAL_EXPERIENCE[0];

@@ -1,3 +1,4 @@
+import { insightsPath, type InsightParams } from "@/lib/insight-filter";
 import { responsiveArticleHtml } from "@/modules/public/inline-media";
 import { notFound, permanentRedirect } from "next/navigation";
 import { RelatedProjects } from "@/components/public/open-source-project";
@@ -29,6 +30,7 @@ import * as redirectsRepo from "@/modules/redirects/redirects.repository";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<InsightParams>;
 };
 
 export async function generateMetadata({ params }: PageProps) {
@@ -41,7 +43,7 @@ export async function generateMetadata({ params }: PageProps) {
   return buildPostMetadata(seo, bundle);
 }
 
-export default async function BlogPostPage({ params }: PageProps) {
+export default async function BlogPostPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
   const bundle = await getPublishedPostBundleBySlug(slug);
 
@@ -76,7 +78,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       <PostViewTracker slug={bundle.post.slug} />
       <article className="mx-auto max-w-3xl">
         <div className="mb-8">
-          <PublicBackLink href="/blog">Back to blog</PublicBackLink>
+          <PublicBackLink href={insightsPath(await searchParams)}>Back to blog</PublicBackLink>
         </div>
 
         <ArticleHeader bundle={bundle} />

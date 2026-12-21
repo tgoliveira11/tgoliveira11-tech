@@ -140,10 +140,23 @@ describe("professional pages server html", () => {
     expect(projects).not.toContain("Explore by competency");
     expect(projects).toContain("Electronic forms replaced paper reports");
     expect(resume).toContain("Thiago Goulart de Oliveira");
-    expect(resume).not.toContain(".pdf");
+    expect(load(resume)('a[download][href="/resume/pdf"]')).toHaveLength(1);
+    expect(load(experience)('a[href^="/projects/"]')).toHaveLength(6);
+    expect(load(resume)("ol > li")).toHaveLength(8);
+    expect(load(experience)("ol > li")).toHaveLength(8);
+    expect(resume).toContain("Core competencies");
+    expect(experience).not.toContain("Core competencies");
+    for (const path of ["/experience", "/resume"]) {
+      expect(load(contact)(`a[href="${path}"]`)).toHaveLength(1);
+    }
+    expect(contact + resume).not.toMatch(/not stated|no contact form|stays private/);
     expect(resume).not.toContain("Engineering Director");
-    expect(recruiters).toContain("Roles of interest");
-    expect(recruiters).toContain("Engineering Director");
+    expect(recruiters).toContain("Where I can contribute");
+    const contributions = load(recruiters)("section").first();
+    expect(contributions.find("h3")).toHaveLength(3);
+    expect(contributions.find("p")).toHaveLength(3);
+    expect(contributions.find("details")).toHaveLength(0);
+    expect(contributions.text()).not.toMatch(/Example roles|Roles of interest|Engineering Director/);
     expect(recruiters).toContain("Native/Bilingual");
     expect(contact).toContain("Connect on LinkedIn");
     expect(openSource).toContain("PostForge");
@@ -229,15 +242,22 @@ describe("professional pages server html", () => {
     expect(home).toMatch(/href="\/experience"[^>]*>View Experience/);
 
     const recruiters = renderToStaticMarkup(<ProfessionalPageBody page="recruiters" baseUrl={config.baseUrl} />);
+    expect(load(recruiters)("h1").text()).toBe(load(home)("h1").text());
+    expect(load(recruiters)("h1").attr("class")).toBe(load(home)("h1").attr("class"));
     expect(recruiters).toMatch(/href="\/resume"[^>]*>View résumé/);
   });
 
-  it("keeps the LinkedIn event name while distinguishing recruiter positions", () => {
+  it("keeps one set of recruiter actions and attributes LinkedIn to the introduction", () => {
     const recruiters = renderToStaticMarkup(<ProfessionalPageBody page="recruiters" baseUrl={config.baseUrl} />);
     const links = recruiters.match(/<a\b[^>]*data-analytics-event="linkedin_cta_click"[^>]*>/g) ?? [];
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(1);
     expect(links[0]).toContain('data-analytics-source="recruiter_top"');
-    expect(links[1]).toContain('data-analytics-source="recruiter_bottom"');
+    const $ = load(recruiters);
+    for (const path of ["/experience", "/resume", "/projects"]) {
+      expect($(`a[href="${path}"]`)).toHaveLength(1);
+    }
+    expect(recruiters).not.toContain("Contact and resources");
+    expect(recruiters).not.toContain("Professional profile");
 
     const contact = renderToStaticMarkup(<ProfessionalPageBody page="contact" baseUrl={config.baseUrl} />);
     expect(contact).not.toContain('data-analytics-source="recruiter_');
