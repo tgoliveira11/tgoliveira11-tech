@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/get-db";
@@ -26,9 +27,30 @@ const DEFAULT_CONFIG: BlogConfig = {
   defaultSeoImage: null,
 };
 
-export const getBlogConfig = cache(async (): Promise<BlogConfig> => {
+// Only use a deployment-owned snapshot when settings are immutable for that deployment.
+// Reject incomplete consent and feed settings instead of enabling them by default.
+const deploymentSettings = z.object({
+  baseUrl: z.string().refine(value => !!parsePublicHttpUrl(value)),
+  analyticsEnabled: z.enum(["true", "false"]),
+  rssEnabled: z.enum(["true", "false"]),
+  blogTitle: z.string().optional(),
+  blogDescription: z.string().optional(),
+  postsPerPage: z.string().regex(/^[1-9]\d*$/).optional(),
+  defaultSeoImage: z.string().optional(),
+}).strict();
+
+async function loadSettings(): Promise<Map<string, string>> {
+  const raw = readEnv("READER_PUBLIC_SETTINGS");
+  if (raw) {
+    const parsed = deploymentSettings.parse(JSON.parse(raw));
+    return new Map(Object.entries(parsed));
+  }
   const rows = await db.select().from(blogSettings);
-  const map = new Map(rows.map((row) => [row.key, row.value]));
+  return new Map(rows.map(row => [row.key, row.value]));
+}
+
+export const getBlogConfig = cache(async (): Promise<BlogConfig> => {
+  const map = await loadSettings();
   const configuredUrl = [map.get("baseUrl"), readEnv("APP_BASE_URL"), readEnv("NEXTAUTH_URL")]
     .find((value) => value && parsePublicHttpUrl(value));
 
