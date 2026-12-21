@@ -28,13 +28,13 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/categories`, `/categories/[slug]` | shipped | Canonical editorial category index and paginated filtered posts |
 | `/search` | shipped | Paginated post search |
 | `/about` | shipped | Static about page, aligned to the canonical professional profile, with separate case study and article links |
-| `/experience` | shipped | Résumé employment history, most recent first |
+| `/experience` | shipped | Career narrative with permanent role anchors and related case studies, most recent first |
 | `/skills` | shipped | Skill groups with practice, evidence, and last-known period |
 | `/projects` | shipped | Six case studies with stable fragments. Competency filters are currently hidden. |
 | `/projects/[slug]` | shipped | Interview narrative, conceptual diagram and catalog return |
 | `/portfolio`, `/products` | shipped | Filterable catalog and product selection |
 | `/portfolio/[slug]` | shipped | One technical page per repository shared across collections |
-| `/resume` | shipped | Public HTML résumé. PDF download is not published |
+| `/resume` | shipped | Executive summary, competencies and concise work history. /resume/pdf builds a two-page download from public fields only. No private résumé file is used. |
 | `/recruiters` | shipped | Current role, role interests, languages, remote eligibility, and a 27-minute booking link |
 | `/open-source` | shipped | Licensed repositories and verified external contributions, with ZeroCost, PostForge Publisher and Outpost at `#mcp-servers`. Each card links to its official registry record and guide. The homepage features ZeroCost, [PostForge](https://postforge.tgoliveira11.tech/) and [Outpost](https://outpost.tgoliveira11.tech/). The Publisher links to the [tool guide](https://www.tgoliveira11.tech/mcp/postforge-publisher) and shares the PostForge repository. |
 | `/contact` | shipped | LinkedIn and GitHub. No form and no published email |
@@ -48,7 +48,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/:YYYY-MM-DD-slug` | shipped | 308 redirect → `/blog/[slug]` via `src/proxy.ts` (legacy GitHub Pages URLs) |
 | Apex host `tgoliveira11.tech` | shipped | 308 redirect → `https://www.tgoliveira11.tech/:path*` via `next.config.ts` |
 
-The home introduces enterprise AI leadership and links to case studies, articles, and recruiter resources. The recruiter page surfaces booking, LinkedIn, and the public résumé together.
+The home introduces enterprise AI leadership and links to case studies, articles, and recruiter resources. The recruiter page shares the homepage headline and typography and surfaces booking, LinkedIn, and the public résumé together.
 
 Canonical editorial categories: AI Engineering, Software & Solution Architecture, Engineering Leadership, Technology Strategy, Career & Reflections.
 

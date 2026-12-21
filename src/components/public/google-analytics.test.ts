@@ -216,6 +216,19 @@ describe("Google Analytics public wiring", () => {
     expect(events()[0]?.[2]).not.toHaveProperty("repository_id");
   });
 
+  it("limits resume downloads to the public document without queries or fragments", () => {
+    const { browser, events } = stubBrowser("https://example.test/resume", "");
+    const data = { analyticsEvent: "resume_download", analyticsComponent: "professional_page" };
+    const link = "https://example.test/resume/pdf";
+    trackGoogleAnalyticsClick(measurementId, link + "?private=1#private", data);
+    trackGoogleAnalyticsClick(measurementId, "https://other.test/resume/pdf", data);
+    trackGoogleAnalyticsClick(measurementId, link + "/private", data);
+    browser.location = new URL("https://example.test/contact");
+    trackGoogleAnalyticsClick(measurementId, link, data);
+    expect(events()).toHaveLength(1);
+    expect(events()[0][2].link_url).toBe(link);
+  });
+
   it("tracks canonical case and technical detail journeys with curated paths", () => {
     const { browser, events } = stubBrowser("https://example.test/", "");
     const data = { analyticsEvent: "case_study_index_click", analyticsComponent: "case_study_index" };
@@ -345,7 +358,7 @@ describe("Google Analytics public wiring", () => {
     trackGoogleAnalyticsClick(measurementId, "https://www.linkedin.com/in/tgoliveira?private=1#private", {
       analyticsEvent: "linkedin_cta_click",
       analyticsComponent: "professional_contact",
-      analyticsSource: "recruiter_bottom",
+      analyticsSource: "recruiter_top",
       analyticsLabel: "private label",
       analyticsFile: "private file",
     });
@@ -366,7 +379,7 @@ describe("Google Analytics public wiring", () => {
       ["event", "linkedin_cta_click", expect.objectContaining({
         link_url: "https://www.linkedin.com/in/tgoliveira",
         component: "professional_contact",
-        source: "recruiter_bottom",
+        source: "recruiter_top",
         page_location: "https://example.test/search",
       })],
       ["event", "article_card_click", expect.objectContaining({

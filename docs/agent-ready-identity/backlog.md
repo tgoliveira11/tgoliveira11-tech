@@ -2,7 +2,7 @@
 
 | Item | State | Next action |
 |------|--------|-------------|
-| Publish the PDF résumé | Blocked | Owner reviews the file and whether an email address may be public. Then add a static file and a download link. Do not add the original PDF before that. |
+| Publish a public résumé download | Done | Generate /resume/pdf from the public profile and curated career text. Keep the private original and personal contact details out of the repository. |
 | Align production `baseUrl` with `https://www.tgoliveira11.tech` or accept the apex canonical | Blocked | Separate production settings change. Repository origin stays www. |
 | Clear the remaining Zod 3 advisory in Outpost and secure-auth | Done in the uncommitted tree | Outpost `2.1.1` and the local secure-auth pin use Zod `4.6.7`. Full and production audits report 0. Do not publish the local package. |
 | Full GitHub API metadata for the three repositories | Open | READMEs were reviewed on 2026-12-10. Stars, license, and commit metadata are still not re-fetched, so `liveMetadataChecked` stays false. |

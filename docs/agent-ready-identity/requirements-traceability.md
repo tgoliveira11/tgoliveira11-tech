@@ -11,7 +11,7 @@ Base `12360c8984ce8489657f7877cf1c6a8c2d67f26d`. Status uses the evidence below.
 | P1-01 | Eight résumé roles, dates, scope, and highlights in initial HTML | Experience page render test and the local HTTP smoke | Pass. The smoke checked 8 roles and HTML/JSON date parity. |
 | P1-02 | Grouped skills with practice and evidence, without unsupported vendors | Skill names test and forbidden-text test | Pass. |
 | P1-03 | Five case studies with limitations and no invented metrics | Projects render test and canon | Pass. |
-| P1-04 | HTML résumé and PDF parity | HTML render test. PDF not published. | Partial. PDF blocked on owner review. |
+| P1-04 | HTML résumé and PDF parity | Shared career data, rendering tests, PDF page count and HTTP download checks. | Public two-page edition only. The original PDF remains private. |
 | P1-05 | Recruiter and contact pages, no form, no email, interests labeled | Render test | Pass in unit render. |
 | P1-06 | ProfilePage JSON-LD, stable `#person`, no JobPosting | `seo.test.ts`, page JSON-LD test | Pass. |
 | P2-01 | `GET /profile.json` schema, etag, no private fields | `profile-json-response.ts` tests and `npm run smoke:professional` | Pass. Local smoke returned 200 JSON, 8 roles, and no forbidden contact text. |

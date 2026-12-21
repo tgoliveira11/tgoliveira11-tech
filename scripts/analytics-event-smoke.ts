@@ -123,7 +123,7 @@ async function main() {
     "case_study_index_click", "github_cta_click", "home_explore_work_click",
     "home_featured_insight_click", "linkedin_cta_click", "professional_nav_click",
     "project_link_click", "publisher_guide_click", "publisher_section_click",
-    "recruiter_booking_click", "recruiter_cta_click", "related_article_click",
+    "recruiter_booking_click", "recruiter_cta_click", "related_article_click", "resume_download",
   ]);
   console.log(`Checked ${activations} rendered anchors across ${routes.length} routes and ${tested.size} click events with a local collector.`);
 }
