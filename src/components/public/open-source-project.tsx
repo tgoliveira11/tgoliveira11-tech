@@ -1,3 +1,4 @@
+import { profilePrefetch } from "@/modules/public/profile-prefetch";
 import Image from "next/image";
 import { solution } from "@/modules/public/solution-notes";
 import { groupPath, projectGroups, projectNavigation, PUBLIC_PROJECT_GROUPS, type ProjectGroup } from "@/modules/public/open-source-portfolio";
@@ -44,7 +45,7 @@ export function ProjectLinks({ project, surface }: { project: OpenSourceProject;
 }
 
 function TechnicalLink({ project }: { project: OpenSourceProject }) {
-  return <Link href={`/portfolio/${project.id}`} className="editorial-text-link"
+  return <Link prefetch={profilePrefetch()} href={`/portfolio/${project.id}`} className="editorial-text-link"
     data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
     Technical details<span aria-hidden="true">→</span>
   </Link>;
@@ -66,7 +67,7 @@ function GuideLink({ project, server, card = false }: { project: OpenSourceProje
   const source = card ? "mcp_servers" : undefined;
   if (server.guide === "/mcp/postforge-publisher") {
     return (
-      <Link href={server.guide} className="editorial-text-link"
+      <Link prefetch={profilePrefetch()} href={server.guide} className="editorial-text-link"
         data-analytics-source={source} data-analytics-event="publisher_guide_click" data-analytics-component="open_source">
         {server.guideLabel}<span aria-hidden="true">→</span>
       </Link>
@@ -210,11 +211,11 @@ export function FeaturedOpenSource() {
       <div className="editorial-section-heading">
         <h2 id="featured-source-heading" className="editorial-display">Featured projects</h2>
         <nav aria-label="Explore projects" className="flex flex-wrap gap-x-4">
-          <Link className="editorial-text-link" href="/portfolio" data-analytics-event="professional_nav_click"
+          <Link prefetch={profilePrefetch()} className="editorial-text-link" href="/portfolio" data-analytics-event="professional_nav_click"
             data-analytics-component="open_source">All projects →</Link>
-          <Link className="editorial-text-link" href={groupPath("mcp-servers")} data-analytics-event="professional_nav_click"
+          <Link prefetch={profilePrefetch()} className="editorial-text-link" href={groupPath("mcp-servers")} data-analytics-event="professional_nav_click"
             data-analytics-component="open_source">MCP Servers →</Link>
-          <Link className="editorial-text-link" href="/products" data-analytics-event="professional_nav_click"
+          <Link prefetch={profilePrefetch()} className="editorial-text-link" href="/products" data-analytics-event="professional_nav_click"
             data-analytics-component="open_source">Explore Products →</Link>
           <PortfolioLink group="mcp-servers" />
         </nav>

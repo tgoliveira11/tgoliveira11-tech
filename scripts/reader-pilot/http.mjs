@@ -39,7 +39,7 @@ for (let i=0; i<n; i++) {
     const pair = [];
     const first = (i + Number(selected.length > 0)) % 2;
     for (const side of [first,1-first]) {
-      const {ms, ...observation} = await visit(3198+side,path);
+      const {ms, ...observation} = await visit(side === 0 && process.env.PILOT_SHADOW === "true" ? 3201 : 3198+side,path);
       pair[side] = observation;
       timings[index][side].push(ms);
     }

@@ -30,7 +30,7 @@ try {
   }
   assert.match(output,/Ready in/);
   const key=data.media[0].storageKey;
-  for(const path of ["/","/tags","/categories","/tags/audit-smoke","/tags/audit-smoke?page=2",
+  for(const path of ["/","/blog","/blog?page=2","/blog?tag=audit-smoke","/blog?category=ai-engineering","/tags","/categories","/tags/audit-smoke","/tags/audit-smoke?page=2",
     "/categories/ai-engineering","/categories/ai-engineering?page=2","/api/assets/"+key,
     ...[480,768,1200].map(width=>"/api/media/v1/"+width+"/"+key)]) {
     const response=await fetch(origin+path,{redirect:"error",signal:AbortSignal.timeout(8000)});
@@ -44,7 +44,7 @@ try {
     }
     assert.equal(attempts,0,path);
   }
-  console.log("Seven documents and four image responses, zero database connection attempts");
+  console.log("Eleven documents and four image responses, zero database connection attempts");
 } finally {
   app.kill();
   trap.close();

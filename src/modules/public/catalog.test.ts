@@ -41,6 +41,11 @@ it("serves complete indexes and clamped pages without SQL, falling back on pendi
   enable();
   const live = vi.fn(async () => "live");
   const read = vi.spyOn(store,"readObject").mockResolvedValue({body:wrap(data),etag:"abc"});
+  vi.stubEnv("READER_CATALOG_READS","off");
+  expect(await projected(["home"],live)).toBe("live");
+  expect(read).not.toHaveBeenCalled();
+  live.mockClear();
+  vi.stubEnv("READER_CATALOG_READS","true");
   expect(await projected(["home"],live)).toEqual(cards);
   expect(await projected(["listPublicTags"],live)).toEqual(data.tags);
   expect(await projected(["listPublicCategories"],live)).toEqual(data.categories);
@@ -50,9 +55,19 @@ it("serves complete indexes and clamped pages without SQL, falling back on pendi
       .toMatchObject({result:{page:2,totalItems:3,items:[cards[2]]}});
     expect(await projected([key,"unknown",{pageSize:1}],live)).toBeNull();
   }
+  expect(await projected(["blog",1,2],live)).toMatchObject({
+    items:cards.slice(0,2),totalItems:3,totalPages:2,hasNextPage:true,hasPreviousPage:false,
+  });
+  expect(await projected(["blog",99,2],live)).toMatchObject({
+    items:[cards[2]],page:2,hasNextPage:false,hasPreviousPage:true,
+  });
+  read.mockResolvedValueOnce({body:wrap({cards:[],tags:[],categories:[],media:[]}),etag:"empty"});
+  expect(await projected(["blog",1,2],live)).toMatchObject({items:[],page:1,totalItems:0,totalPages:1});
   expect(live).not.toHaveBeenCalled();
   read.mockResolvedValueOnce({body:'{"state":"pending"}',etag:"new"});
   expect(await projected(["home"],live)).toBe("live");
+  read.mockRejectedValueOnce(Error("offline"));
+  expect(await projected(["blog",1,2],live)).toBe("live");
   read.mockRejectedValueOnce(Error("offline"));
   expect(await projected(["home"],live)).toBe("live");
   vi.stubEnv("READER_SETTINGS_STORE","private");

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Extend the guarded reader pilot to blog pagination and filters, gate production reads separately from writes and allow deferred profile navigation prefetch.
+
 ### Changed
 
 - Validate reader suspension on isolated hosted infrastructure. Normalize private Blob host casing and obtain strong write validators from metadata.

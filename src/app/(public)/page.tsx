@@ -1,3 +1,4 @@
+import { profilePrefetch } from "@/modules/public/profile-prefetch";
 import { headers } from "next/headers";
 import { PublicEmptyState } from "@/components/public/public-empty-state";
 import Link from "next/link";
@@ -54,11 +55,11 @@ export default async function HomePage() {
           <h2 className="editorial-display" id="connect">Let’s connect</h2>
           <p>{PROFESSIONAL_PROFILE.availability.statement}.</p>
           <div className="editorial-actions">
-            <Link className="editorial-button editorial-button-primary" href="/recruiters"
+            <Link prefetch={profilePrefetch()} className="editorial-button editorial-button-primary" href="/recruiters"
               data-analytics-event="recruiter_cta_click" data-analytics-component="professional_contact">
               For Recruiters <span aria-hidden="true">→</span>
             </Link>
-            <Link className="editorial-text-link" href="/resume" data-analytics-event="professional_nav_click"
+            <Link prefetch={profilePrefetch()} className="editorial-text-link" href="/resume" data-analytics-event="professional_nav_click"
               data-analytics-component="professional_contact">View résumé</Link>
             <a className="editorial-text-link" href={PROFESSIONAL_PROFILE.profiles.linkedIn}
               data-analytics-event="linkedin_cta_click" data-analytics-component="professional_contact"

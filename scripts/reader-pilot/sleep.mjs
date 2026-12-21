@@ -70,7 +70,7 @@ try {
         if (!r.ok() && r.status() !== 304) errors.push(r.status());
       }
     });
-    for(const path of ["/","/tags","/categories","/tags/audit-smoke","/tags/audit-smoke?page=2",
+    for(const path of ["/","/blog","/blog?page=2","/tags","/categories","/tags/audit-smoke","/tags/audit-smoke?page=2",
       "/categories/ai-engineering","/categories/ai-engineering?page=2"]) {
       assert.equal((await page.goto(origin+path)).status(),200);
       await page.locator("main h1").first().waitFor();
@@ -82,7 +82,7 @@ try {
     assert.ok(covers>0);
     assert.deepEqual(errors,[]);
   }
-  for(const path of catalog ? ["/blog"] : ["/","/blog","/tags/audit-smoke"]) {
+  for(const path of catalog ? ["/blog/2025-01-03-audit-smoke-three"] : ["/","/blog","/tags/audit-smoke"]) {
     const start=performance.now();
     const response=await fetch(origin+path,{redirect:"error"});
     assert.equal(response.status,200);

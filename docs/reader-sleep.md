@@ -169,7 +169,7 @@ READER_CATALOG defaults to false. No production schema or store has been provisi
 
 ### Boundaries
 
-- Home and About use the same published cards. The writer uses existing filtered, ordered card batches, canonical tags and editorial categories. Home still applies its selected-slug order and limit. The indexes, filtered tag and category pages, empty results and pagination use the same generation. No arbitrary visitor keys are written. The blog can reuse taxonomy controls but still reads live posts. Article bodies, search, analytics events, discovery feeds, redirects, previews and admin remain outside this projection.
+- Home and About use the same published cards. The writer uses existing filtered, ordered card batches, canonical tags and editorial categories. Home still applies its selected-slug order and limit. The indexes, filtered tag and category pages, empty results and pagination use the same generation. No arbitrary visitor keys are written. Blog listings and filters now use the same ordered cards. Article bodies, search, analytics events, discovery feeds, redirects, previews and admin remain outside this projection.
 - Every request reads the latest private object directly. React may coalesce reads within a render. A strict schema, namespace, version and checksum reject partial or incompatible objects. The checksum detects corruption. Origin permissions and conditional replacement protect authenticity and ordering. Never use a public CDN, an eventually consistent replica, stale fallback or a shared namespace across deployments with incompatible schemas.
 - Original and derived images can reuse only a unique storage key joined to the owning published post and its active cover. Recheck the current generation before consulting bytes or matching an ETag. Unlisted images still go through SQL. A withdrawn image can therefore wake the database to verify access. No article body, private file, access key or user session is exported. A valid logged-in session can still require SQL.
 - New reads starting after a successful fence see pending or newer state. Responses already in flight, rendered browser history and downloaded bytes cannot be recalled. Pending, corrupt, missing or unavailable objects fall back to live reads. If both sources fail, never use an older catalog. A catalog exceeding 1000 cards or 2 MiB stays pending. Future-dated published rows also keep it pending until a later refresh. Scheduled drafts remain invisible until their normal publication transition.
@@ -183,7 +183,9 @@ READER_CATALOG defaults to false. No production schema or store has been provisi
 
 ### Reproduction and evidence
 
-Use a fresh loopback seed with install.sql, settings-guard.sql and then catalog-guard.sql. The CI job contains the complete commands. Set READER_BATCH=true, READER_SETTINGS_STORE=fixture, a fresh READER_SETTINGS_NAMESPACE, READER_EDITORIAL_SETTINGS=true, READER_CATALOG=true and PUBLIC_POSTS_PAGE_SIZE=2. Run settings-writer.mjs and catalog-refresh.mjs with node --import tsx. Start candidates on ports 3199 and 3200. Run catalog-check.mjs, catalog-races.mjs and catalog-offline.mjs with the same loader. The checks mutate synthetic rows and require a clean database. Drop the disposable container after testing.
+Use a fresh loopback seed with install.sql, settings-guard.sql and then catalog-guard.sql. The CI job contains the complete commands. Set READER_BATCH=true, READER_SETTINGS_STORE=fixture, a fresh READER_SETTINGS_NAMESPACE, READER_EDITORIAL_SETTINGS=true, READER_CATALOG=true, READER_CATALOG_READS=true and PUBLIC_POSTS_PAGE_SIZE=2. Run settings-writer.mjs and catalog-refresh.mjs with node --import tsx. Start candidates on ports 3199 and 3200. Run catalog-check.mjs, catalog-races.mjs and catalog-offline.mjs with the same loader. The checks mutate synthetic rows and require a clean database. Drop the disposable container after testing.
+
+The original seven-page experiment below predates the blog extension. See the [updated circuit](#expanded-reader-circuit) for current checks.
 
 The disconnected process refused and counted TCP attempts. Home, both indexes, both detail pages and their second pages, one original and all three WebP widths returned 200 with zero attempts. A separate sleeping relay confirmed the blog still opens a connection. Two processes verified withdrawal including an old validator, rollback, a future publication, concurrent edits, stale promotion rejection, tag rename and category reassignment. The admin browser flow also passed with catalog writes enabled.
 
@@ -221,3 +223,27 @@ Illustrative gross USD per 1000 document visits before allowances, using [Blob p
 | 200000 | 0.048–0.172 |
 
 At USD 0.023/GB-month the two synthetic objects together cost under USD 0.000001 per month to store. Each successful single-part fence and promotion pair adds two advanced writes at USD 5 per million plus a metadata read. Excludes incremental function execution, extra rebuild SQL, media bytes, builds, observability and credits. The billing API had no settled charge during this trial. Do not infer a zero bill, net savings or the production monthly target. Validate the real catalog size, origin consistency, write activity and effective price before enabling.
+
+### Expanded reader circuit
+
+Use the same fixture build on ports 3198 and 3199 with catalog reads on. Set READER_PROFILE_PREFETCH=off only on 3199. Run the browser comparison above with PILOT_COMPARE_PREFETCH=true. The eleven documents include Home, blog pages one and two, both blog filters, both taxonomy indexes and two pages per taxonomy. The article detail is now the positive database control. The hosted suspension result above covers the earlier circuit only.
+
+| Local JS circuit | Settings before → after | Catalog before → after | Speculative RSC before → after |
+| --- | ---: | ---: | ---: |
+| WebKit 390 px | 45 → 11 | 22 → 22 | 68 → 0 |
+| Chromium 1280 px | 45 → 11 | 17 → 17 | 68 → 0 |
+
+Both variants recorded zero SQL. Without JavaScript the settings count stayed at eleven per browser. The disconnected test covers eleven documents and four images. For SQL parity, start a third process on 3201 with READER_CATALOG=true and READER_CATALOG_READS=off and run
+`PILOT_SHADOW=true node scripts/reader-pilot/http.mjs 2 0 8 10 11 12 13 14 29 31 32`.
+
+### Controlled rollout gates
+
+Hold production until all checks pass and a deployment is authorized. Record the commit, namespace, guard version, operator and rollback deployment in the private change record.
+
+1. Rehearse with a production-equivalent isolated private store. Reject public access, preview credentials and mismatched bindings. Confirm immediate visibility of pending writes from every serving region and rejection of stale conditional writes. Test backup restoration with a fresh namespace. Audit detached historical media. Never execute fixture SQL against production.
+2. Validate least-privilege roles and a reviewed migration separately. Pause mutations, drain old writers, install guards and pending bindings, then start coordinated writers with READER_CATALOG=true and READER_CATALOG_READS=off. Verify admin, MCP, scheduling, imports and maintenance paths including failure and recovery before resuming writes. Compare rebuilt objects against committed public SQL and confirm withdrawal with old validators.
+3. Repeat the expanded circuit on isolated hosted infrastructure. Observe idle state through the Neon control plane without SQL probes. Verify the article wakes compute. Require zero unexpected SQL, no visibility differences, passing navigation and performance gates and a positive net saving at the conservative estimate.
+4. After approval, route a restricted canary to READER_CATALOG_READS=true with identical writer bindings. Compare against SQL controls. Review errors, pending duration, active CU-hours and incremental charges at 24 and 72 hours before expanding. Stop immediately on stale content, authorization mismatch, blocked publishing or unexpected cost.
+5. For routine rollback set reads off and drain prior readers while keeping writers coordinated. For suspected stale exposure pause traffic and writes, fence both projections and verify live SQL before reopening. Follow the full retirement sequence above to remove guards. Never restore a previous ready generation.
+
+For the new JS mix, 61 reads across 22 documents replace 129. With the same synthetic sizes and pricing assumptions above, 1000 documents imply 2773 reads and 9.96 MB, roughly USD 0.008–0.015 gross. Recalculate bytes as (22 × settings bytes + 39 × catalog bytes) / 22 per document. Add writes, storage, transfer, functions and rebuild SQL using actual monthly volume and effective rates. Compare with avoided billed CU-hours after allowances. Production object sizes, regional consistency, permissions and net cost remain unverified.

@@ -53,6 +53,8 @@ export function parseCatalog(body: string, namespace: string) {
 // Coalesce only within the current render. Every new request checks the origin.
 export const readCatalog = cache(async () => {
   try {
+    const reads = process.env.READER_CATALOG_READS;
+    if (reads !== "true" && (reads !== undefined || process.env.VERCEL_ENV === "production")) return;
     const target = catalogBinding();
     if (!target) return;
     return parseCatalog((await readObject(target)).body, target.namespace);
@@ -60,6 +62,12 @@ export const readCatalog = cache(async () => {
     return;
   }
 });
+
+function paginate(rows: z.infer<typeof card>[], page: number, pageSize: number) {
+  const index = Math.min(normalizePage(page), Math.max(1, Math.ceil(rows.length / pageSize)));
+  return buildPaginatedResult(rows.slice((index - 1) * pageSize, index * pageSize),
+    { page: index, pageSize, totalItems: rows.length });
+}
 
 export async function projected<T>(parts: readonly unknown[], live: () => Promise<T>): Promise<T> {
   const [name, slug, options] = parts;
@@ -69,6 +77,11 @@ export async function projected<T>(parts: readonly unknown[], live: () => Promis
   if (name === "listPublicTags") return data.tags as T;
   if (name === "listPublicCategories") return data.categories as T;
   if (name === "home") return data.cards as T;
+  if (name === "blog") {
+    // The catalog is already in public SQL order. Home sorts a separate copy.
+    if (typeof slug !== "number" || typeof options !== "number" || !Number.isSafeInteger(options) || options <= 0) return live();
+    return paginate(data.cards, slug, options) as T;
+  }
   if (typeof slug !== "string") return live();
   const { page = 1, pageSize } = (options ?? {}) as { page?: number; pageSize?: number };
   if (!pageSize) return live();
@@ -78,8 +91,6 @@ export async function projected<T>(parts: readonly unknown[], live: () => Promis
   if (!tag && !category) return null as T;
   const rows = data.cards.filter(c => tag ? c.tags.some(t => t.slug === tag.slug)
     : category && c.category.slug === category.slug);
-  const index = Math.min(normalizePage(page), Math.max(1, Math.ceil(rows.length / pageSize)));
-  const result = buildPaginatedResult(rows.slice((index-1)*pageSize, index*pageSize),
-    { page:index, pageSize, totalItems:rows.length });
+  const result = paginate(rows, page, pageSize);
   return (tag ? { tag, result } : { category, result }) as T;
 }

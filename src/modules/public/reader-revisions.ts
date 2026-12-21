@@ -71,7 +71,7 @@ export async function publicRead<T>(
   load: () => Promise<T>,
 ): Promise<T> {
   if (scope === "page" && process.env.READER_CATALOG === "true" &&
-      ["home", "listPublicTags", "listPublicCategories", "listPublishedPostBundlesByTagSlug",
+      ["home", "blog", "listPublicTags", "listPublicCategories", "listPublishedPostBundlesByTagSlug",
         "listPublishedPostBundlesByCategorySlug"].includes(String(parts[0]))) {
     const { projected } = await import("./catalog");
     return projected(parts, load);

@@ -1,7 +1,8 @@
 // Load explicitly in an isolated Next production build. Never import from application code.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { channel } from "node:diagnostics_channel";
-import { createRequire } from "node:module";
+import fs from "node:fs/promises";
+import { createRequire, syncBuiltinESMExports } from "node:module";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -9,6 +10,19 @@ const url = new URL(process.env.DATABASE_URL);
 if (process.env.VERCEL || !["127.0.0.1", "localhost"].includes(url.hostname) ||
     !/^\/(site_audit_smoke|reader_pilot)$/.test(url.pathname)) throw new Error("Local fixtures only");
 const contexts = new AsyncLocalStorage();
+// Count private fixture reads without logging object names or contents.
+if (process.env.READER_SETTINGS_STORE === "fixture") {
+  const originalRead = fs.readFile;
+  fs.readFile = function(file, ...args) {
+    const event = contexts.getStore();
+    if (event && typeof file === "string" && file.startsWith(".reader-fixture/")) {
+      const key = file.endsWith(".catalog") ? "catalogReads" : "settingsReads";
+      event[key] = (event[key] ?? 0) + 1;
+    }
+    return originalRead.call(this,file,...args);
+  };
+  syncBuiltinESMExports();
+}
 const rate = Number(process.env.PILOT_SAMPLE_RATE ?? 1);
 const paths = new Set(["/", "/blog", "/about", "/experience", "/projects", "/recruiters",
   "/portfolio", "/resume", "/search", "/case-studies", "/tags", "/categories", "/admin",

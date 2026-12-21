@@ -11,7 +11,7 @@ assert.ok(!process.env.VERCEL && url.hostname==="127.0.0.1" && url.pathname==="/
 assert.equal(process.env.READER_SETTINGS_STORE,"fixture");
 assert.equal(process.env.READER_CATALOG,"true");
 const target=catalogBinding();
-const paths=["/","/tags/audit-smoke","/categories/ai-engineering"];
+const paths=["/","/blog","/blog?tag=audit-smoke","/blog?category=ai-engineering","/tags/audit-smoke","/categories/ai-engineering"];
 const slug="2025-01-03-audit-smoke-three";
 async function verify(path,expected,status=200) {
   for (const port of [3199,3200]) {

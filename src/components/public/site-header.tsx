@@ -21,7 +21,7 @@ export function SiteHeader({
           <span aria-hidden="true">TO</span>
           <strong className={showAdminLink ? "hidden sm:block" : undefined}>{siteTitle}</strong>
         </Link>
-        <SiteNav onDemand={process.env.READER_LINK_PREFETCH === "off"}>
+        <SiteNav deferProfile={process.env.READER_PROFILE_PREFETCH === "off"} onDemand={process.env.READER_LINK_PREFETCH === "off"}>
           {showAdminLink ? <AdminConvenienceLink /> : null}
           <ThemeToggle compact />
         </SiteNav>

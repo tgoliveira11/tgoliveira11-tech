@@ -1,3 +1,4 @@
+import { profilePrefetch } from "@/modules/public/profile-prefetch";
 import Link from "next/link";
 import { CASES, COMPETENCIES } from "@/modules/public/case-studies";
 import { CaseFilters } from "./case-filters";
@@ -10,7 +11,7 @@ function CaseCard({ item }: { item: typeof CASES[number] }) {
       <p className="text-sm text-[var(--muted)]">{item.skills.join(" · ")}</p>
       <p>{item.ownership}</p>
       <p className="border-l-2 border-[var(--primary)] pl-3">{item.impact}</p>
-      <Link href={`/projects/${item.id}`} className="editorial-text-link mt-auto self-start"
+      <Link prefetch={profilePrefetch()} href={`/projects/${item.id}`} className="editorial-text-link mt-auto self-start"
         aria-label={`Read case study — ${item.title}`} data-analytics-event="case_study_index_click"
         data-analytics-component="case_study_index">
         Read case study <span aria-hidden="true">→</span>
@@ -50,7 +51,7 @@ export function SelectedCases() {
     <section className="editorial-section" aria-labelledby="selected-case-heading" id="selected-work">
       <div className="editorial-section-heading">
         <h2 className="editorial-display" id="selected-case-heading">Selected Case Studies</h2>
-        <Link href="/projects" className="editorial-text-link" data-analytics-event="professional_nav_click"
+        <Link prefetch={profilePrefetch()} href="/projects" className="editorial-text-link" data-analytics-event="professional_nav_click"
           data-analytics-component="professional_page">View all case studies →</Link>
       </div>
       <ul className="grid gap-5 md:grid-cols-2">
