@@ -7,8 +7,8 @@ import PublisherGuide, { generateMetadata } from "./page";
 vi.mock("@/components/public/public-layout", () => ({
   PublicLayout: ({ children }: { children: ReactNode }) => <main>{children}</main>,
 }));
-vi.mock("@/modules/public/blog-config", () => ({
-  getBlogConfig: async () => ({ title: "Blog", baseUrl: "https://example.test", rssEnabled: true }),
+vi.mock("@/modules/public/profile-config", () => ({
+  getProfileConfig: async () => ({ title: "Blog", baseUrl: "https://example.test", rssEnabled: true }),
 }));
 
 it("renders the bundled guide with a canonical URL and accessible reference tables", async () => {

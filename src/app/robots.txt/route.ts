@@ -1,10 +1,10 @@
-import { getBlogConfig } from "@/modules/public/blog-config";
+import { getProfileConfig } from "@/modules/public/profile-config";
 import { buildRobotsTxt } from "@/modules/public/sitemap";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const config = await getBlogConfig();
+  const config = await getProfileConfig();
   const body = buildRobotsTxt(config);
 
   return new Response(body, {

@@ -28,8 +28,8 @@ const relay = createServer(client => {
 relay.listen(0,"127.0.0.1");
 await once(relay,"listening");
 db.port = String(relay.address().port);
-const base = "http://127.0.0.1:3201";
-const app = spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","3201"],{
+const base = "http://127.0.0.1:3204";
+const app = spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","3204"],{
   stdio:"ignore",
   env:{...process.env, DATABASE_URL:db.href, APP_BASE_URL:base, NEXTAUTH_URL:base, NEXTAUTH_SECRET:randomUUID()},
 });

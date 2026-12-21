@@ -82,6 +82,13 @@ try {
   await anon.route("**/*",r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   await anon.goto(base+"/blog");
   assert.equal(await anon.locator('header a[href="/admin"]').count(),0);
+  for (const path of ["/experience","/resume","/projects","/experience"]) {
+    for (const [page,admin] of [[anon,false],[p,true]]) {
+      await page.goto(base+path);
+      await page.locator("main h1").first().waitFor();
+      assert.equal((await page.locator('header a[href="/admin"]').count())>0,admin);
+    }
+  }
   console.log("Separate sessions and admin hover passed");
 } finally {
   await browser.close();

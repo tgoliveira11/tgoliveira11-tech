@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { PublicLayout } from "@/components/public/public-layout";
 import { CaseDetail } from "@/components/public/case-detail";
-import { getBlogConfig } from "@/modules/public/blog-config";
+import { getProfileConfig } from "@/modules/public/profile-config";
 import { CASES } from "@/modules/public/case-studies";
 import { buildPublicPageMetadata } from "@/modules/public/seo";
 
@@ -16,7 +16,7 @@ async function getCase({ params }: Props) {
 
 export async function generateMetadata(props: Props) {
   const item = await getCase(props);
-  return buildPublicPageMetadata(await getBlogConfig(), {
+  return buildPublicPageMetadata(await getProfileConfig(), {
     title: item.title + " | " + item.company,
     description: item.summary,
     canonicalPath: "/projects/" + item.id,
@@ -26,7 +26,7 @@ export async function generateMetadata(props: Props) {
 export default async function Page(props: Props) {
   const item = await getCase(props);
   return (
-    <PublicLayout config={await getBlogConfig()}>
+    <PublicLayout config={await getProfileConfig()}>
       <CaseDetail item={item} />
     </PublicLayout>
   );

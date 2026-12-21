@@ -8,7 +8,7 @@ export function CaseDetail({ item }: { item: typeof CASES[number] }) {
   return (
     <article className="mx-auto max-w-3xl space-y-9 leading-7">
       <nav aria-label="Breadcrumb" className="text-sm">
-        <Link className={link} href="/">Home</Link> / <Link className={link} href="/projects">Case Studies</Link> / <span aria-current="page">{item.company}</span>
+        <Link className={link} prefetch={process.env.READER_SECONDARY_PREFETCH === "off" ? false : undefined} href="/">Home</Link> / <Link className={link} href="/projects">Case Studies</Link> / <span aria-current="page">{item.company}</span>
       </nav>
       <header className="space-y-3">
         <p className="editorial-kicker">{item.company} · {item.period}</p>

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function PublicBackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
     <Link
-      href={href}
+      prefetch={process.env.READER_SECONDARY_PREFETCH === "off" ? false : undefined} href={href}
       className="inline-flex items-center gap-2 text-sm font-medium text-[var(--primary)] transition hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
     >
       <span aria-hidden="true">←</span>
