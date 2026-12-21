@@ -19,7 +19,7 @@ for (const [device, engine, width] of [["mobile", webkit, 390], ["desktop", chro
           p.setDefaultTimeout(10000);
           await p.route("**/*", r => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
           await p.addInitScript(() => {
-            window.paint = { lcp: null, cls: null };
+            window.paint = { lcp: null, cls: PerformanceObserver.supportedEntryTypes.includes("layout-shift") ? 0 : null };
             const types = PerformanceObserver.supportedEntryTypes;
             if (types.includes("largest-contentful-paint")) new PerformanceObserver(list => {
               window.paint.lcp = list.getEntries().at(-1).startTime;
@@ -63,8 +63,18 @@ for (const [device, engine, width] of [["mobile", webkit, 390], ["desktop", chro
           const navigation=performance.now()-nav;
           await p.goBack();
           await p.waitForURL(origin+"/");
-          if (round===0) {
-            for (const page of ["experience","projects","resume","recruiters","tags","blog"]) await visit("/"+page,page);
+          if (round===0 || process.env.PILOT_EXTENDED) {
+            for (const page of ["experience","projects","resume","recruiters","blog","tags"]) await visit("/"+page,page);
+          }
+          let topic;
+          if (process.env.PILOT_EXTENDED) {
+            const link = p.locator('main a[href="/tags/audit-smoke"]').first();
+            const begin = performance.now();
+            if (width < 500) await link.tap();
+            else await link.click();
+            await p.waitForURL(origin+"/tags/audit-smoke");
+            await p.locator("main article").first().waitFor();
+            topic = performance.now()-begin;
           }
           await visit("/search", "search");
           const box=p.locator("main input[type=search]").first();
@@ -78,7 +88,7 @@ for (const [device, engine, width] of [["mobile", webkit, 390], ["desktop", chro
           await p.waitForURL(origin+"/search");
           await p.goForward();
           await p.waitForURL(/search\?q=/);
-          console.log(JSON.stringify({device,port,round,key:"actions",start,end:Date.now(),prefetch,images,navigation,search}));
+          console.log(JSON.stringify({device,port,round,key:"actions",start,end:Date.now(),prefetch,images,navigation,search,topic}));
         } finally { await p.close(); }
       }
     }
