@@ -3,6 +3,7 @@
   "ignoreCommand": "node scripts/vercel-ignore-build.mjs",
   "git": {
     "deploymentEnabled": {
+      "feature/neon-reader-pilot": false,
       "feature/agent-ready-professional-identity": false,
       "fix/site-audit-p1-p3": false,
       "postforge-release/**": false
