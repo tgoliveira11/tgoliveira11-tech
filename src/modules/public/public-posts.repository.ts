@@ -50,12 +50,12 @@ export type PopularCategory = Category & {
   postCount: number;
 };
 
-function useBatch() {
+function batchEnabled() {
   return process.env.READER_BATCH === "true";
 }
 
 function listingColumns() {
-  return useBatch() ? cardColumns : getTableColumns(posts);
+  return batchEnabled() ? cardColumns : getTableColumns(posts);
 }
 
 function isComplete(post: CardPost): post is Post {
@@ -63,7 +63,7 @@ function isComplete(post: CardPost): post is Post {
 }
 
 async function hydrateCards(rows: CardPost[]): Promise<CardBundle[]> {
-  if (useBatch()) return loadBatches(rows, true);
+  if (batchEnabled()) return loadBatches(rows, true);
   if (!rows.every(isComplete)) throw new Error("Incomplete legacy projection");
   return Promise.all(rows.map(hydratePostBundle));
 }
@@ -151,7 +151,7 @@ export const getPublishedPostBundleBySlug = cache(async (slug: string): Promise<
     .limit(1);
 
   if (!post) return null;
-  return useBatch() ? loadPostBundle(post) : hydratePostBundle(post);
+  return batchEnabled() ? loadPostBundle(post) : hydratePostBundle(post);
 });
 
 const defaultPage = { page: 1, pageSize: 12 };
@@ -343,7 +343,7 @@ export async function getPublishedNeighbors(
   const neighbor = (previous: boolean) => {
     const order = previous ? desc : asc;
     return db
-      .select(useBatch() ? { title: posts.title, slug: posts.slug } : getTableColumns(posts))
+      .select(batchEnabled() ? { title: posts.title, slug: posts.slug } : getTableColumns(posts))
       .from(posts)
       .where(and(publishedPostFilter(now), previous ? sql`${key} < ${cursor}` : sql`${key} > ${cursor}`))
       .orderBy(order(rank), order(publishedEpoch), order(updatedEpoch), order(id))
