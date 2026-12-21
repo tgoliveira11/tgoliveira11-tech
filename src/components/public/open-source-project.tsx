@@ -130,7 +130,10 @@ function McpCard({ project, server, source }: { source: boolean; project: OpenSo
 
 export function SolutionCatalog({ scope, group }: { group?: ProjectGroup; scope: "products" | "source" | "all" }) {
   const overview = scope === "all" && !group;
-  const sections = projectGroups.filter(id => !group || group === id).map(id => {
+  const groups: ProjectGroup[] = scope === "source"
+    ? [...projectGroups.filter(id => id !== "mcp-servers"), "mcp-servers"]
+    : projectGroups;
+  const sections = groups.filter(id => !group || group === id).map(id => {
     const name = PUBLIC_PROJECT_GROUPS[id];
     const items = OPEN_SOURCE_PROJECTS.filter(project => {
       if (scope === "products") return id === "foundations" && solution(project).kind === "Product";
