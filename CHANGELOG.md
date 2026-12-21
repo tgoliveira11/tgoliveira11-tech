@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Validate reader suspension on isolated hosted infrastructure. Normalize private Blob host casing and obtain strong write validators from metadata.
+
 - Add a guarded catalog option for Home, taxonomy listings and their covers. Check withdrawal, concurrent writes and disconnected reads in CI.
 
 - Separate profile reads from live editorial queries. Add optional versioned public settings, request-scoped taxonomy reads, deferred secondary links and parallel search. See [reader sleep study](docs/reader-sleep.md).

@@ -4,30 +4,29 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import postgres from "postgres";
-import { get, put } from "@vercel/blob";
-import { publicFields, revision, fixtureFile, blobPath, settingsObjectUrl } from "../../src/modules/public/settings-revision.ts";
+import { head, put } from "@vercel/blob";
+import { publicFields, revision, fixtureFile, blobPath, settingsObjectUrl, matchesObjectUrl } from "../../src/modules/public/settings-revision.ts";
 
 export function privatePublisher(namespace, token, origin) {
   if (!token) throw new Error("Dedicated private credentials required");
   const objectUrl = settingsObjectUrl(namespace,origin);
   const path = blobPath(namespace);
   async function replace(body,etag) {
-    if (!etag) throw new Error("Missing fence");
+    if (!etag || etag.startsWith("W/")) throw new Error("Missing fence");
     const result = await put(path,body,{
       access:"private", token, addRandomSuffix:false, allowOverwrite:true,
       ifMatch:etag, abortSignal:AbortSignal.timeout(800),
     });
-    if (result.url !== objectUrl || !result.etag) throw new Error("Unexpected write target");
+    if (!matchesObjectUrl(result.url, objectUrl) || !result.etag) throw new Error("Unexpected write target");
     return result.etag;
   }
   return {
     namespace, objectUrl,
     async fence(body) {
       // Operators must provision a pending object and matching SQL binding first.
-      const last = await get(path,{access:"private",token,useCache:false,abortSignal:AbortSignal.timeout(800)});
-      await last?.stream?.cancel();
-      if (last?.blob.url !== objectUrl) throw new Error("Unexpected settings origin");
-      return replace(body,last.blob.etag);
+      const last = await head(objectUrl,{token,abortSignal:AbortSignal.timeout(2500)});
+      if (!matchesObjectUrl(last.url, objectUrl)) throw new Error("Unexpected settings origin");
+      return replace(body,last.etag);
     },
     promote:replace,
   };

@@ -48,6 +48,12 @@ export function settingsObjectUrl(namespace: string, origin: string | undefined)
   return origin + "/" + blobPath(namespace);
 }
 
+// Blob GET can preserve the store ID casing while PUT returns a lowercase host.
+// Only the DNS name is case-insensitive. Keep the rest of the URL byte-exact.
+export function matchesObjectUrl(actual: string | undefined, expected: string) {
+  return actual?.replace(/^https:\/\/([A-Za-z0-9.-]+)\//, host => host.toLowerCase()) === expected;
+}
+
 export async function readSharedSettings(namespace: string) {
   try {
     if (process.env.READER_SETTINGS_STORE === "fixture") {
@@ -63,7 +69,7 @@ export async function readSharedSettings(namespace: string) {
       abortSignal: AbortSignal.timeout(800),
     });
     if (!result?.stream) return null;
-    if (result.blob.url !== expected || result.blob.size > 65536) {
+    if (!matchesObjectUrl(result.blob.url, expected) || result.blob.size > 65536) {
       await result.stream.cancel();
       return null;
     }

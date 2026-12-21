@@ -196,4 +196,28 @@ For the paired browser check, use the same build and settings projection on port
 | Chromium 1280 px | Off | 27 | 0 |
 | Chromium 1280 px | On | 27 | 0 |
 
-The local file origin simulates shared state only. This does not certify remote store consistency, billed savings, field performance or actual Neon suspension.
+The local file origin simulates shared state only. See the separate hosted validation below. This does not certify remote store consistency, billed savings, field performance or actual Neon suspension.
+
+## Isolated hosted validation, December 21, 2026
+
+A separate Vercel project, private Blob store in iad1 and Neon project in us-east-1 used three synthetic posts, one synthetic image and an isolated namespace. No production traffic or credentials were used. A disposable deployment copy changed the two production environment predicates to preview and applied the reader flags. The default branch deployment settings were untouched. A separate trusted process used the repository writer against the lab. The disposable SQL guards checked the lab database instead of the local fixture name. The protected preview used the store ID and OIDC. The hosted trial did not run the full admin and MCP suite or validate production database roles.
+
+Two issues surfaced. Blob GET returned a mixed-case DNS name while PUT used lowercase. Normalize only host casing and keep the rest of the URL exact. A compressed GET returned a weak ETag, causing the first attempted withdrawal to abort before mutation. Acquire the strong validator from metadata and retain the original conditional write. With both corrections the withdrawal removed the card on Home and both detail pages and the prior image returned 404. Restoration returned the card and image.
+
+### Compute evidence
+
+UTC events from the lab endpoint, no SQL health checks. Neon completed automatic suspension at 21:11:15. Seven documents and four images returned 200 and Vercel MISS between 21:11:33 and 21:11:47. WebKit at 390 px and Chromium at 1280 px then loaded the seven documents with JavaScript, scrolling and secondary resources. The first pair made 331 same-origin requests including 88 RSC requests. A second pair with aggregate Blob read markers made 328 including 88 RSC requests. No HTTP errors were recorded. Browser routing disabled HTTP caching, blocked other origins and disabled service workers. The endpoint remained idle through both pairs. A positive control on /blog at 21:14:29 produced a start at 21:14:31, completed at 21:14:32. The observed uninterrupted suspended interval was 196 seconds. The lab compute was configured at 1 CU. This is a functional check, not a production cost comparison.
+
+### Incremental cost sensitivity
+
+The instrumented preview produced 58 public settings reads and 22 catalog reads in 14 document visits. This includes speculative traffic and cover checks. The store listed 300 and 5452 bytes respectively. One marker per SDK read is not a billing counter. At this mix, 1000 document visits imply approximately 5714 reads and 9.81 MB of uncompressed payload. The first improvement to investigate is repeated settings reads during speculative navigation.
+
+Illustrative gross USD per 1000 document visits before allowances, using [Blob prices](https://vercel.com/docs/vercel-blob/usage-and-pricing) and the [regional pricing range](https://vercel.com/docs/pricing/regional-pricing). Model one simple operation and one CDN request per read, all origin misses. Use USD 0.40 and 2.00–3.20 per million respectively, plus USD 0.05 and 0.06–0.43 per decimal GB for Blob and origin transfer. These scenarios are sensitive to region, compression and charging rules.
+
+| Catalog bytes | Estimated read cost per 1000 visits |
+| ---: | ---: |
+| 5452 | 0.015–0.025 |
+| 50000 | 0.022–0.059 |
+| 200000 | 0.048–0.172 |
+
+At USD 0.023/GB-month the two synthetic objects together cost under USD 0.000001 per month to store. Each successful single-part fence and promotion pair adds two advanced writes at USD 5 per million plus a metadata read. Excludes incremental function execution, extra rebuild SQL, media bytes, builds, observability and credits. The billing API had no settled charge during this trial. Do not infer a zero bill, net savings or the production monthly target. Validate the real catalog size, origin consistency, write activity and effective price before enabling.

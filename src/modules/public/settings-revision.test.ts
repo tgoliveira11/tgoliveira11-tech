@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { readRevision, readSharedSettings } from "./settings-revision";
+import { matchesObjectUrl, readRevision, readSharedSettings } from "./settings-revision";
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock("@vercel/blob", () => ({ get }));
@@ -43,4 +43,13 @@ it("reads the private origin afresh and falls back on outage, transition or inva
   }));
   for (let n=0;n<4;n++) expect(await readSharedSettings(namespace)).toBeNull();
   expect(get).toHaveBeenCalledTimes(5);
+});
+
+it("accepts Blob store host casing without relaxing the exact object binding", () => {
+  const url = "https://store1.private.blob.vercel-storage.com/reader-settings/Ab.json";
+  expect(matchesObjectUrl(url.replace("store1", "StOrE1"), url)).toBe(true);
+  for (const wrong of [undefined, url.replace("Ab", "ab"), url.replace("store1", "store2"),
+    url.replace("https:", "http:"), url + "?version=old", url + "#old", url.replace("store1", "x@store1")]) {
+    expect(matchesObjectUrl(wrong, url)).toBe(false);
+  }
 });

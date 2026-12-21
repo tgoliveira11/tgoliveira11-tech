@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { fixtureFile, settingsObjectUrl } from "./settings-revision";
+import { fixtureFile, settingsObjectUrl, matchesObjectUrl } from "./settings-revision";
 
 export const limit = 2 * 1024 * 1024;
 
@@ -29,7 +29,7 @@ export async function readObject(target: Binding) {
   const result = await get(target.url, {
     ...privateCredentials(), access: "private", useCache: false, abortSignal: AbortSignal.timeout(1500),
   });
-  if (!result?.stream || result.blob.url !== target.url || result.blob.size > limit) {
+  if (!result?.stream || !matchesObjectUrl(result.blob.url, target.url) || result.blob.size > limit) {
     await result?.stream?.cancel();
     throw Error("Invalid catalog origin");
   }
@@ -48,14 +48,21 @@ export async function replaceObject(target: Binding, body: string, expected?: st
     await fs.rename(tmp, target.file);
     return body;
   }
-  const { put } = await import("@vercel/blob");
+  const { head, put } = await import("@vercel/blob");
   const { privateCredentials } = await import("./settings-store");
-  const ifMatch = expected ?? (await readObject(target)).etag;
-  if (!ifMatch) throw Error("Missing catalog fence");
+  // Compressed GETs may return weak validators. Ask the metadata API for
+  // the stored object's strong validator before the initial fence.
+  let ifMatch = expected;
+  if (!ifMatch) {
+    const metadata = await head(target.url, { ...privateCredentials(), abortSignal: AbortSignal.timeout(2500) });
+    if (!matchesObjectUrl(metadata.url, target.url)) throw Error("Unexpected catalog origin");
+    ifMatch = metadata.etag;
+  }
+  if (!ifMatch || ifMatch.startsWith("W/")) throw Error("Missing strong catalog fence");
   const result = await put(new URL(target.url).pathname.slice(1), body, {
     ...privateCredentials(), access: "private", addRandomSuffix: false, allowOverwrite: true,
     ifMatch, abortSignal: AbortSignal.timeout(2500),
   });
-  if (result.url !== target.url || !result.etag) throw Error("Unexpected catalog target");
+  if (!matchesObjectUrl(result.url, target.url) || !result.etag) throw Error("Unexpected catalog target");
   return result.etag;
 }
