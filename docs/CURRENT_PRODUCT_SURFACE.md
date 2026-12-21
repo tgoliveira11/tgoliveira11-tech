@@ -22,7 +22,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | Route | Status | Notes |
 |-------|--------|-------|
 | `/` | shipped | Leadership introduction, experience, four cases, three solutions, selected insights, more articles and recruiter contact |
-| `/blog` | shipped | Paginated post index (`PUBLIC_POSTS_PAGE_SIZE`, default 5), with requests past the end redirected to the last page |
+| `/blog` | shipped | Collapsible categories and searchable tags filter the published archive in place. The selected topic and page persist in the URL and article return link. Paginated post index (`PUBLIC_POSTS_PAGE_SIZE`, default 5), with requests past the end redirected to the last page |
 | `/blog/[slug]` | shipped | Published post detail with canonical metadata, Open Graph Article tags, Twitter card, BlogPosting JSON-LD and related open-source projects for matching slugs |
 | `/tags`, `/tags/[slug]` | shipped | Tag index and paginated filtered posts |
 | `/categories`, `/categories/[slug]` | shipped | Canonical editorial category index and paginated filtered posts |

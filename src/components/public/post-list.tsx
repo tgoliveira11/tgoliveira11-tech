@@ -7,6 +7,7 @@ export function PostList({
   emptyMessage = "No published posts yet.",
   layout = "stack",
   variant = "default",
+  listingContext,
   maxTags,
   showPromotionBadges,
   analyticsEvent,
@@ -16,6 +17,7 @@ export function PostList({
   emptyMessage?: string;
   layout?: "stack" | "grid";
   variant?: "default" | "compact";
+  listingContext?: string;
   maxTags?: number;
   showPromotionBadges?: boolean;
   analyticsEvent?: string;
@@ -42,6 +44,7 @@ export function PostList({
       {posts.map((bundle, index) => (
         <li key={bundle.post.id} className="h-full">
           <PostCard priority={layout === "stack" && index === 0}
+            listingContext={listingContext}
             bundle={bundle}
             variant={variant}
             maxTags={maxTags}

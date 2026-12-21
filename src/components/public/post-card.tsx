@@ -10,6 +10,7 @@ export function PostCard({
   bundle,
   variant = "default",
   priority = false,
+  listingContext = "",
   maxTags = DEFAULT_VISIBLE_TAGS,
   showPromotionBadges = true,
   analyticsEvent = "article_card_click",
@@ -18,6 +19,7 @@ export function PostCard({
   bundle: PublicPostBundle;
   priority?: boolean;
   variant?: "default" | "compact";
+  listingContext?: string;
   maxTags?: number;
   showPromotionBadges?: boolean;
   analyticsEvent?: string;
@@ -25,7 +27,7 @@ export function PostCard({
 }) {
   const { post, category, tags, coverAsset } = bundle;
   const { visible: visibleTags, hiddenCount } = limitTagsForDisplay(tags, maxTags);
-  const postHref = publicPostPath(post.slug);
+  const postHref = publicPostPath(post.slug) + listingContext;
   const isCompact = variant === "compact";
 
   return (
