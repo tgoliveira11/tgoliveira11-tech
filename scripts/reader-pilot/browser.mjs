@@ -18,6 +18,7 @@ for (const [device, engine, width] of [["mobile", webkit, 390], ["desktop", chro
         try {
           p.setDefaultTimeout(10000);
           await p.route("**/*", r => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
+          await p.route(origin+"/_vercel/speed-insights/script.js", r=>r.fulfill({status:200,contentType:"application/javascript",body:""}));
           await p.addInitScript(() => {
             window.paint = { lcp: null, cls: PerformanceObserver.supportedEntryTypes.includes("layout-shift") ? 0 : null };
             const types = PerformanceObserver.supportedEntryTypes;

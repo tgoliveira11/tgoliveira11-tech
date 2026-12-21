@@ -60,7 +60,17 @@ export async function getBlogListingPage(page: number) {
 }
 
 export function listPublishedPostBundles(...args: Parameters<typeof repo.listPublishedPostBundles>) {
-  return publicRead("page", ["recent", ...args], () => repo.listPublishedPostBundles(...args));
+  const options = args[0];
+  return publicRead("page", ["recent", ...args], async () => {
+    if (process.env.READER_BATCH === "true" && options?.limit && options.limit <= 50 &&
+        !options.offset && !options.preferredSlugs) {
+      const page = await repo.listPublishedPostBundlesPaginated({
+        page: 1, pageSize: options.limit, excludePostId: options.excludePostId,
+      });
+      return page.items;
+    }
+    return repo.listPublishedPostBundles(...args);
+  });
 }
 
 export async function getHomePageTopics() {

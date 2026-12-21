@@ -32,7 +32,7 @@ export function AboutCtaLinks({ showContentLinks = true }: { showContentLinks?: 
             {projects.label}
           </Link>
           <Link
-            href={blog.href}
+            prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={blog.href}
             className={secondaryButtonClass}
             data-analytics-event="about_cta_click"
             data-analytics-component="about_cta"

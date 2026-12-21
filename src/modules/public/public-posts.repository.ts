@@ -116,6 +116,47 @@ export async function listPublishedPostBundlesPaginated(options: {
 
 type PublicPageOptions = { page: number; pageSize: number };
 
+async function firstCardPage(where: SQL, order: SQL[], options: PublicPageOptions) {
+  // Bound the parent rows before joining tags. Only use this shape for UI-sized pages.
+  const page = db.select({
+    ...cardColumns,
+    total: sql<number>`(count(*) over ())::int`.as("matches"),
+    position: sql<number>`row_number() over (order by ${sql.join(order, sql`, `)})`.as("position"),
+  })
+    .from(posts).where(where).orderBy(...order).limit(options.pageSize).as("matched");
+  const rows = await db.select({
+    post: {
+      id: page.id, title: page.title, slug: page.slug, excerpt: page.excerpt,
+      publishedAt: page.publishedAt, updatedAt: page.updatedAt, featured: page.featured,
+      pinned: page.pinned, categoryId: page.categoryId, coverAssetId: page.coverAssetId,
+      readingTimeMinutes: page.readingTimeMinutes,
+    },
+    total: page.total, category: categories, tag: tags,
+    coverAsset: {
+      id: assets.id, postId: assets.postId, publicUrl: assets.publicUrl,
+      altText: assets.altText, width: assets.width, height: assets.height,
+    },
+  }).from(page)
+    .leftJoin(categories, eq(page.categoryId, categories.id))
+    .leftJoin(assets, eq(page.coverAssetId, assets.id))
+    .leftJoin(postTags, eq(page.id, postTags.postId))
+    .leftJoin(tags, eq(postTags.tagId, tags.id))
+    .orderBy(asc(page.position), asc(tags.name));
+  const items = new Map<string, CardBundle>();
+  for (const { post, category, tag, coverAsset } of rows) {
+    const item = items.get(post.id) ?? { post, category, coverAsset, tags: [] as Tag[] };
+    if (tag) item.tags.push(tag);
+    items.set(post.id, item);
+  }
+  for (const item of items.values()) {
+    item.tags = canonicalizeTagList(item.tags);
+    item.category = resolveEditorialCategoryForPost(item.post, item.category, item.tags);
+  }
+  return buildPaginatedResult([...items.values()], {
+    ...options, page: 1, totalItems: Number(rows[0]?.total ?? 0),
+  });
+}
+
 async function paginatePublishedPosts(
   where: SQL,
   orderBy: SQL[],
@@ -124,6 +165,9 @@ async function paginatePublishedPosts(
   // The first page always starts at zero. Later pages need the count
   // before their offset can be clamped to the last available page.
   const requested = normalizePage(page);
+  if (batchEnabled() && requested === 1 && pageSize <= 50) {
+    return firstCardPage(where, orderBy, { page: requested, pageSize });
+  }
   const loadRows = (offset: number) => db.select(listingColumns()).from(posts)
     .where(where).orderBy(...orderBy).limit(pageSize).offset(offset);
   const [[row], firstPage] = await Promise.all([
@@ -168,43 +212,7 @@ export async function searchPublishedPostBundles(
     sql`to_tsvector('english', coalesce(${posts.title}, '') || ' ' || coalesce(${posts.excerpt}, '') || ' ' || coalesce(${posts.contentMarkdown}, '')) @@ plainto_tsquery('english', ${trimmed})`
   )!;
   const order = [desc(posts.publishedAt), asc(posts.id)];
-  if (batchEnabled() && normalizePage(options.page) === 1 && options.pageSize <= 50) {
-    // Bound the parent rows before joining tags. Only use this shape for UI-sized pages.
-    const page = db.select({ ...cardColumns, total: sql<number>`(count(*) over ())::int`.as("matches") })
-      .from(posts).where(where).orderBy(...order).limit(options.pageSize).as("matched");
-    const rows = await db.select({
-      post: {
-        id: page.id, title: page.title, slug: page.slug, excerpt: page.excerpt,
-        publishedAt: page.publishedAt, updatedAt: page.updatedAt, featured: page.featured,
-        pinned: page.pinned, categoryId: page.categoryId, coverAssetId: page.coverAssetId,
-        readingTimeMinutes: page.readingTimeMinutes,
-      },
-      total: page.total, category: categories, tag: tags,
-      coverAsset: {
-        id: assets.id, postId: assets.postId, publicUrl: assets.publicUrl,
-        altText: assets.altText, width: assets.width, height: assets.height,
-      },
-    }).from(page)
-      .leftJoin(categories, eq(page.categoryId, categories.id))
-      .leftJoin(assets, eq(page.coverAssetId, assets.id))
-      .leftJoin(postTags, eq(page.id, postTags.postId))
-      .leftJoin(tags, eq(postTags.tagId, tags.id))
-      .orderBy(desc(page.publishedAt), asc(page.id), asc(tags.name));
-    const items = new Map<string, CardBundle>();
-    for (const { post, category, tag, coverAsset } of rows) {
-      const item = items.get(post.id) ?? { post, category, coverAsset, tags: [] as Tag[] };
-      if (tag) item.tags.push(tag);
-      items.set(post.id, item);
-    }
-    for (const item of items.values()) {
-      item.tags = canonicalizeTagList(item.tags);
-      item.category = resolveEditorialCategoryForPost(item.post, item.category, item.tags);
-    }
-    return buildPaginatedResult([...items.values()], {
-      ...options, page: 1, totalItems: Number(rows[0]?.total ?? 0),
-    });
-  }
-  if (batchEnabled() && normalizePage(options.page) === 1) {
+  if (batchEnabled() && normalizePage(options.page) === 1 && options.pageSize > 50) {
     const rows = await db.select({ ...cardColumns, total: sql<number>`(count(*) over ())::int` })
       .from(posts).where(where).orderBy(...order).limit(options.pageSize);
     return buildPaginatedResult(await hydrateCards(rows), {

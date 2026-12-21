@@ -41,7 +41,7 @@ export function FeaturedPostCard({ bundle, label }: { bundle: CardBundle; label?
             </span>
             {category ? (
               <Link
-                prefetch={process.env.READER_TOPIC_PREFETCH === "off" ? false : undefined}
+                prefetch={process.env.READER_TOPIC_PREFETCH === "off" || process.env.READER_LINK_PREFETCH === "off" ? false : undefined}
                 href={`/categories/${category.slug}`}
                 className="text-xs font-medium uppercase tracking-wide text-[var(--muted)] hover:text-[var(--primary)]"
               >
@@ -80,7 +80,7 @@ export function FeaturedPostCard({ bundle, label }: { bundle: CardBundle; label?
               {visibleTags.map((tag) => (
                 <li key={tag.id}>
                   <Link
-                    prefetch={process.env.READER_TOPIC_PREFETCH === "off" ? false : undefined}
+                    prefetch={process.env.READER_TOPIC_PREFETCH === "off" || process.env.READER_LINK_PREFETCH === "off" ? false : undefined}
                     href={`/tags/${tag.slug}`}
                     className="inline-flex rounded-full border border-[var(--border)] bg-[var(--background)] px-3 py-1 text-xs hover:border-[var(--primary)] hover:text-[var(--primary)]"
                   >

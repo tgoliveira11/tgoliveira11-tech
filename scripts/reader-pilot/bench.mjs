@@ -59,6 +59,21 @@ try {
     await run("rss", n, () => repo.listPublishedPostsForFeed(n,"index"));
     await run("full", n, () => repo.listPublishedPostsForFeed(n,"full"));
   }
+  // Joining tags must never shrink the page, inflate totals or duplicate results.
+  const [extra] = await sql`insert into tags(name,slug) values ('second','second') returning id`;
+  try {
+    await sql`insert into post_tags(post_id,tag_id) select id,${extra.id} from posts where slug='pilot-200'`;
+    invalidateReaderCache();
+    const first = await repo.searchPublishedPostBundles("observability", { page: 1, pageSize: 2 });
+    assert.equal(first.totalItems, 200);
+    assert.deepEqual(first.items.map(x=>x.post.slug), ["pilot-200","pilot-199"]);
+    assert.deepEqual(first.items[0].tags.map(x=>x.slug), ["audit-smoke","second"]);
+    assert.equal(first.items[1].tags.length, 1);
+  } finally {
+    await sql`delete from post_tags where tag_id=${extra.id}`;
+    await sql`delete from tags where id=${extra.id}`;
+    invalidateReaderCache();
+  }
   const last = await repo.searchPublishedPostBundles("observability", { page: 1000, pageSize: 12 });
   assert.equal(last.totalItems, 200);
   assert.equal(last.page, 17);
