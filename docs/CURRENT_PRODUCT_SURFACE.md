@@ -9,7 +9,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 
 ## Reader pilot (selective production rollout, live settings and no revision caches)
 
-[Stage two](reader-sleep.md) is a review-only proposal. Public profile routes retain their URLs in a separate route group. A fenced public-settings projection for those routes, profile.json and robots.txt is off by default. Independent controls govern secondary prefetch, parallel search and request-only catalog reuse. Article and media visibility remain live. The proposed original-image check rejects anonymous reads of detached images. No new hosted endpoint, job, automatic migration or subscription.
+[Stage two](reader-sleep.md) is a review-only proposal. Public profile routes retain their URLs in a separate route group. A fenced public-settings projection for those routes, profile.json and robots.txt is off by default. Independent controls govern secondary prefetch, parallel search and request-only catalog reuse. The optional [guarded catalog](reader-sleep.md#guarded-editorial-catalog) projects published cards, taxonomy and active covers. Articles and other media keep live checks. The proposed original-image check rejects anonymous reads of detached images. No new hosted endpoint, job, automatic migration or subscription.
 
 
 [Lab controls and rollback](reader-pilot.md) cover public list and feed projections, anonymous revision checks, immutable public configuration, deferred administrator initialization and selective link prefetch. The pilot also supports client search navigation with a native GET fallback. No new routes, deployed jobs or public API changes. The fixture schema is outside the migration chain.

@@ -24,6 +24,7 @@ See [reader sleep controls](reader-sleep.md) before enabling any of the followin
 
 | Variable | Opt-in value | Effect |
 | --- | --- | --- |
+| READER_CATALOG | false | Opt into coordinated public cards, taxonomy and cover reads only after provisioning the private binding and write guards. Requires READER_BATCH and the settings projection for zero-SQL visits. See [catalog protocol](reader-sleep.md#guarded-editorial-catalog). |
 | READER_EDITORIAL_SETTINGS | true | Use the same guarded public fields on editorial and discovery requests. Requires a bound settings store. Publication and authorization stay live. |
 | READER_SETTINGS_ORIGIN | Exact HTTPS origin for the isolated private Blob store | Required for private settings reads and conditional writes. No path, query or credentials. |
 | READER_SETTINGS_NAMESPACE | Fresh per-database UUID | Bind the guarded public settings revision. Never mix with a pinned fixture. |

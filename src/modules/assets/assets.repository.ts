@@ -1,3 +1,4 @@
+import { catalogWrite } from "@/modules/public/catalog-writer";
 import { and, desc, eq, isNotNull, lte, sql } from "drizzle-orm";
 import { posts } from "@/modules/posts/posts.schema";
 import { db } from "@/db/get-db";
@@ -5,20 +6,24 @@ import { assets } from "./assets.schema";
 import type { Asset, CreateAssetMetadataInput, NewAsset } from "./assets.types";
 
 export async function insertAsset(values: NewAsset): Promise<Asset> {
-  const [row] = await db.insert(assets).values(values).returning();
-  return row;
+  return catalogWrite(async db => {
+    const [row] = await db.insert(assets).values(values).returning();
+    return row;
+  });
 }
 
 export async function updateAssetById(
   id: string,
   values: Partial<NewAsset>
 ): Promise<Asset | undefined> {
-  const [row] = await db
-    .update(assets)
-    .set({ ...values, updatedAt: new Date() })
-    .where(eq(assets.id, id))
-    .returning();
-  return row;
+  return catalogWrite(async db => {
+    const [row] = await db
+      .update(assets)
+      .set({ ...values, updatedAt: new Date() })
+      .where(eq(assets.id, id))
+      .returning();
+    return row;
+  });
 }
 
 export async function findAssetById(id: string): Promise<Asset | undefined> {
@@ -35,8 +40,10 @@ export async function listAssetsByPostId(postId: string): Promise<Asset[]> {
 }
 
 export async function deleteAssetById(id: string): Promise<Asset | undefined> {
-  const [row] = await db.delete(assets).where(eq(assets.id, id)).returning();
-  return row;
+  return catalogWrite(async db => {
+    const [row] = await db.delete(assets).where(eq(assets.id, id)).returning();
+    return row;
+  });
 }
 
 export async function createAssetMetadataRecord(

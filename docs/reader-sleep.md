@@ -4,6 +4,8 @@ Review only. Reference 144f8bec7ea8ba38136833b27a6913111fd3c9c1, Next.js 16.5.3,
 
 ## Decisions and consistency boundaries
 
+The following baseline applies with READER_CATALOG=false. The [guarded editorial catalog](#guarded-editorial-catalog) below supersedes only the listed reads when explicitly enabled.
+
 1. Keep one dynamic root with its nonce, session provider, authentication, cookies and analytics. The public route groups share PublicPageFrame. Both generate metadata and the page using the same request-scoped React cache. Next also renders the not-found boundary on a successful document. It must use the same resolver. A shared layout that always queried settings defeated the independent routes. No public URL changed.
 2. The profile group, robots.txt and profile.json use the settings projection when configured. READER_EDITORIAL_SETTINGS=true separately extends the same seven fields to editorial pages, documents and post-view settings. It never projects actual analytics events. Keep this extra switch off if origin reads cost more than the avoided SQL. The professional data, PDF and images already come from repository files. The profile routes remain dynamic where user context is required. The normal SQL reader remains authoritative on missing, malformed, incompatible, pending and unavailable projections. Keep the old READER_PUBLIC_SETTINGS fixture override unset. Private settings, session, tokens, personal consent, preferences, analytics events and drafts are never projected. The site-wide analytics switch remains effective.
 3. Home and About use current editorial selections. Articles, tag and category details, index pages, feeds, llms.txt, llms-full.txt and sitemap depend on actual publication eligibility. They retain SQL and stage-one batching. Rendering from the last successful export could expose a withdrawn article. Search keeps native GET, the enhanced form and PostgreSQL ranking. Do not store terms. The static legacy map takes precedence. Unknown paths use the redirect table with no new cache key.
@@ -160,3 +162,38 @@ Repeat settings-check, journeys and sleep with READER_EDITORIAL_SETTINGS=true on
 All 20 candidate passes avoided blog_settings SQL. The TCP relay recorded no connection across experience, projects, recruiters, resume, portfolio, contact, skills, products, open source, PostForge MCP documentation, robots, profile and PDF. Home, blog and tag were positive controls. This additional option reduces SQL volume on a live request without eliminating that activation. Each projected request may now require a remote read. Never count those saved statements as separate idle windows.
 
 A separate baseline process observed for 3,600,017 ms received no traffic and emitted zero observed SQL. Another baseline process with a 30-minute tab and foreground switch at 15 minutes emitted 17 initial operations and zero after the first minute. This isolates application behavior, not provider suspension or unrelated clients.
+
+## Guarded editorial catalog
+
+READER_CATALOG defaults to false. No production schema or store has been provisioned. The experiment moves reads to a private, shared object. It does not make HTML, cookies or authentication cacheable. The independent settings projection remains necessary for zero-SQL documents.
+
+### Boundaries
+
+- Home and About use the same published cards. The writer uses existing filtered, ordered card batches, canonical tags and editorial categories. Home still applies its selected-slug order and limit. The indexes, filtered tag and category pages, empty results and pagination use the same generation. No arbitrary visitor keys are written. The blog can reuse taxonomy controls but still reads live posts. Article bodies, search, analytics events, discovery feeds, redirects, previews and admin remain outside this projection.
+- Every request reads the latest private object directly. React may coalesce reads within a render. A strict schema, namespace, version and checksum reject partial or incompatible objects. The checksum detects corruption. Origin permissions and conditional replacement protect authenticity and ordering. Never use a public CDN, an eventually consistent replica, stale fallback or a shared namespace across deployments with incompatible schemas.
+- Original and derived images can reuse only a unique storage key joined to the owning published post and its active cover. Recheck the current generation before consulting bytes or matching an ETag. Unlisted images still go through SQL. A withdrawn image can therefore wake the database to verify access. No article body, private file, access key or user session is exported. A valid logged-in session can still require SQL.
+- New reads starting after a successful fence see pending or newer state. Responses already in flight, rendered browser history and downloaded bytes cannot be recalled. Pending, corrupt, missing or unavailable objects fall back to live reads. If both sources fail, never use an older catalog. A catalog exceeding 1000 cards or 2 MiB stays pending. Future-dated published rows also keep it pending until a later refresh. Scheduled drafts remain invisible until their normal publication transition.
+
+### Write and recovery protocol
+
+1. Before a protected mutation the writer takes a transaction advisory lock, verifies five always-on triggers and the database-to-object binding, then conditionally replaces the object with a unique pending generation. If fencing fails the mutation aborts. The guard accepts only the recorded transaction ID. Raw writes and truncation outside the coordinator fail. Repository writes and MCP transactions use this protocol. Direct imports and maintenance scripts must be adapted to catalogTransaction or run during a controlled offline interval. Never bypass the guard while a reader is enabled.
+2. After commit the writer rebuilds from current SQL. A second transaction locks, checks the committed generation and promotes only over the matching pending object. A concurrent edit supersedes previous work. A rollback, process exit or promotion failure may leave a pending fence. Keep serving SQL and repair by rebuilding from committed rows with an empty coordinated transaction. Never replay a saved payload or retry a committed write to repair the catalog.
+3. Before any separately authorized rollout, validate on isolated infrastructure the exact private origin, read-after-write semantics, conditional writes, restricted credentials, database roles and all import paths. Reserve a fresh namespace, pre-create a pending reader-catalog/{namespace}.json and bind its exact private URL in reader_pilot.catalog. Restrict binding changes and guard DDL to trusted operators. Require a trusted writer and prevent arbitrary SQL under its identity. The fixture uses an owner and is not a production permissions model. Verify the current release on every writer before admitting readers. A restore needs a new namespace.
+4. Measure private object reads per page and per image and rebuild cost per write including drafts. Compare against observed suspension and total costs. No additional polling, scheduled rebuild or new subscription. For reversal stop writers, fence the catalog, drain readers, unset READER_CATALOG on readers, verify SQL visibility and withdrawal, then retire guards before reverting writers. Never roll back to an old ready object.
+
+### Reproduction and evidence
+
+Use a fresh loopback seed with install.sql, settings-guard.sql and then catalog-guard.sql. The CI job contains the complete commands. Set READER_BATCH=true, READER_SETTINGS_STORE=fixture, a fresh READER_SETTINGS_NAMESPACE, READER_EDITORIAL_SETTINGS=true, READER_CATALOG=true and PUBLIC_POSTS_PAGE_SIZE=2. Run settings-writer.mjs and catalog-refresh.mjs with node --import tsx. Start candidates on ports 3199 and 3200. Run catalog-check.mjs, catalog-races.mjs and catalog-offline.mjs with the same loader. The checks mutate synthetic rows and require a clean database. Drop the disposable container after testing.
+
+The disconnected process refused and counted TCP attempts. Home, both indexes, both detail pages and their second pages, one original and all three WebP widths returned 200 with zero attempts. A separate sleeping relay confirmed the blog still opens a connection. Two processes verified withdrawal including an old validator, rollback, a future publication, concurrent edits, stale promotion rejection, tag rename and category reassignment. The admin browser flow also passed with catalog writes enabled.
+
+For the paired browser check, use the same build and settings projection on port 3198 with only READER_CATALOG disabled. Enable the observer for both processes and run node scripts/reader-pilot/catalog-browser.mjs "$BASE_LOG" "$PILOT_LOG". Use the six original controls plus stage-two navigation flags as above. Each row is one seven-document synthetic circuit including scrolling and secondary resources. Visible text matched. Driver startup may affect absolute counts.
+
+| Browser | JavaScript | SQL without catalog | SQL with catalog |
+| --- | --- | ---: | ---: |
+| WebKit 390 px | Off | 26 | 0 |
+| WebKit 390 px | On | 29 | 0 |
+| Chromium 1280 px | Off | 27 | 0 |
+| Chromium 1280 px | On | 27 | 0 |
+
+The local file origin simulates shared state only. This does not certify remote store consistency, billed savings, field performance or actual Neon suspension.

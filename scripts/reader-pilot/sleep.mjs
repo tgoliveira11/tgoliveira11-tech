@@ -60,7 +60,29 @@ try {
     assert.equal(connections,0,path);
   }
   console.log("Independent journey and documents opened zero SQL connections");
-  for(const path of ["/","/blog","/tags/audit-smoke"]) {
+  const catalog = process.env.READER_CATALOG === "true";
+  if (catalog) {
+    let covers = 0;
+    const errors = [];
+    page.on("response", r => {
+      if (new URL(r.url()).pathname.startsWith("/api/media/")) {
+        covers++;
+        if (!r.ok() && r.status() !== 304) errors.push(r.status());
+      }
+    });
+    for(const path of ["/","/tags","/categories","/tags/audit-smoke","/tags/audit-smoke?page=2",
+      "/categories/ai-engineering","/categories/ai-engineering?page=2"]) {
+      assert.equal((await page.goto(origin+path)).status(),200);
+      await page.locator("main h1").first().waitFor();
+      await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+      await wait(800);
+      console.log(path, connections, covers);
+      assert.equal(connections,0,path);
+    }
+    assert.ok(covers>0);
+    assert.deepEqual(errors,[]);
+  }
+  for(const path of catalog ? ["/blog"] : ["/","/blog","/tags/audit-smoke"]) {
     const start=performance.now();
     const response=await fetch(origin+path,{redirect:"error"});
     assert.equal(response.status,200);

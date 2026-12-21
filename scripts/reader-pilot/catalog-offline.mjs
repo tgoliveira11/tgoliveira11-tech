@@ -1,0 +1,48 @@
+// Refuse every database connection and fail even if the application hides an error.
+import assert from "node:assert/strict";
+import { createServer } from "node:net";
+import { once } from "node:events";
+import { spawn } from "node:child_process";
+import { setTimeout as wait } from "node:timers/promises";
+import { readCatalog } from "../../src/modules/public/catalog.ts";
+
+const url = new URL(process.env.DATABASE_URL);
+assert.ok(!process.env.VERCEL && url.hostname==="127.0.0.1" && url.pathname==="/site_audit_smoke");
+assert.equal(process.env.READER_SETTINGS_STORE,"fixture");
+const data=await readCatalog();
+assert.equal(data.media.length,1);
+let attempts=0;
+const trap=createServer(socket=>{ attempts++; socket.destroy(); });
+trap.listen(0,"127.0.0.1");
+await once(trap,"listening");
+url.port=String(trap.address().port);
+const origin="http://127.0.0.1:3209";
+const app=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","3209"],{
+  env:{...process.env,DATABASE_URL:url.href,APP_BASE_URL:origin,NEXTAUTH_URL:origin},stdio:"inherit",
+});
+try {
+  for(let n=0;n<40;n++) {
+    assert.equal(app.exitCode,null);
+    if(await fetch(origin+"/favicon.ico").catch(()=>null)) break;
+    await wait(250);
+  }
+  const key=data.media[0].storageKey;
+  for(const path of ["/","/tags","/categories","/tags/audit-smoke","/tags/audit-smoke?page=2",
+    "/categories/ai-engineering","/categories/ai-engineering?page=2","/api/assets/"+key,
+    ...[480,768,1200].map(width=>"/api/media/v1/"+width+"/"+key)]) {
+    const response=await fetch(origin+path,{redirect:"error",signal:AbortSignal.timeout(8000)});
+    assert.equal(response.status,200,path);
+    if (path.startsWith("/api/")) {
+      assert.ok(response.headers.get("content-type").startsWith("image/"));
+      assert.ok((await response.arrayBuffer()).byteLength);
+    } else {
+      const body=await response.text();
+      assert.ok(body.includes("audit-smoke") || body.includes("ai-engineering"),path);
+    }
+    assert.equal(attempts,0,path);
+  }
+  console.log("Seven documents and four image responses, zero database connection attempts");
+} finally {
+  app.kill();
+  trap.close();
+}

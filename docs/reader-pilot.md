@@ -31,6 +31,8 @@ Cookie, authorization and server-action requests bypass the store. A future publ
 
 Each process coalesces concurrent loads per key, bounded to 96 entries, 60 seconds and an estimated 8 MiB of serialized resolved data. This is not a heap ceiling. Concurrent work and large full documents consume additional memory. No shared service is introduced. Before any production proposal, validate time synchronization, write contention, deployment overlap, migrations, alerting and actual client/CDN invalidation. Keep both revision switches off outside disposable fixtures.
 
+For the subsequent opt-in catalog experiment, see [coordinated publication and disconnected reads](reader-sleep.md#guarded-editorial-catalog). Run its guard installation only after the baseline tests that exercise direct SQL writes.
+
 ## Reproduction
 
 Use Node and npm from the repository toolchain, PostgreSQL 16 on loopback and two clean worktrees. Build the base SHA and candidate separately with npm ci and npm run build. Keep all production credentials and external providers out of both environments. Generate random local NEXTAUTH_SECRET values. Use console mail and a loopback APP_BASE_URL and NEXTAUTH_URL matching each port. Run the CI migrations on empty site_audit_smoke, article_mcp_test and reader_pilot databases with npm run db:migrate for each DATABASE_URL. Set ARTICLE_MCP_TEST_DATABASE_URL to the last migrated URL ending in article_mcp_test for npm run validate. Never point the scripts at a shared database.

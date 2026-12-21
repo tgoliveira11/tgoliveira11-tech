@@ -1,0 +1,63 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { randomUUID } from "node:crypto";
+import { digest, parseCatalog, projected } from "./catalog";
+import * as store from "./catalog-store";
+
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
+const namespace = randomUUID();
+const date = new Date(0);
+const tag = { id:"test", name:"Test", slug:"test", createdAt:date, updatedAt:date, postCount:3 };
+const category = { ...tag, slug:"ai-engineering", description:null };
+const cards = [1,2,3].map(i => ({
+  post:{ id:randomUUID(), slug:String(i), title:"Test", excerpt:null, publishedAt:date, updatedAt:date,
+    featured:false, pinned:false, categoryId:null, coverAssetId:null, readingTimeMinutes:null },
+  category:{id:"c", name:"AI", slug:category.slug, description:null, createdAt:date, updatedAt:date},
+  tags:[{id:"t", name:"Test", slug:"test", createdAt:date, updatedAt:date}], coverAsset:null,
+}));
+const data = {cards, tags:[tag], categories:[category], media:[]};
+function wrap(value: unknown) {
+  const payload = JSON.stringify(value);
+  return JSON.stringify({schema:1,namespace,generation:randomUUID(),state:"ready",payload,digest:digest(payload)});
+}
+function enable() {
+  vi.stubEnv("READER_SETTINGS_NAMESPACE",namespace);
+  vi.stubEnv("READER_CATALOG","true");
+  vi.stubEnv("READER_SETTINGS_STORE","fixture");
+  vi.stubEnv("VERCEL",undefined);
+  vi.stubEnv("DATABASE_URL","postgres://127.0.0.1/site_audit_smoke");
+}
+
+it("requires an intact, bounded and eligible catalog from this environment", () => {
+  expect(parseCatalog(wrap(data),namespace)).toEqual(data);
+  expect(parseCatalog(wrap(data),randomUUID())).toBeUndefined();
+  expect(parseCatalog(wrap(data).replace("Test","Other"),namespace)).toBeUndefined();
+  expect(parseCatalog(" ".repeat(store.limit+1),namespace)).toBeUndefined();
+  expect(parseCatalog(wrap({...data,cards:[{...cards[0],post:{...cards[0].post,
+    publishedAt:new Date(Date.now()+60000)}}]}),namespace)).toBeUndefined();
+  expect(() => parseCatalog(wrap({...data,contentMarkdown:"private"}),namespace)).toThrow();
+});
+
+it("serves complete indexes and clamped pages without SQL, falling back on pending and outage", async () => {
+  enable();
+  const live = vi.fn(async () => "live");
+  const read = vi.spyOn(store,"readObject").mockResolvedValue({body:wrap(data),etag:"abc"});
+  expect(await projected(["home"],live)).toEqual(cards);
+  expect(await projected(["listPublicTags"],live)).toEqual(data.tags);
+  expect(await projected(["listPublicCategories"],live)).toEqual(data.categories);
+  for (const [name, slug] of [["Tag","test"],["Category","ai-engineering"]]) {
+    const key = "listPublishedPostBundlesBy"+name+"Slug";
+    expect(await projected([key,slug,{page:99,pageSize:2}],live))
+      .toMatchObject({result:{page:2,totalItems:3,items:[cards[2]]}});
+    expect(await projected([key,"unknown",{pageSize:1}],live)).toBeNull();
+  }
+  expect(live).not.toHaveBeenCalled();
+  read.mockResolvedValueOnce({body:'{"state":"pending"}',etag:"new"});
+  expect(await projected(["home"],live)).toBe("live");
+  read.mockRejectedValueOnce(Error("offline"));
+  expect(await projected(["home"],live)).toBe("live");
+  vi.stubEnv("READER_SETTINGS_STORE","private");
+  vi.stubEnv("VERCEL_ENV","preview");
+  expect(await projected(["home"],live)).toBe("live");
+  vi.stubEnv("READER_CATALOG","false");
+  expect(await projected(["home"],live)).toBe("live");
+});
