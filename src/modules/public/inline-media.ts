@@ -1,12 +1,17 @@
 import "server-only";
+import { CANONICAL_ORIGIN } from "./site-origin";
+import { protectExternalLinks } from "./external-links";
 import { load } from "cheerio";
 import { listAssetsByPostId } from "@/modules/assets/assets.repository";
 import { mediaSizes, publicImageCandidates } from "./responsive-media";
 
 /** Enhance sanitized, public HTML only. Preserve original src for feeds and older browsers. */
-export async function responsiveArticleHtml(html: string, postId: string) {
-  if (process.env.RESPONSIVE_MEDIA_ENABLED === "false" || !html.includes("/api/assets/posts/")) return html;
+export async function responsiveArticleHtml(html: string, postId: string, baseUrl = CANONICAL_ORIGIN) {
+  const enhanceImages = process.env.RESPONSIVE_MEDIA_ENABLED !== "false" && html.includes("/api/assets/posts/");
+  if (!enhanceImages && !/<a\s/i.test(html)) return html;
   const $ = load(html, null, false);
+  const linksChanged = protectExternalLinks($, baseUrl);
+  if (!enhanceImages) return linksChanged ? $.html() : html;
   const images = $("img[src]").toArray().filter(element => {
     const image = $(element);
     const src = image.attr("src")!;
@@ -15,7 +20,7 @@ export async function responsiveArticleHtml(html: string, postId: string) {
     return src.startsWith(`/api/assets/posts/${postId}/`) && !image.closest("picture").length &&
       !image.attr("srcset") && publicImageCandidates(src);
   });
-  if (!images.length) return html;
+  if (!images.length) return linksChanged ? $.html() : html;
   const needsDimensions = images.some(element => {
     const image = $(element);
     return !image.attr("width") && !image.attr("height");

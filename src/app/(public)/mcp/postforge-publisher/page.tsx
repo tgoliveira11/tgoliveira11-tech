@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { PublicLayout } from "@/components/public/public-layout";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import { renderMarkdownToHtml } from "@/modules/markdown/markdown-renderer";
+import { protectExternalLinks } from "@/modules/public/external-links";
 import { getBlogConfig } from "@/modules/public/blog-config";
 import { buildPublicPageMetadata } from "@/modules/public/seo";
 
@@ -18,11 +19,12 @@ export async function generateMetadata() {
   });
 }
 
-async function readGuide() {
+async function readGuide(baseUrl: string) {
   const markdown = await readFile(join(process.cwd(), "docs/article-mcp.md"), "utf8");
   const rendered = await renderMarkdownToHtml(markdown.replace(/^# [^\n]*\n/, ""));
   const sections: string[] = [];
   const $ = load(rendered, null, false);
+  protectExternalLinks($, baseUrl);
   $("h2").each((index, heading) => {
     sections.push($(heading).text());
     $(heading).attr("id", "section-" + (index + 1));
@@ -32,7 +34,8 @@ async function readGuide() {
 }
 
 export default async function PublisherGuide() {
-  const [config, guide] = await Promise.all([getBlogConfig(), readGuide()]);
+  const config = await getBlogConfig();
+  const guide = await readGuide(config.baseUrl);
   return (
     <PublicLayout config={config}>
       <PublicPageShell className="mx-auto max-w-4xl">
