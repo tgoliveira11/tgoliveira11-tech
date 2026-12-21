@@ -11,10 +11,10 @@ import { buildSitemapEntries } from "@/modules/public/sitemap";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return publicRead("document", ["sitemap.xml"], buildEntries);
+  return buildSitemapEntries(await publicRead("document", ["sitemap.xml"], loadSource));
 }
 
-async function buildEntries() {
+async function loadSource() {
   const config = await getBlogConfig();
   const [posts, tags, categories] = await Promise.all([
     listPublishedSlugs(),
@@ -22,10 +22,10 @@ async function buildEntries() {
     listPublicCategories(),
   ]);
 
-  return buildSitemapEntries({
+  return {
     config,
     posts,
     tags,
     categories: categories.filter((category) => category.postCount > 0),
-  });
+  };
 }

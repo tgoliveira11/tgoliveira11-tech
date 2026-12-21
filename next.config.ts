@@ -220,7 +220,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/sitemap.xml",
-        headers: [publicMetadataCacheHeader],
+        headers: [process.env.READER_DOCUMENT_CACHE === "true" ? publicHtmlCacheHeader : publicMetadataCacheHeader],
       },
       {
         source: "/robots.txt",

@@ -37,6 +37,7 @@ export function TopicsSection({
               {categories.map((category) => (
                 <li key={category.id}>
                   <Link
+                    prefetch={process.env.READER_TOPIC_PREFETCH === "off" ? false : undefined}
                     href={`/categories/${category.slug}`}
                     className="block h-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 transition hover:border-[var(--primary)] hover:shadow-[var(--shadow-sm)]"
                   >
@@ -70,6 +71,7 @@ export function TopicsSection({
               {tags.map((tag) => (
                 <li key={tag.id}>
                   <Link
+                    prefetch={process.env.READER_TOPIC_PREFETCH === "off" ? false : undefined}
                     href={`/tags/${tag.slug}`}
                     className="inline-flex max-w-full break-words rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-sm transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
                   >

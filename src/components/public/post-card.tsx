@@ -72,6 +72,7 @@ export function PostCard({
           ) : null}
           {category ? (
             <Link
+              prefetch={process.env.READER_TOPIC_PREFETCH === "off" ? false : undefined}
               href={`/categories/${category.slug}`}
               className="break-words text-xs font-medium uppercase tracking-wide text-[var(--muted)] hover:text-[var(--primary)]"
             >
@@ -121,6 +122,7 @@ export function PostCard({
             {visibleTags.map((tag) => (
               <li key={tag.id}>
                 <Link
+                  prefetch={process.env.READER_TOPIC_PREFETCH === "off" ? false : undefined}
                   href={`/tags/${tag.slug}`}
                   className="inline-flex max-w-full break-words rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-0.5 text-xs hover:border-[var(--primary)] hover:text-[var(--primary)]"
                 >
