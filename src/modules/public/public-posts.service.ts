@@ -59,6 +59,10 @@ export async function getBlogListingPage(page: number) {
   };
 }
 
+export function listPublishedPostBundles(...args: Parameters<typeof repo.listPublishedPostBundles>) {
+  return publicRead("page", ["recent", ...args], () => repo.listPublishedPostBundles(...args));
+}
+
 export async function getHomePageTopics() {
   const [popularTags, popularCategories] = await Promise.all([
     repo.listPopularTags(HOME_TOPICS_TAG_LIMIT),
@@ -101,7 +105,6 @@ export function listRelatedPublishedPostBundles(...args: Parameters<typeof repo.
 
 export {
   searchPublishedPostBundles,
-  listPublishedPostBundles,
   listPublishedPostBundlesPaginated,
   listPopularTags,
   listPopularCategories,

@@ -167,7 +167,16 @@ export async function searchPublishedPostBundles(
     publishedPostFilter(),
     sql`to_tsvector('english', coalesce(${posts.title}, '') || ' ' || coalesce(${posts.excerpt}, '') || ' ' || coalesce(${posts.contentMarkdown}, '')) @@ plainto_tsquery('english', ${trimmed})`
   )!;
-  return paginatePublishedPosts(where, [desc(posts.publishedAt), asc(posts.id)], options);
+  const order = [desc(posts.publishedAt), asc(posts.id)];
+  if (batchEnabled() && normalizePage(options.page) === 1) {
+    // Execute the full-text predicate once. An empty first page implies a zero total.
+    const rows = await db.select({ ...cardColumns, total: sql<number>`(count(*) over ())::int` })
+      .from(posts).where(where).orderBy(...order).limit(options.pageSize);
+    return buildPaginatedResult(await hydrateCards(rows), {
+      ...options, page: 1, totalItems: Number(rows[0]?.total ?? 0),
+    });
+  }
+  return paginatePublishedPosts(where, order, options);
 }
 
 function hasAnyTag(tagIds: string[]) {

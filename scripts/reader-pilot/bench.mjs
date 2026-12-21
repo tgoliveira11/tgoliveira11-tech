@@ -30,7 +30,7 @@ const run = async (name, size, work) => {
   assert.ok(metrics.queries >= 1);
   const feed = ["rss", "full"].includes(name);
   if (feed ? feeds : batch) {
-    assert.equal(metrics.queries, feed ? 3 : 4 + Number(name === "search"));
+    assert.equal(metrics.queries, feed ? 3 : 4);
     if (name !== "full") assert.ok(!("contentMarkdown" in items[0].post));
     assert.ok(!("contentHtmlCache" in items[0].post));
   }
@@ -59,6 +59,11 @@ try {
     await run("rss", n, () => repo.listPublishedPostsForFeed(n,"index"));
     await run("full", n, () => repo.listPublishedPostsForFeed(n,"full"));
   }
+  const last = await repo.searchPublishedPostBundles("observability", { page: 1000, pageSize: 12 });
+  assert.equal(last.totalItems, 200);
+  assert.equal(last.page, 17);
+  assert.equal(last.items.length, 8);
+  assert.equal((await repo.searchPublishedPostBundles("nosuchfixture")).totalItems, 0);
 } finally {
   await closeDb();
   await sql.end();
