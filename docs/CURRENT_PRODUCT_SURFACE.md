@@ -7,6 +7,10 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 
 ---
 
+## Reader pilot (isolated, unshipped)
+
+[Lab controls and rollback](reader-pilot.md) cover public list and feed projections, anonymous revision checks, immutable public configuration, deferred administrator initialization and topic prefetch. No new routes, deployed jobs or public API changes. The fixture schema is outside the migration chain.
+
 ## Status legend
 
 | Status | Meaning |

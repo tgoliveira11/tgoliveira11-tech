@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add an isolated, opt-in [reader pilot](docs/reader-pilot.md) for measuring and reducing public database reads. All experimental controls default to the existing behavior. No automatic database migration or production rollout.
+
 ## [0.4.5] - 2026-12-21
 
 ### Changed
