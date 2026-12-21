@@ -127,7 +127,7 @@ describe("professional pages server html", () => {
     expect(experience).not.toContain("gmail");
     expect(skills).toContain("Accountable leadership");
     expect(skills).toContain("Python");
-    expect(projects).toContain("Explore by competency");
+    expect(projects).not.toContain("Explore by competency");
     expect(projects).toContain("Electronic forms replaced paper reports");
     expect(resume).toContain("Thiago Goulart de Oliveira");
     expect(resume).not.toContain(".pdf");

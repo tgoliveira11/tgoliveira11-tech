@@ -30,7 +30,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/about` | shipped | Static about page, aligned to the canonical professional profile, with separate case study and article links |
 | `/experience` | shipped | Résumé employment history, most recent first |
 | `/skills` | shipped | Skill groups with practice, evidence, and last-known period |
-| `/projects` | shipped | Six case studies with competency filters and stable fragments |
+| `/projects` | shipped | Six case studies with stable fragments. Competency filters are currently hidden. |
 | `/projects/[slug]` | shipped | Interview narrative, conceptual diagram and catalog return |
 | `/portfolio`, `/products` | shipped | Filterable catalog and product selection |
 | `/portfolio/[slug]` | shipped | One technical page per repository shared across collections |

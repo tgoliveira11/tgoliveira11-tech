@@ -19,7 +19,20 @@ function CaseCard({ item }: { item: typeof CASES[number] }) {
   );
 }
 
+const showCompetencyFilters = false;
+
 export function CaseCatalog() {
+  if (!showCompetencyFilters) {
+    return (
+      <section aria-labelledby="case-study-index-title">
+        <h2 id="case-study-index-title" className="sr-only">All case studies</h2>
+        <ul className="grid gap-5 md:grid-cols-2">
+          {CASES.map(item => <CaseCard key={item.id} item={item} />)}
+        </ul>
+      </section>
+    );
+  }
+
   return (
     <section className="space-y-5" aria-labelledby="case-study-index-title">
       <h2 id="case-study-index-title" className="text-xl font-semibold">Explore by competency</h2>

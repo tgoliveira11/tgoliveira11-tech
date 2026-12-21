@@ -8,7 +8,7 @@ import { CaseDetail } from "./case-detail";
 it("keeps the six legacy anchors and a direct route for each case", () => {
   const $ = load(renderToStaticMarkup(<CaseCatalog />));
   expect($("li")).toHaveLength(6);
-  expect($("button").toArray().map(el => $(el).text())).toEqual(["All", ...COMPETENCIES]);
+  expect($('button, [role="group"], [role="status"]')).toHaveLength(0);
   for (const skill of COMPETENCIES) expect(CASES.some(item => item.skills.includes(skill))).toBe(true);
   for (const item of CASES) {
     const card = $("#" + item.id);
