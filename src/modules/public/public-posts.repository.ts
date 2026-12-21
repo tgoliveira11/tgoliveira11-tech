@@ -234,9 +234,22 @@ function tagIdsForSlugs(tagRows: Tag[], slugs: ReadonlySet<string>) {
   return tagRows.filter((tag) => slugs.has(canonicalizeTag(tag).slug)).map((tag) => tag.id);
 }
 
+// A filtered Insights page and its taxonomy controls need the same catalogs.
+// React scopes these two promises to the server render, never to another request.
+const requestTags = cache(listAllTags);
+const requestCategories = cache(listAllCategories);
+
+function taxonomyTags() {
+  return process.env.READER_REQUEST_TAXONOMY === "true" ? requestTags() : listAllTags();
+}
+
+function taxonomyCategories() {
+  return process.env.READER_REQUEST_TAXONOMY === "true" ? requestCategories() : listAllCategories();
+}
+
 /** Matches resolveEditorialCategoryForPost precedence using the canonicalized taxonomy catalogs. */
 async function editorialCategoryExpression() {
-  const [tagRows, categoryRows] = await Promise.all([listAllTags(), listAllCategories()]);
+  const [tagRows, categoryRows] = await Promise.all([taxonomyTags(), taxonomyCategories()]);
   const keys = Object.entries(POST_CATEGORY_OVERRIDES).map(
     ([key, slug]) => sql`when ${key} then ${slug}`
   );
@@ -283,7 +296,7 @@ export async function listPublishedPostBundlesByTagSlug(
 ): Promise<{ tag: Tag; result: PaginatedResult<CardBundle> } | null> {
   const canonicalSlug = canonicalizeTagSlug(tagSlug);
   if (!canonicalSlug) return null;
-  const tagRows = await listAllTags();
+  const tagRows = await taxonomyTags();
   const tagIds = tagIdsForSlugs(tagRows, new Set([canonicalSlug]));
   if (tagIds.length === 0) return null;
 

@@ -63,9 +63,17 @@ describe("assets route authorization", () => {
     expect(await response.text()).toBe("bytes");
   });
 
+  it("rechecks active references even while the owning post stays published", async () => {
+    findAssetDeliveryRecord.mockResolvedValue({ asset, published: true, referenced: false });
+    expect((await requestAsset()).status).toBe(404);
+    expect(read).not.toHaveBeenCalled();
+    requireAdminApiSession.mockResolvedValue({ user: { id: "admin" } });
+    expect((await requestAsset()).status).toBe(200);
+  });
+
   it("serves published local assets without authentication and checks status on each request", async () => {
     findAssetDeliveryRecord
-      .mockResolvedValueOnce({ asset, published: true })
+      .mockResolvedValueOnce({ asset, published: true, referenced: true })
       .mockResolvedValueOnce({ asset, published: false });
 
     const published = await requestAsset();
@@ -82,7 +90,7 @@ describe("assets route authorization", () => {
     try {
       findAssetDeliveryRecord.mockResolvedValue({
         asset: { ...asset, storageProvider: "vercel-blob-private", publicUrl: "/api/assets/" + path.join("/") },
-        published: true,
+        published: true, referenced: true,
       });
       getBlob.mockResolvedValue({ stream: new Response("blob bytes").body });
       const response = await requestAsset();

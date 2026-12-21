@@ -57,3 +57,6 @@ next-env.d.ts
 
 # Local, non-public reader pilot measurements
 .pilot-results/
+
+# Synthetic settings revision for local integration checks
+/.reader-fixture/
