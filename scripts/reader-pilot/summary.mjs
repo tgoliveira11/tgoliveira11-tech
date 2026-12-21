@@ -6,6 +6,10 @@ const [browser, base, candidate] = process.argv.slice(2);
 const lines = path => readFileSync(path, "utf8").split("\n");
 const samples = lines(browser).filter(line=>line.startsWith("{")).map(line=>JSON.parse(line));
 const quantile = (values,p) => values.sort((a,b)=>a-b)[Math.ceil(values.length*p)-1];
+const keyOf = row => JSON.stringify([row.device,row.round,row.key]);
+const keys = [3198,3199].map(port=>samples.filter(row=>row.port===port).map(keyOf).sort());
+assert.deepEqual(keys[0],keys[1],"Unpaired measurements");
+assert.equal(new Set(keys[0]).size,keys[0].length,"Duplicate measurements");
 const totals=[];
 for (const [port,path] of [[3198,base],[3199,candidate]]) {
   const sessions=samples.filter(s=>s.port===port && s.key==="actions");
@@ -35,7 +39,7 @@ for (const device of ["mobile","desktop"]) {
     for (const metric of ["ms","navigation","search","topic","lcp","cls"]) {
       const lists=pair.map(side=>side.map(s=>s[metric]).filter(Number.isFinite));
       if (lists.some(x=>!x.length)) continue;
-      const [before,after]=lists.map(list=>({n:list.length,p75:quantile(list,.75),p95:quantile(list,.95)}));
+      const [before,after]=lists.map(list=>({n:list.length,p50:quantile(list,.50),p75:quantile(list,.75),p95:quantile(list,.95)}));
       const hold=["navigation","search","topic","ms"].includes(metric) && after.p95>before.p95*1.05;
       console.log(JSON.stringify({device,key,metric,before,after,hold}));
     }

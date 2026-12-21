@@ -54,6 +54,9 @@ jobs:
       - name: Test Vercel build-skip rules
         run: node --test scripts/vercel-ignore-build.test.mjs
 
+      - name: Check reader window accounting
+        run: node --test scripts/reader-pilot/windows.test.mjs scripts/reader-pilot/suspension.test.mjs
+
       - name: Test PostForge release synchronization
         run: node --test scripts/postforge-sync.test.mjs
 
