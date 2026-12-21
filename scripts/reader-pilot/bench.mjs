@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { measure } from "./observe.mjs";
+import postgres from "postgres";
+import { closeDb } from "../../src/db/get-db.ts";
+import * as repo from "../../src/modules/public/public-posts.repository.ts";
+import { invalidateReaderCache } from "../../src/modules/public/reader-cache.ts";
+
+assert.equal(new URL(process.env.DATABASE_URL).pathname, "/reader_pilot");
+const sql = postgres(process.env.DATABASE_URL, { max: 1 });
+const batch = process.env.READER_BATCH === "true";
+const hash = x => createHash("sha256").update(JSON.stringify(x)).digest("hex");
+const run = async (name, size, work) => {
+  invalidateReaderCache();
+  const { result, ...metrics } = await measure(work);
+  const items = result.items ?? result;
+  assert.equal(items.length, size);
+  assert.equal(new Set(items.map(x => x.post.id)).size, size);
+  for (const { post, category, tags, coverAsset } of items) {
+    assert.equal(category.slug, "ai-engineering");
+    assert.deepEqual(tags.map(t => t.slug), ["audit-smoke"]);
+    if (name === "full") assert.equal(post.contentMarkdown.length, 8192);
+    if (!["full", "rss"].includes(name)) assert.equal(coverAsset.postId, post.id);
+  }
+  const digest = hash(items.map(({post, category, tags, coverAsset}) =>
+    [post.slug, post.excerpt, post.title, post.publishedAt, category.slug, tags.map(t => t.slug),
+      name === "full" ? post.contentMarkdown : name === "rss" ? null : coverAsset.publicUrl]));
+  console.log(JSON.stringify({ name, size, batch, digest, ...metrics }));
+  assert.ok(metrics.queries >= 1);
+  if (batch) assert.ok(metrics.queries <= 4 + Number(name === "search"));
+};
+try {
+  const [count] = await sql`select count(*)::int n from posts`;
+  if (!count.n) {
+    await sql.begin(async tx => {
+      await tx`insert into users (id,email,auth_provider) values ('00000000-0000-4000-8000-000000000001','pilot@example.test','credentials')`;
+      await tx`insert into categories (name,slug) values ('AI Engineering','ai-engineering')`;
+      await tx`insert into tags (name,slug) values ('audit-smoke','audit-smoke')`;
+      await tx`insert into posts (title,slug,excerpt,content_markdown,content_html_cache,status,category_id,published_at,created_by,updated_by,public_order)
+       select 'Article '||i,'pilot-'||i,'Observability',repeat('example ',1024),repeat('example ',1024),'published',c.id,
+       '2025-01-01'::timestamptz + i * interval '1 minute',u.id,u.id,i
+       from generate_series(1,200) i cross join categories c cross join users u`;
+      await tx`insert into post_tags (post_id,tag_id) select p.id,t.id from posts p cross join tags t`;
+      await tx`insert into assets (post_id,storage_provider,storage_key,public_url,original_filename,safe_filename,mime_type,file_size_bytes,created_by)
+        select id,'local',slug,'/fixture/'||slug,'cover.png','cover.png','image/png',64,created_by from posts`;
+      await tx`update posts set cover_asset_id=a.id from assets a where a.post_id=posts.id`;
+    });
+  } else assert.equal(count.n,200);
+  await repo.countPublishedPosts();
+  for (const n of [1, 10, 50, 200]) {
+    await run("cards", n, () => repo.listPublishedPostBundles({limit:n}));
+    await run("search", n, () => repo.searchPublishedPostBundles("observability", {page:1,pageSize:n}));
+    await run("rss", n, () => repo.listPublishedPostsForFeed(n,"index"));
+    await run("full", n, () => repo.listPublishedPostsForFeed(n,"full"));
+  }
+} finally {
+  await closeDb();
+  await sql.end();
+}
