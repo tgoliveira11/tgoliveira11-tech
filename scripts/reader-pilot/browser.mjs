@@ -7,10 +7,16 @@ const { chromium, webkit } = createRequire(import.meta.url)(process.env.PILOT_PL
 const rounds = Number(process.argv[2] ?? 3);
 const hash = x => createHash("sha256").update(x).digest("hex");
 for (const [device, engine, width] of [["mobile", webkit, 390], ["desktop", chromium, 1280]]) {
-  const browser = await engine.launch(engine === chromium && process.env.PILOT_CHROME ?
+  const startRound = device === "mobile" ? Number(process.env.PILOT_MOBILE_START ?? 0) : 0;
+  const launch = () => engine.launch(engine === chromium && process.env.PILOT_CHROME ?
     { executablePath: process.env.PILOT_CHROME } : {});
+  let browser = await launch();
   try {
-    for (let round=0;round<rounds;round++) {
+    for (let round=startRound;round<rounds;round++) {
+      if (round > startRound && (round-startRound)%15===0) {
+        await browser.close();
+        browser = await launch();
+      }
       for (const port of round % 2 ? [3199,3198] : [3198,3199]) {
         const origin = "http://127.0.0.1:" + port;
         const p = await browser.newPage({ viewport: { width, height: 844 }, isMobile: width < 500,

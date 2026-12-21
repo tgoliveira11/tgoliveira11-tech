@@ -10,14 +10,16 @@ Draft for review against de6d301. Production stays unchanged. This branch explic
 | READER_BATCH=true | Narrow card fields, paginate before grouping unique IDs in batches of 200, one full-text evaluation on the first page | Set false |
 | READER_FEEDS=true | Batch document relations, omit image reads and unused bodies, keep Markdown in the full document | Set false |
 | READER_PUBLIC_SETTINGS | Strict server-only public settings snapshot for an immutable fixture | Unset it and restore live settings |
-| READER_LAZY_ADMIN=true | Defer bootstrap, skip session lookup without credentials, guard dashboard and post list before reads | Set false |
+| READER_LAZY_ADMIN=true | Defer bootstrap, initialize public credential-free documents with a null session, guard dashboard and post list before reads | Set false |
+| READER_SEARCH_NAVIGATION=true | Submit through Next Form without prefetch, preserving a native GET fallback | Set false |
+| READER_LINK_PREFETCH=off | Defer article cards, references, pagination, footer, brand, Insights and Search until navigation. Keep topic indexes and main professional links on the framework default. | Unset it |
 | READER_TOPIC_PREFETCH=off | Disable speculative detail links in dense tag and category components | Unset it |
 | READER_PAGE_CACHE=true | Anonymous revision-checked page data per process | Set false |
 | READER_DOCUMENT_CACHE=true | Anonymous RSS, discovery and sitemap source data, with private sitemap headers at build time | Set false and rebuild |
 
 Restart **every** instance after changing settings. The original READER_CACHE_ENABLED switch still controls the short relation cache on the original path. Either revision switch bypasses it. Never pin a live mutable setting, user preference or consent decision. A pinned snapshot must contain every non-default value, including SEO and page size. A database settings change cannot refresh a pinned snapshot. This is a rollout blocker where settings can change independently.
 
-The root layout remains dynamic. Professional pages can read local content without SQL. Home and About still depend on live eligibility. Cache hits on mutable pages require a live revision check, even after a cache hit in another process. Search uses a native GET form and browser navigation cancellation. Full-text matching, ordering and page clamping stay on PostgreSQL. No search term is a cache key. There is no complete static redirect inventory. Keep the database lookup for unmatched paths and the existing precedence of static redirects. Media and assets always use their existing live visibility checks, including conditional requests. No auth, preview, admin, MCP or telemetry response is cached here.
+The root layout remains dynamic. Professional pages can read local content without SQL. Home and About still depend on live eligibility. Cache hits on mutable pages require a live revision check, even after a cache hit in another process. Search defaults to a native GET. The opt-in Next Form keeps GET semantics and allows the router to supersede an earlier navigation. Full-text matching, ordering and page clamping stay on PostgreSQL. No search term is a cache key. There is no complete static redirect inventory. Keep the database lookup for unmatched paths and the existing precedence of static redirects. Media and assets always use their existing live visibility checks, including conditional requests. No auth, preview, admin, MCP or telemetry response is cached here.
 
 ## Consistency and limits
 
@@ -59,7 +61,45 @@ Stop comparison immediately on private data, incorrect visibility, SEO loss or n
 
 PostForge candidate changes are batch reads, projection contracts and reader consistency tests. Keep portfolio selection, routes, snapshot values and deployment policy local. No upstream PR is authorized here. On the next release sync follow [the upgrade guide](UPGRADING_FROM_POSTFORGE.md), re-check upstream open PRs and the locked tag, compare equivalent functions and tests, drop matching patches and replay only missing behavior. Preserve local design, editorial aliases and ordering. Re-run all checks before recording the new lock. See [sync policy](upstream-sync.md).
 
-## Lab results and decision
+## Follow-up measurements
+
+Use READER_LINK_PREFETCH=off, READER_TOPIC_PREFETCH=off and READER_SEARCH_NAVIGATION=true for the final candidate alongside the batch, feed, lazy admin, settings and revision controls. The default application still enables none of these experiments. A prior round left tag index prefetch at its default. The final round also defers index links to avoid speculative database activity proportional to the number of tags.
+
+The only full prefetch explicitly requested is the first Experience link on an anonymous home document with pinned settings and deferred admin initialization. This local destination does not depend on editorial content. The root provider skips its initial browser session GET only for a document without cookies, authorization, a server action or the nonce set on admin, account and auth pages. Existing server authorization and authenticated session refresh are unchanged. No private response enters the reader store. The query form uses the framework router for same-site searches while JavaScript is active. Browser history, Enter submission and the server-side ordering predicate remain part of the tests.
+
+For a separate diagnostic use node scripts/reader-pilot/direct.mjs mobile home experience recruiters resume to check route isolation and node scripts/reader-pilot/interaction.mjs to separate tap automation from DOM timing. Never use these secondary reports to discard adverse primary samples.
+ Keep the original de6d301 server on 3198, candidate on 3199 and a second candidate on 3200. Redirect the two observer outputs to separate private files. Use freshly started servers and run these sequentially without other requests.
+
+```sh
+node scripts/reader-pilot/profile.mjs "$BASE_LOG" "$PILOT_LOG"
+node scripts/reader-pilot/http.mjs 300
+PILOT_EXTENDED=true node scripts/reader-pilot/browser.mjs 60 > "$BROWSER_LOG"
+node scripts/reader-pilot/summary.mjs "$BROWSER_LOG" "$BASE_LOG" "$PILOT_LOG"
+```
+
+Both browser scripts substitute an empty successful script for the Vercel-only Speed Insights loader. Otherwise the local catch-all queries the redirects table for a missing provider file. All application requests still reach the real loopback build. Do not compare absolute request totals between experiments using different interception. Browser tests use cold browser contexts with warm application processes. The SQL assertion in profile.mjs includes all observed speculative requests, pooling setup and top-to-bottom scrolling. The earlier tag-index-default journey measured 83 and 84 observed operations on the reference mobile and desktop builds and zero on each candidate. That offers a path to avoiding a wake when the database is idle. No managed wake count can be inferred from those numbers.
+
+On UI-sized first pages (up to 50), a derived table counts matches and ranks the eligible parents in the established order before LIMIT. Only those parents join categories, cover metadata and tags. Order by parent rank then tag name, group by ID and canonicalize. This trades increased row width for one database round trip. In particular, many tags can repeat card fields. The multi-tag fixture verifies count and page membership. Later pages retain the clamped offset path. Larger search requests still use the batch projection. The updated search benchmark uses 1, 1, 1 and 4 statements for 1, 10, 50 and 200 results.
+
+In an earlier diagnostic, all 8,700 paired HTTP comparisons matched. Search p95 in milliseconds went from 8.09 to 7.23 for the empty form, 8.00 to 7.94 for a match, 8.89 to 8.65 for accented input and 7.80 to 7.94 for multiple words. No direct public navigation or search scenario crossed the 5% threshold. The disabled MCP GET refusal (outside that gate) rose from 1.46 to 3.16 ms with no SQL. Keep monitoring it separately.
+
+## Final isolated run, December 21
+
+The final run supersedes earlier browser holds for this fixture only. Rollout remains blocked pending field evidence. The HTTP command used 100 rounds per case. Run node scripts/reader-pilot/search.mjs before the stateful author test.
+
+| p95 interaction (ms) | WebKit 390 baseline → candidate | Chromium 1280 baseline → candidate |
+| --- | --- | --- |
+| Experience | 31.14 → 21.92 | 29.52 → 21.86 |
+| Tags | 68.63 → 67.01 | 76.21 → 78.45 |
+| Search | 54.02 → 26.89 | 70.38 → 25.12 |
+
+Each device completed 60 alternating pairs. After a reference home timeout, WebKit resumed after 31 complete pairs with periodic process restarts. No partial pair contributed. All browser navigation and search p95 changes stayed within the 5% budget. The largest increase was 4.1% for direct desktop tag loading. The 16 main-content screenshot and accessibility tree comparisons matched. Native GET and enhanced search passed on both engines. All 2,900 HTTP pairs matched content checks. Two diagnostic responses exceeded 5% in raw HTTP timing, the absent /case-studies path (404, 6.66 → 7.10 ms) and disabled MCP GET (405, 0.83 → 0.95 ms). The actual /projects index passed.
+
+Across 120 sessions per build, SQL operations fell from 16,476 to 1,010, speculative operations from 12,796 to 124 and estimated result bytes from 4,206,329 to 245,910. Both candidate professional journeys recorded zero SQL including scroll. The warm home still checks eligibility. Two-process publication checks completed within 369 ms including withdrawal in 54 ms. Authenticated editing, scheduling, publication, unpublication and session separation passed.
+
+These estimates cannot establish managed wake counts, post-suspend latency, field vitals, billed transfer or total savings. Keep the draft isolated until a separately authorized trial can assess 72 hours and seven comparable days, including traffic mix and offsetting costs.
+
+## Original lab results and decision
 
 No rollout. These are synthetic, unauthenticated measurements unless stated otherwise. They do not establish an egress bill or CU-hour reduction. No index proposal. The full-text plan needs a representative corpus before any change to indexing.
 
@@ -87,7 +127,7 @@ The synthetic 8 KiB Markdown and HTML values deliberately stress body projection
 
 Use the production baseline only in private analysis. Match Vercel function counts and request dimensions with Neon CU-seconds, egress and compute operations on UTC boundaries. Count each start once. Test single-route candidates separately from ambiguous minutes and unrelated clients. Measure admin prefetch changes independently before attributing any savings to the reader. Compare warm and cold paths by device and include images, bots, prefetch and uncached requests. Retain a live path wherever visibility cannot be guaranteed.
 
-### Extended browser and outage checks
+### Original extended browser and outage checks
 
 The extended sequence tested 60 pairs per device. All 32 first-round screenshots and corresponding main accessibility snapshots matched their counterparts across 16 pairs. No horizontal overflow was detected. Values below are local p75 / p95 milliseconds.
 
