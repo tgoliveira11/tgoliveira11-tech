@@ -96,6 +96,16 @@ describe("responsive public images", () => {
     expect(listAssetsByPostId).not.toHaveBeenCalled();
   });
 
+  it("protects cached external links even when responsive media is off", async () => {
+    vi.stubEnv("RESPONSIVE_MEDIA_ENABLED", "false");
+    const html = '<a href="https://example.org/article">Source</a><a href="#details">Details</a>';
+    const $ = load(await responsiveArticleHtml(html, "post-1"));
+    expect($("a").first().attr("target")).toBe("_blank");
+    expect($("a").first().attr("rel")).toBe("noopener noreferrer");
+    expect($("a").last().attr("target")).toBeUndefined();
+    expect(listAssetsByPostId).not.toHaveBeenCalled();
+  });
+
   it("restores original behavior through the server-side kill switch", async () => {
     vi.stubEnv("RESPONSIVE_MEDIA_ENABLED", "false");
     const html = `<img src="${src}">`;

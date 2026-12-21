@@ -60,7 +60,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const config = await getBlogConfig();
   const [html, neighbors, seo, relatedArticles] = await Promise.all([
-    getPostHtmlContent(bundle.post).then(content => responsiveArticleHtml(content, bundle.post.id)),
+    getPostHtmlContent(bundle.post).then(content => responsiveArticleHtml(content, bundle.post.id, config.baseUrl)),
     getPublishedNeighbors(bundle.post.id),
     resolvePostSeoWithImages({ bundle, config }),
     listRelatedPublishedPostBundles(bundle, 3),

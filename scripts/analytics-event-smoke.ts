@@ -28,6 +28,14 @@ async function main() {
     assert.equal(response.status, 200, route);
 
     const html = load(await response.text());
+    for (const anchor of html("a[href]").toArray()) {
+      const link = html(anchor);
+      const url = URL.parse(link.attr("href")!, location);
+      if (!url || !["http:", "https:"].includes(url.protocol) || url.origin === location.origin) continue;
+      const rel = new Set(link.attr("rel")?.split(/\s+/));
+      assert.equal(link.attr("target"), "_blank", route);
+      assert(rel.has("noopener") && rel.has("noreferrer") && !rel.has("opener"), route);
+    }
     const capture: { name: string; fields: Record<string, unknown> }[] = [];
     Object.assign(globalThis, {
       document: { referrer: "" },
