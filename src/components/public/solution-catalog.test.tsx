@@ -11,6 +11,9 @@ describe("portfolio collections", () => {
     const source = load(renderToStaticMarkup(<SolutionCatalog scope="source" />));
     const products = load(renderToStaticMarkup(<SolutionCatalog scope="products" />));
     expect(all("details:not([open]) input[type=search]")).toHaveLength(1);
+    expect(all("section").first().attr("id")).toBe("mcp-servers");
+    expect(source("section").first().attr("id")).toBe("foundations");
+    expect(source("section").last().attr("id")).toBe("mcp-servers");
     for (const group of projectGroups) {
       expect(all("#" + group + " li")).toHaveLength(3);
       expect(all('a[href="/portfolio/category/' + group + '"]')).toHaveLength(1);

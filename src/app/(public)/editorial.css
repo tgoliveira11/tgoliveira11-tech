@@ -165,7 +165,7 @@
   .editorial-header-grid {
     position: relative;
     grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: .2rem;
+    row-gap: .75rem;
     padding-bottom: 0;
   }
   .editorial-nav { grid-column: 1 / -1; grid-row: 2; }
@@ -186,7 +186,7 @@
   }
   .editorial-nav-cta { font-size: .8rem; padding-inline: .6rem; }
   .editorial-header .editorial-brand strong { font-size: clamp(.75rem, 3.3vw, 1rem); white-space: normal; text-wrap: balance; line-height: 1.2; }
-  .public-main [id], .public-main { scroll-margin-top: 7rem; }
+  .public-main [id], .public-main { scroll-margin-top: 7.5rem; }
 }
 @media (max-width: 359px) {
   .editorial-header-grid { padding-inline: .625rem; }
