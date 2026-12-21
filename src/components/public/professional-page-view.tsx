@@ -117,14 +117,13 @@ const pageContent: Record<ProfessionalPageKey, ReactNode> = {
         <h2>Where I can contribute</h2>
         <div className="grid gap-6 py-4 md:grid-cols-3">
           {[
-            ["Engineering Leadership", "Build distributed teams, set technical direction and connect engineering priorities to business goals.", "Head of Engineering · Engineering Director · Engineering Manager"],
-            ["Enterprise AI & Platforms", "Take AI systems from prototype to production with evaluation, observability and operational ownership.", "AI Engineering Lead · Platform Engineering Leader"],
-            ["Architecture & Delivery", "Coordinate platform migrations, integration risks and delivery across teams and cloud providers.", "Senior Solutions Architect · Technical Program Manager"],
-          ].map(([title, value, roles]) => (
+            ["Engineering Leadership", "Build distributed teams, set technical direction and connect engineering priorities to business goals."],
+            ["Enterprise AI & Platforms", "Take AI systems from prototype to production with evaluation, observability and operational ownership."],
+            ["Architecture & Delivery", "Coordinate platform migrations, integration risks and delivery across teams and cloud providers."],
+          ].map(([title, value]) => (
             <div key={title} className="space-y-2 border-t border-[var(--border)] pt-4">
               <h3 className="font-semibold">{title}</h3>
               <p>{value}</p>
-              <p className="text-sm text-[var(--muted)]">Roles · {roles}</p>
             </div>
           ))}
         </div>

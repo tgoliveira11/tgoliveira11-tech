@@ -152,7 +152,11 @@ describe("professional pages server html", () => {
     expect(contact + resume).not.toMatch(/not stated|no contact form|stays private/);
     expect(resume).not.toContain("Engineering Director");
     expect(recruiters).toContain("Where I can contribute");
-    expect(recruiters).toContain("Engineering Director");
+    const contributions = load(recruiters)("section").first();
+    expect(contributions.find("h3")).toHaveLength(3);
+    expect(contributions.find("p")).toHaveLength(3);
+    expect(contributions.find("details")).toHaveLength(0);
+    expect(contributions.text()).not.toMatch(/Example roles|Roles of interest|Engineering Director/);
     expect(recruiters).toContain("Native/Bilingual");
     expect(contact).toContain("Connect on LinkedIn");
     expect(openSource).toContain("PostForge");
