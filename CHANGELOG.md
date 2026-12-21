@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-21
+
 ### Changed
 
+- Adopt PostForge v0.3.7 admin navigation without speculative requests and align Next.js and eslint-config-next on 16.5.3.
 - Keep Selected Insights within the mobile viewport when cover images have wide intrinsic dimensions.
 - Add collapsible category and searchable tag lists to Insights.
 - Link a narrative career timeline to case studies and offer an executive résumé with a two-page PDF generated from public data.
@@ -300,7 +303,7 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 - Local dev on port `3011`; Docker Postgres on host port `5434`.
 - Upstream sync from [tgoliveira11/postforge](https://github.com/tgoliveira11/postforge).
 
-[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.4.4...HEAD
+[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.4.5...HEAD
 [0.1.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.2
@@ -318,3 +321,4 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 [0.4.2]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.2
 [0.4.3]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.3
 [0.4.4]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.4
+[0.4.5]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.5
