@@ -7,7 +7,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 
 ---
 
-## Reader pilot (isolated, unshipped)
+## Reader pilot (selective production rollout, live settings and no revision caches)
 
 [Lab controls and rollback](reader-pilot.md) cover public list and feed projections, anonymous revision checks, immutable public configuration, deferred administrator initialization and selective link prefetch. The pilot also supports client search navigation with a native GET fallback. No new routes, deployed jobs or public API changes. The fixture schema is outside the migration chain.
 

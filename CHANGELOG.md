@@ -9,11 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Reduce speculative reads and search round trips in the isolated reader pilot. Verify native and enhanced navigation.
+- Reduce speculative reads and search round trips with the production subset of the reader pilot. Verify native and enhanced navigation.
 
 ### Added
 
-- Add an isolated, opt-in [reader pilot](docs/reader-pilot.md) for measuring and reducing public database reads. All experimental controls default to the existing behavior. No automatic database migration or production rollout.
+- Add an isolated, opt-in [reader pilot](docs/reader-pilot.md) for measuring and reducing public database reads. All experimental controls default to the existing behavior. Production enables six independent controls without a database migration.
 
 ## [0.4.5] - 2026-12-21
 

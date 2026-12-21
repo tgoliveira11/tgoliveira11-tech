@@ -1,6 +1,6 @@
 # Isolated reader pilot
 
-Draft for review against de6d301. Production stays unchanged. This branch explicitly opts out of automatic Vercel deployment. Do not merge or provision another service to run the experiment. All switches are off by default. No new public endpoint, database migration, polling job, index or analytics write is required.
+Production rollout from de6d301 enables READER_BATCH=true, READER_FEEDS=true, READER_LAZY_ADMIN=true, READER_SEARCH_NAVIGATION=true, READER_LINK_PREFETCH=off and READER_TOPIC_PREFETCH=off on Vercel. Keep settings live and both revision caches disabled. Never run the fixture SQL in production. Remove the six overrides and redeploy to restore defaults, or roll back to the preceding deployment immediately. All switches are off by default. No new public endpoint, database migration, polling job, index or analytics write is required.
 
 ## What changes
 
@@ -85,7 +85,7 @@ In an earlier diagnostic, all 8,700 paired HTTP comparisons matched. Search p95 
 
 ## Final isolated run, December 21
 
-The final run supersedes earlier browser holds for this fixture only. Rollout remains blocked pending field evidence. The HTTP command used 100 rounds per case. Run node scripts/reader-pilot/search.mjs before the stateful author test.
+The final run supersedes earlier browser holds for this fixture only. The full fixture configuration remains blocked. The production subset requires separate field measurement. The HTTP command used 100 rounds per case. Run node scripts/reader-pilot/search.mjs before the stateful author test.
 
 | p95 interaction (ms) | WebKit 390 baseline → candidate | Chromium 1280 baseline → candidate |
 | --- | --- | --- |
