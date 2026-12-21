@@ -1,3 +1,4 @@
+import { publicRead } from "@/modules/public/reader-revisions";
 import { NextResponse } from "next/server";
 import { getBlogConfig } from "@/modules/public/blog-config";
 import { buildRssXml } from "@/modules/public/rss";
@@ -12,8 +13,10 @@ export async function GET() {
     return new NextResponse("RSS feed disabled", { status: 404 });
   }
 
-  const bundles = await listPublishedPostsForFeed(50, "index");
-  const xml = buildRssXml(config, bundles);
+  const xml = await publicRead("document", ["rss.xml", config], async () => {
+    const bundles = await listPublishedPostsForFeed(50, "index");
+    return buildRssXml(config, bundles);
+  });
 
   return new NextResponse(xml, {
     headers: {

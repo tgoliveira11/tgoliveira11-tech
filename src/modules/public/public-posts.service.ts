@@ -1,3 +1,4 @@
+import { publicRead } from "./reader-revisions";
 import * as repo from "./public-posts.repository";
 import { getBlogConfig } from "./blog-config";
 import {
@@ -26,7 +27,8 @@ export async function getHomePagePosts() {
   const preferredSlugs = [...selected, ...more];
   const [config, bundles] = await Promise.all([
     getBlogConfig(),
-    repo.listPublishedPostBundles({ limit: selected.length + recentLimit, preferredSlugs }),
+    publicRead("page", ["home", recentLimit], () =>
+      repo.listPublishedPostBundles({ limit: selected.length + recentLimit, preferredSlugs })),
   ]);
   // Preserve the publication filter and fall back to public order when a pick is unavailable.
   const rank = (slug: string) => {
@@ -41,7 +43,8 @@ export async function getBlogListingPage(page: number) {
   const pageSize = readPublicPostsPageSize();
   const [config, paginated] = await Promise.all([
     getBlogConfig(),
-    repo.listPublishedPostBundlesPaginated({ page: normalizePage(page), pageSize }),
+    publicRead("page", ["blog", normalizePage(page), pageSize], () =>
+      repo.listPublishedPostBundlesPaginated({ page: normalizePage(page), pageSize })),
   ]);
 
   return {
@@ -68,21 +71,42 @@ export async function getHomePageTopics() {
   };
 }
 
+export function getPublishedPostBundleBySlug(...args: Parameters<typeof repo.getPublishedPostBundleBySlug>) {
+  return publicRead("page", ["getPublishedPostBundleBySlug", ...args], () => repo.getPublishedPostBundleBySlug(...args));
+}
+
+export function listPublishedPostBundlesByCategorySlug(...args: Parameters<typeof repo.listPublishedPostBundlesByCategorySlug>) {
+  return publicRead("page", ["listPublishedPostBundlesByCategorySlug", ...args], () => repo.listPublishedPostBundlesByCategorySlug(...args));
+}
+
+export function listPublishedPostBundlesByTagSlug(...args: Parameters<typeof repo.listPublishedPostBundlesByTagSlug>) {
+  return publicRead("page", ["listPublishedPostBundlesByTagSlug", ...args], () => repo.listPublishedPostBundlesByTagSlug(...args));
+}
+
+export function listPublicTags(...args: Parameters<typeof repo.listPublicTags>) {
+  return publicRead("page", ["listPublicTags", ...args], () => repo.listPublicTags(...args));
+}
+
+export function listPublicCategories(...args: Parameters<typeof repo.listPublicCategories>) {
+  return publicRead("page", ["listPublicCategories", ...args], () => repo.listPublicCategories(...args));
+}
+
+export function getPublishedNeighbors(...args: Parameters<typeof repo.getPublishedNeighbors>) {
+  return publicRead("page", ["getPublishedNeighbors", ...args], () => repo.getPublishedNeighbors(...args));
+}
+
+export function listRelatedPublishedPostBundles(...args: Parameters<typeof repo.listRelatedPublishedPostBundles>) {
+  return publicRead("page", ["listRelatedPublishedPostBundles", args[0].post.id, args[1]], () => repo.listRelatedPublishedPostBundles(...args));
+}
+
 export {
-  getPublishedPostBundleBySlug,
   searchPublishedPostBundles,
   listPublishedPostBundles,
   listPublishedPostBundlesPaginated,
-  listPublishedPostBundlesByCategorySlug,
-  listPublishedPostBundlesByTagSlug,
-  listPublicTags,
-  listPublicCategories,
   listPopularTags,
   listPopularCategories,
   listAllTags,
   listAllCategories,
-  getPublishedNeighbors,
-  listRelatedPublishedPostBundles,
   listPublishedPostsForFeed,
   listPublishedSlugs,
   countPublishedPosts,

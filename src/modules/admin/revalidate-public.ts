@@ -9,6 +9,14 @@ export function revalidatePublicPaths(slug?: string) {
   revalidatePath("/tags");
   revalidatePath("/categories");
   revalidatePath("/search");
+  if (process.env.READER_PAGE_CACHE === "true" || process.env.READER_DOCUMENT_CACHE === "true") {
+    revalidatePath("/about");
+    revalidatePath("/robots.txt");
+    revalidatePath("/blog/[slug]", "page");
+    revalidatePath("/tags/[slug]", "page");
+    revalidatePath("/categories/[slug]", "page");
+    revalidatePath("/[...legacyPath]", "page");
+  }
   revalidatePath("/rss.xml");
   revalidatePath("/llms.txt");
   revalidatePath("/llms-full.txt");
