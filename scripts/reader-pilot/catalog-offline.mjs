@@ -18,14 +18,17 @@ await once(trap,"listening");
 url.port=String(trap.address().port);
 const origin="http://127.0.0.1:3209";
 const app=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","3209"],{
-  env:{...process.env,DATABASE_URL:url.href,APP_BASE_URL:origin,NEXTAUTH_URL:origin},stdio:"inherit",
+  env:{...process.env,DATABASE_URL:url.href,APP_BASE_URL:origin,NEXTAUTH_URL:origin},stdio:["ignore","pipe","inherit"],
 });
 try {
-  for(let n=0;n<40;n++) {
+  let output="";
+  app.stdout.setEncoding("utf8");
+  app.stdout.on("data",chunk=>{output=(output+chunk).slice(-4096);});
+  for(let n=0;n<80 && !output.includes("Ready in");n++) {
     assert.equal(app.exitCode,null);
-    if(await fetch(origin+"/favicon.ico").catch(()=>null)) break;
     await wait(250);
   }
+  assert.match(output,/Ready in/);
   const key=data.media[0].storageKey;
   for(const path of ["/","/tags","/categories","/tags/audit-smoke","/tags/audit-smoke?page=2",
     "/categories/ai-engineering","/categories/ai-engineering?page=2","/api/assets/"+key,
