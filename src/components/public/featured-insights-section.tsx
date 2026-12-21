@@ -8,7 +8,7 @@ export function FeaturedInsightsSection({ posts }: { posts: PublicPostBundle[] }
       <div className="editorial-section-heading">
         <h2 id="featured-insights-heading" className="editorial-display">Selected Insights</h2>
       </div>
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {posts.map(bundle => (
           <li key={bundle.post.id}>
             <PostCard

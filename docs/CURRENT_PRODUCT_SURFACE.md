@@ -48,7 +48,7 @@ Living inventory of what **tgoliveira11-tech** exposes today. Update this file w
 | `/:YYYY-MM-DD-slug` | shipped | 308 redirect → `/blog/[slug]` via `src/proxy.ts` (legacy GitHub Pages URLs) |
 | Apex host `tgoliveira11.tech` | shipped | 308 redirect → `https://www.tgoliveira11.tech/:path*` via `next.config.ts` |
 
-The home introduces enterprise AI leadership and links to case studies, articles, and recruiter resources. The recruiter page shares the homepage headline and typography and surfaces booking, LinkedIn, and the public résumé together.
+The home introduces enterprise AI leadership and links to case studies, articles, and recruiter resources. Selected Insights uses a single shrinkable column below the medium breakpoint. The recruiter page shares the homepage headline and typography and surfaces booking, LinkedIn, and the public résumé together.
 
 Canonical editorial categories: AI Engineering, Software & Solution Architecture, Engineering Leadership, Technology Strategy, Career & Reflections.
 
