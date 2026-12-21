@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Keep Selected Insights within the mobile viewport when cover images have wide intrinsic dimensions.
 - Add collapsible category and searchable tag lists to Insights.
 - Link a narrative career timeline to case studies and offer an executive résumé with a two-page PDF generated from public data.
 - Share the homepage headline and responsive typography with For Recruiters and consolidate its links and role descriptions.
