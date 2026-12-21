@@ -3,7 +3,7 @@ import { PostImage } from "@/components/public/post-image";
 import { PostMeta } from "@/components/public/post-meta";
 import { getPostImageAltText } from "@/modules/public/editorial-taxonomy";
 import { DEFAULT_VISIBLE_TAGS, limitTagsForDisplay } from "@/modules/public/public-display";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { CardBundle } from "@/modules/public/batch-reader";
 import { publicPostPath } from "@/modules/posts/slug";
 
 export function PostCard({
@@ -16,7 +16,7 @@ export function PostCard({
   analyticsEvent = "article_card_click",
   analyticsComponent = "post_card",
 }: {
-  bundle: PublicPostBundle;
+  bundle: CardBundle;
   priority?: boolean;
   variant?: "default" | "compact";
   listingContext?: string;
@@ -38,7 +38,7 @@ export function PostCard({
     >
       {coverAsset ? (
         <Link
-          href={postHref}
+          prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
           className={`relative block overflow-hidden bg-[var(--surface-subtle)] ${
             isCompact ? "aspect-[16/9]" : "mb-4 aspect-[16/9] rounded-lg"
           }`}
@@ -72,6 +72,7 @@ export function PostCard({
           ) : null}
           {category ? (
             <Link
+              prefetch={process.env.READER_TOPIC_PREFETCH === "off" || process.env.READER_LINK_PREFETCH === "off" ? false : undefined}
               href={`/categories/${category.slug}`}
               className="break-words text-xs font-medium uppercase tracking-wide text-[var(--muted)] hover:text-[var(--primary)]"
             >
@@ -86,7 +87,7 @@ export function PostCard({
           }`}
         >
           <Link
-            href={postHref}
+            prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
             className="hover:text-[var(--primary)]"
             data-analytics-event={analyticsEvent}
             data-analytics-component={analyticsComponent}
@@ -121,6 +122,7 @@ export function PostCard({
             {visibleTags.map((tag) => (
               <li key={tag.id}>
                 <Link
+                  prefetch={process.env.READER_TOPIC_PREFETCH === "off" || process.env.READER_LINK_PREFETCH === "off" ? false : undefined}
                   href={`/tags/${tag.slug}`}
                   className="inline-flex max-w-full break-words rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-0.5 text-xs hover:border-[var(--primary)] hover:text-[var(--primary)]"
                 >
@@ -138,7 +140,7 @@ export function PostCard({
 
         <div className={isCompact ? "mt-auto pt-2" : "mt-auto pt-4"}>
           <Link
-            href={postHref}
+            prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
             className={`font-medium text-[var(--primary)] hover:underline ${
               isCompact ? "text-xs" : "text-sm"
             }`}

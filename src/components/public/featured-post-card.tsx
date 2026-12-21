@@ -3,10 +3,10 @@ import { PostImage } from "@/components/public/post-image";
 import { PostMeta } from "@/components/public/post-meta";
 import { getPostImageAltText } from "@/modules/public/editorial-taxonomy";
 import { getFeaturedPostLabel, limitTagsForDisplay } from "@/modules/public/public-display";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { CardBundle } from "@/modules/public/batch-reader";
 import { publicPostPath } from "@/modules/posts/slug";
 
-export function FeaturedPostCard({ bundle, label }: { bundle: PublicPostBundle; label?: string }) {
+export function FeaturedPostCard({ bundle, label }: { bundle: CardBundle; label?: string }) {
   const { post, category, tags, coverAsset } = bundle;
   const displayLabel = label ?? getFeaturedPostLabel(bundle);
   const { visible: visibleTags, hiddenCount } = limitTagsForDisplay(tags);
@@ -17,7 +17,7 @@ export function FeaturedPostCard({ bundle, label }: { bundle: PublicPostBundle; 
       <div className="grid lg:grid-cols-2">
         {coverAsset ? (
           <Link
-            href={postHref}
+            prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
             className="relative block aspect-[16/10] overflow-hidden bg-[var(--surface-subtle)] lg:aspect-auto lg:min-h-[20rem]"
             aria-label={`Read ${post.title}`}
             data-analytics-event="home_featured_insight_click"
@@ -41,6 +41,7 @@ export function FeaturedPostCard({ bundle, label }: { bundle: PublicPostBundle; 
             </span>
             {category ? (
               <Link
+                prefetch={process.env.READER_TOPIC_PREFETCH === "off" || process.env.READER_LINK_PREFETCH === "off" ? false : undefined}
                 href={`/categories/${category.slug}`}
                 className="text-xs font-medium uppercase tracking-wide text-[var(--muted)] hover:text-[var(--primary)]"
               >
@@ -51,7 +52,7 @@ export function FeaturedPostCard({ bundle, label }: { bundle: PublicPostBundle; 
 
           <h2 className="mt-4 break-words text-2xl font-semibold tracking-tight sm:text-4xl">
             <Link
-              href={postHref}
+              prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
               className="hover:text-[var(--primary)]"
               data-analytics-event="home_featured_insight_click"
               data-analytics-component="featured_insights"
@@ -79,6 +80,7 @@ export function FeaturedPostCard({ bundle, label }: { bundle: PublicPostBundle; 
               {visibleTags.map((tag) => (
                 <li key={tag.id}>
                   <Link
+                    prefetch={process.env.READER_TOPIC_PREFETCH === "off" || process.env.READER_LINK_PREFETCH === "off" ? false : undefined}
                     href={`/tags/${tag.slug}`}
                     className="inline-flex rounded-full border border-[var(--border)] bg-[var(--background)] px-3 py-1 text-xs hover:border-[var(--primary)] hover:text-[var(--primary)]"
                   >
@@ -96,7 +98,7 @@ export function FeaturedPostCard({ bundle, label }: { bundle: PublicPostBundle; 
 
           <div className="mt-6">
             <Link
-              href={postHref}
+              prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
               className="inline-flex items-center gap-2 text-sm font-medium text-[var(--primary)] hover:underline"
               data-analytics-event="home_featured_insight_click"
               data-analytics-component="featured_insights"

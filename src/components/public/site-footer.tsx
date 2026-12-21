@@ -42,7 +42,7 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
               <ul>
                 {links.map(({ path, label }) => (
                   <li key={path}>
-                    <Link href={path} className={linkStyle}
+                    <Link prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={path} className={linkStyle}
                       data-analytics-event={path === PROFESSIONAL_PAGES.recruiters.path ? "recruiter_cta_click" : "professional_nav_click"}
                       data-analytics-component="site_footer">
                       {label}
@@ -56,7 +56,7 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
             <h2 className={headingStyle}>Connect</h2>
             <ul className="flex flex-wrap justify-between gap-x-3 sm:block">
               <li>
-                <Link href={PROFESSIONAL_PAGES.contact.path} className={linkStyle}
+                <Link prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={PROFESSIONAL_PAGES.contact.path} className={linkStyle}
                   data-analytics-event="professional_nav_click" data-analytics-component="site_footer">
                   Contact
                 </Link>

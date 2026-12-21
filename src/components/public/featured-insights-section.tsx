@@ -1,7 +1,7 @@
 import { PostCard } from "./post-card";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { CardBundle } from "@/modules/public/batch-reader";
 
-export function FeaturedInsightsSection({ posts }: { posts: PublicPostBundle[] }) {
+export function FeaturedInsightsSection({ posts }: { posts: CardBundle[] }) {
   if (!posts.length) return null;
   return (
     <section id="featured-insights" aria-labelledby="featured-insights-heading" className="scroll-mt-24">

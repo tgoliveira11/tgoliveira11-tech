@@ -1,4 +1,4 @@
-import type { PublicPostBundle } from "./public-posts.repository";
+import type { CardBundle } from "./batch-reader";
 import { getFeaturedInsightRank } from "./editorial-taxonomy";
 
 export const DEFAULT_VISIBLE_TAGS = 4;
@@ -18,7 +18,7 @@ export function limitTagsForDisplay<T extends { id: string; name: string }>(
   };
 }
 
-export function pickFeaturedPost(bundles: PublicPostBundle[]): PublicPostBundle | null {
+export function pickFeaturedPost(bundles: CardBundle[]): CardBundle | null {
   if (bundles.length === 0) {
     return null;
   }
@@ -36,7 +36,7 @@ export function pickFeaturedPost(bundles: PublicPostBundle[]): PublicPostBundle 
   return bundles[0] ?? null;
 }
 
-export function getFeaturedPostLabel(bundle: PublicPostBundle): string {
+export function getFeaturedPostLabel(bundle: CardBundle): string {
   if (bundle.post.pinned) {
     return "Pinned";
   }
@@ -46,7 +46,7 @@ export function getFeaturedPostLabel(bundle: PublicPostBundle): string {
   return "Latest";
 }
 
-export function splitHomePosts(bundles: PublicPostBundle[], pageSize: number) {
+export function splitHomePosts(bundles: CardBundle[], pageSize: number) {
   const featuredPost = pickFeaturedPost(bundles);
   const featuredId = featuredPost?.post.id;
   const recent = bundles.filter((bundle) => bundle.post.id !== featuredId).slice(0, pageSize);
@@ -55,9 +55,9 @@ export function splitHomePosts(bundles: PublicPostBundle[], pageSize: number) {
 }
 
 export function pickFeaturedInsightPosts(
-  bundles: PublicPostBundle[],
+  bundles: CardBundle[],
   limit = 5
-): PublicPostBundle[] {
+): CardBundle[] {
   const ranked = bundles
     .map((bundle, index) => ({
       bundle,
@@ -72,7 +72,7 @@ export function pickFeaturedInsightPosts(
       return left.index - right.index;
     });
 
-  const selected = new Map<string, PublicPostBundle>();
+  const selected = new Map<string, CardBundle>();
   for (const item of ranked) {
     if (!selected.has(item.bundle.post.id)) {
       selected.set(item.bundle.post.id, item.bundle);
@@ -99,7 +99,7 @@ export function pickFeaturedInsightPosts(
 }
 
 export function splitHomeEditorialSections(
-  bundles: PublicPostBundle[],
+  bundles: CardBundle[],
   pageSize: number,
   featuredLimit = 5
 ) {

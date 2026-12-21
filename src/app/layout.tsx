@@ -18,14 +18,19 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const nonce = (await headers()).get("x-csp-nonce") ?? undefined;
+  const request = await headers();
+  const nonce = request.get("x-csp-nonce") ?? undefined;
+  // The proxy adds a nonce on admin, account and authentication routes. A public
+  // request with no credentials cannot have an existing session to hydrate.
+  const anonymous = process.env.READER_LAZY_ADMIN === "true" && !nonce &&
+    !request.has("cookie") && !request.has("authorization") && !request.has("next-action");
   const defaultPublicTheme = readPublicSiteTheme();
 
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
         <ThemeScript defaultPublicTheme={defaultPublicTheme} nonce={nonce} />
-        <Providers uiConfig={secureAuth.uiConfig} defaultPublicTheme={defaultPublicTheme}>
+        <Providers anonymous={anonymous} uiConfig={secureAuth.uiConfig} defaultPublicTheme={defaultPublicTheme}>
           {children}
         </Providers>
         <SpeedInsights />

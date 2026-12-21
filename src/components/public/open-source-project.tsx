@@ -33,7 +33,7 @@ export function ProjectLinks({ project, surface }: { project: OpenSourceProject;
       ))}
       {guides.map(server => <GuideLink key={server.registryName} project={project} server={server} />)}
       {articles.map(({ slug, title }) => (
-        <Link key={slug} href={publicPostPath(slug)} className="editorial-text-link"
+        <Link key={slug} prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={publicPostPath(slug)} className="editorial-text-link"
           data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
           {portfolio || articles.length > 1 ? title : "Read the engineering article"}<span aria-hidden="true">→</span>
         </Link>
@@ -111,7 +111,7 @@ function McpCard({ project, server, source }: { source: boolean; project: OpenSo
               </a>}
             </div>
             {project.articles?.map(({ slug, title }) => (
-              <Link key={slug} href={publicPostPath(slug)} className="editorial-text-link"
+              <Link key={slug} prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={publicPostPath(slug)} className="editorial-text-link"
                 data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
                 {title}<span aria-hidden="true">→</span>
               </Link>

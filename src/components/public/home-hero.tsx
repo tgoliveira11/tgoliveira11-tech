@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CURRENT_ROLE, LEADERSHIP_HEADLINE, PROFESSIONAL_PROFILE } from "@/modules/public/professional-profile";
 
-export function HomeHero() {
+export function HomeHero({ preloadExperience = false }: { preloadExperience?: boolean } = {}) {
   return (
     <section className="editorial-hero" aria-labelledby="home-hero-heading">
       <figure className="editorial-portrait">
@@ -21,7 +21,7 @@ export function HomeHero() {
           24+ years connecting engineering, architecture and product strategy with business outcomes. Today, I lead distributed teams delivering enterprise AI systems.
         </p>
         <div className="editorial-actions">
-          <Link href="/experience" className="editorial-button editorial-button-primary"
+          <Link href="/experience" prefetch={preloadExperience || undefined} className="editorial-button editorial-button-primary"
             data-analytics-event="professional_nav_click" data-analytics-component="home_hero">
             View Experience
           </Link>

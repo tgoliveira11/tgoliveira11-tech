@@ -14,6 +14,7 @@ export function TopicCard({
 }) {
   return (
     <Link
+      prefetch={process.env.READER_TOPIC_PREFETCH === "off" ? false : undefined}
       href={href}
       className="block h-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-[var(--shadow-sm)] transition hover:border-[var(--primary)] hover:shadow-[var(--shadow-sm)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
     >

@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { PUBLIC_SEARCH_PATH } from "@/modules/public/search";
 
@@ -13,18 +14,15 @@ export function SearchForm({
   const isHero = variant === "hero";
   const isHeader = variant === "header";
 
-  return (
-    <form
-      action={action}
-      method="get"
-      className={
-        isHeader
-          ? "flex min-w-0 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1 shadow-[var(--shadow-sm)] focus-within:ring-2 focus-within:ring-[var(--ring)]"
-          : isHero
-            ? "flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-2 shadow-[var(--shadow-sm)] sm:flex-row sm:items-center"
-            : "flex flex-col gap-3 sm:flex-row"
-      }
-    >
+  const className = (
+    isHeader
+      ? "flex min-w-0 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1 shadow-[var(--shadow-sm)] focus-within:ring-2 focus-within:ring-[var(--ring)]"
+      : isHero
+        ? "flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-2 shadow-[var(--shadow-sm)] sm:flex-row sm:items-center"
+        : "flex flex-col gap-3 sm:flex-row"
+  );
+  const fields = (
+    <>
       <label htmlFor="search-query" className="sr-only">
         Search articles
       </label>
@@ -57,8 +55,13 @@ export function SearchForm({
       >
         {isHeader ? "Go" : "Search"}
       </button>
-    </form>
+    </>
   );
+
+  if (process.env.READER_SEARCH_NAVIGATION === "true" && action === PUBLIC_SEARCH_PATH) {
+    return <Form key={defaultQuery} action={action} prefetch={false} className={className}>{fields}</Form>;
+  }
+  return <form action={action} method="get" className={className}>{fields}</form>;
 }
 
 export function SearchShortcut() {

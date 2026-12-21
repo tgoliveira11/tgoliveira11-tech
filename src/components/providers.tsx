@@ -12,17 +12,20 @@ import { outpostAdminPaths } from "@/modules/admin/outpost-admin-paths";
 
 export function Providers({
   children,
+  anonymous = false,
   uiConfig,
   defaultPublicTheme = null,
 }: {
   children: React.ReactNode;
+  anonymous?: boolean;
   uiConfig: SecureAuthUIPublicConfig;
   defaultPublicTheme?: PublicThemeDefault | null;
 }) {
   const refetchInterval = uiConfig.sessionPolicy.revocationPollIntervalSeconds;
 
   return (
-    <SessionProvider refetchInterval={refetchInterval > 0 ? refetchInterval : undefined}>
+    <SessionProvider session={anonymous ? null : undefined}
+      refetchInterval={refetchInterval > 0 ? refetchInterval : undefined}>
       <ThemeProvider defaultPublicTheme={defaultPublicTheme}>
         <SecureAuthUIProvider config={uiConfig}>
           <OutpostUIProvider paths={outpostAdminPaths}>{children}</OutpostUIProvider>

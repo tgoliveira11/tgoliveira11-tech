@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { hasAuthenticatedSession } from "@/modules/admin/authorization";
 import { PUBLIC_CONTENT_MAX_WIDTH_CLASS } from "./public-layout-constants";
@@ -12,7 +13,10 @@ export async function PublicLayout({
   config: BlogConfig;
   children: ReactNode;
 }) {
-  const showAdminLink = await hasAuthenticatedSession();
+  const request = process.env.READER_LAZY_ADMIN === "true" ? await headers() : null;
+  const showAdminLink = !request || request.has("cookie") || request.has("authorization")
+    ? await hasAuthenticatedSession()
+    : false;
 
   return (
     <div className="public-site flex min-h-screen flex-col">

@@ -1,6 +1,7 @@
+import { cardColumns, loadBatches, type CardBundle, type CardPost } from "./batch-reader";
 import { cache } from "react";
 import { withReaderCache } from "./reader-cache";
-import { and, asc, desc, eq, exists, inArray, isNotNull, ne, sql, type SQL } from "drizzle-orm";
+import { getTableColumns, and, asc, desc, eq, exists, inArray, isNotNull, ne, sql, type SQL } from "drizzle-orm";
 import { buildPaginatedResult, normalizePage, type PaginatedResult } from "@/lib/pagination";
 import { db } from "@/db/get-db";
 import { categories } from "@/modules/categories/categories.schema";
@@ -49,6 +50,24 @@ export type PopularCategory = Category & {
   postCount: number;
 };
 
+function batchEnabled() {
+  return process.env.READER_BATCH === "true";
+}
+
+function listingColumns() {
+  return batchEnabled() ? cardColumns : getTableColumns(posts);
+}
+
+function isComplete(post: CardPost): post is Post {
+  return "contentHtmlCache" in post;
+}
+
+async function hydrateCards(rows: CardPost[]): Promise<CardBundle[]> {
+  if (batchEnabled()) return loadBatches(rows, true);
+  if (!rows.every(isComplete)) throw new Error("Incomplete legacy projection");
+  return Promise.all(rows.map(hydratePostBundle));
+}
+
 export async function countPublishedPosts(options?: { excludePostId?: string }): Promise<number> {
   const where = options?.excludePostId
     ? and(publishedPostFilter(), ne(posts.id, options.excludePostId))
@@ -63,13 +82,13 @@ export async function countPublishedPosts(options?: { excludePostId?: string }):
 
 export async function listPublishedPostBundles(
   options: { limit?: number; offset?: number; excludePostId?: string; preferredSlugs?: string[] } = {}
-): Promise<PublicPostBundle[]> {
+): Promise<CardBundle[]> {
   const where = options.excludePostId
     ? and(publishedPostFilter(), ne(posts.id, options.excludePostId))
     : publishedPostFilter();
 
   const rows = await db
-    .select()
+    .select(listingColumns())
     .from(posts)
     .where(where)
     .orderBy(
@@ -80,14 +99,14 @@ export async function listPublishedPostBundles(
     .limit(options.limit ?? 12)
     .offset(options.offset ?? 0);
 
-  return Promise.all(rows.map((post) => hydratePostBundle(post)));
+  return hydrateCards(rows);
 }
 
 export async function listPublishedPostBundlesPaginated(options: {
   page: number;
   pageSize: number;
   excludePostId?: string;
-}): Promise<PaginatedResult<PublicPostBundle>> {
+}): Promise<PaginatedResult<CardBundle>> {
   const where = and(
     publishedPostFilter(),
     options.excludePostId ? ne(posts.id, options.excludePostId) : undefined
@@ -97,22 +116,66 @@ export async function listPublishedPostBundlesPaginated(options: {
 
 type PublicPageOptions = { page: number; pageSize: number };
 
+async function firstCardPage(where: SQL, order: SQL[], options: PublicPageOptions) {
+  // Bound the parent rows before joining tags. Only use this shape for UI-sized pages.
+  const page = db.select({
+    ...cardColumns,
+    total: sql<number>`(count(*) over ())::int`.as("matches"),
+    position: sql<number>`row_number() over (order by ${sql.join(order, sql`, `)})`.as("position"),
+  })
+    .from(posts).where(where).orderBy(...order).limit(options.pageSize).as("matched");
+  const rows = await db.select({
+    post: {
+      id: page.id, title: page.title, slug: page.slug, excerpt: page.excerpt,
+      publishedAt: page.publishedAt, updatedAt: page.updatedAt, featured: page.featured,
+      pinned: page.pinned, categoryId: page.categoryId, coverAssetId: page.coverAssetId,
+      readingTimeMinutes: page.readingTimeMinutes,
+    },
+    total: page.total, category: categories, tag: tags,
+    coverAsset: {
+      id: assets.id, postId: assets.postId, publicUrl: assets.publicUrl,
+      altText: assets.altText, width: assets.width, height: assets.height,
+    },
+  }).from(page)
+    .leftJoin(categories, eq(page.categoryId, categories.id))
+    .leftJoin(assets, eq(page.coverAssetId, assets.id))
+    .leftJoin(postTags, eq(page.id, postTags.postId))
+    .leftJoin(tags, eq(postTags.tagId, tags.id))
+    .orderBy(asc(page.position), asc(tags.name));
+  const items = new Map<string, CardBundle>();
+  for (const { post, category, tag, coverAsset } of rows) {
+    const item = items.get(post.id) ?? { post, category, coverAsset, tags: [] as Tag[] };
+    if (tag) item.tags.push(tag);
+    items.set(post.id, item);
+  }
+  for (const item of items.values()) {
+    item.tags = canonicalizeTagList(item.tags);
+    item.category = resolveEditorialCategoryForPost(item.post, item.category, item.tags);
+  }
+  return buildPaginatedResult([...items.values()], {
+    ...options, page: 1, totalItems: Number(rows[0]?.total ?? 0),
+  });
+}
+
 async function paginatePublishedPosts(
   where: SQL,
   orderBy: SQL[],
   { page, pageSize }: PublicPageOptions
-): Promise<PaginatedResult<PublicPostBundle>> {
+): Promise<PaginatedResult<CardBundle>> {
   // The first page always starts at zero. Later pages need the count
   // before their offset can be clamped to the last available page.
   const requested = normalizePage(page);
-  const loadRows = (offset: number) => db.select().from(posts)
+  if (batchEnabled() && requested === 1 && pageSize <= 50) {
+    return firstCardPage(where, orderBy, { page: requested, pageSize });
+  }
+  const loadRows = (offset: number) => db.select(listingColumns()).from(posts)
     .where(where).orderBy(...orderBy).limit(pageSize).offset(offset);
   const [[row], firstPage] = await Promise.all([
     db.select({ count: sql<number>`count(*)::int` }).from(posts).where(where),
     requested === 1 ? loadRows(0) : undefined,
   ]);
   const totalItems = Number(row?.count ?? 0);
-  const pagination = buildPaginatedResult<PublicPostBundle>([], {
+  const pagination = buildPaginatedResult<CardBundle>([], {
     page: requested,
     pageSize,
     totalItems,
@@ -121,7 +184,7 @@ async function paginatePublishedPosts(
 
   const rows = firstPage ?? await loadRows((pagination.page - 1) * pageSize);
 
-  return { ...pagination, items: await Promise.all(rows.map(hydratePostBundle)) };
+  return { ...pagination, items: await hydrateCards(rows) };
 }
 
 export const getPublishedPostBundleBySlug = cache(async (slug: string): Promise<PublicPostBundle | null> => {
@@ -132,7 +195,7 @@ export const getPublishedPostBundleBySlug = cache(async (slug: string): Promise<
     .limit(1);
 
   if (!post) return null;
-  return hydratePostBundle(post);
+  return batchEnabled() ? loadPostBundle(post) : hydratePostBundle(post);
 });
 
 const defaultPage = { page: 1, pageSize: 12 };
@@ -140,7 +203,7 @@ const defaultPage = { page: 1, pageSize: 12 };
 export async function searchPublishedPostBundles(
   query: string,
   options: PublicPageOptions = defaultPage
-): Promise<PaginatedResult<PublicPostBundle>> {
+): Promise<PaginatedResult<CardBundle>> {
   const trimmed = query.trim();
   if (!trimmed) return buildPaginatedResult([], { ...options, totalItems: 0 });
 
@@ -148,7 +211,15 @@ export async function searchPublishedPostBundles(
     publishedPostFilter(),
     sql`to_tsvector('english', coalesce(${posts.title}, '') || ' ' || coalesce(${posts.excerpt}, '') || ' ' || coalesce(${posts.contentMarkdown}, '')) @@ plainto_tsquery('english', ${trimmed})`
   )!;
-  return paginatePublishedPosts(where, [desc(posts.publishedAt), asc(posts.id)], options);
+  const order = [desc(posts.publishedAt), asc(posts.id)];
+  if (batchEnabled() && normalizePage(options.page) === 1 && options.pageSize > 50) {
+    const rows = await db.select({ ...cardColumns, total: sql<number>`(count(*) over ())::int` })
+      .from(posts).where(where).orderBy(...order).limit(options.pageSize);
+    return buildPaginatedResult(await hydrateCards(rows), {
+      ...options, page: 1, totalItems: Number(rows[0]?.total ?? 0),
+    });
+  }
+  return paginatePublishedPosts(where, order, options);
 }
 
 function hasAnyTag(tagIds: string[]) {
@@ -194,7 +265,7 @@ async function editorialCategoryExpression() {
 export async function listPublishedPostBundlesByCategorySlug(
   categorySlug: string,
   options: PublicPageOptions = defaultPage
-): Promise<{ category: Category; result: PaginatedResult<PublicPostBundle> } | null> {
+): Promise<{ category: Category; result: PaginatedResult<CardBundle> } | null> {
   const canonicalSlug = canonicalizeCategorySlug(categorySlug);
   const editorialCategory = getEditorialCategoryBySlug(canonicalSlug);
   if (!editorialCategory) return null;
@@ -209,7 +280,7 @@ export async function listPublishedPostBundlesByCategorySlug(
 export async function listPublishedPostBundlesByTagSlug(
   tagSlug: string,
   options: PublicPageOptions = defaultPage
-): Promise<{ tag: Tag; result: PaginatedResult<PublicPostBundle> } | null> {
+): Promise<{ tag: Tag; result: PaginatedResult<CardBundle> } | null> {
   const canonicalSlug = canonicalizeTagSlug(tagSlug);
   if (!canonicalSlug) return null;
   const tagRows = await listAllTags();
@@ -302,9 +373,11 @@ export async function listAllCategories(): Promise<Category[]> {
   return db.select().from(categories).orderBy(asc(categories.name));
 }
 
+type Neighbor = Pick<Post, "slug" | "title">;
+
 export async function getPublishedNeighbors(
   currentPostId: string
-): Promise<{ previous: Post | null; next: Post | null }> {
+): Promise<{ previous: Neighbor | null; next: Neighbor | null }> {
   const now = new Date();
   const [rank, publishedEpoch, updatedEpoch, id] = publicPostCursorKey(posts);
   const [current] = await db.select({
@@ -322,7 +395,7 @@ export async function getPublishedNeighbors(
   const neighbor = (previous: boolean) => {
     const order = previous ? desc : asc;
     return db
-      .select()
+      .select(batchEnabled() ? { title: posts.title, slug: posts.slug } : getTableColumns(posts))
       .from(posts)
       .where(and(publishedPostFilter(now), previous ? sql`${key} < ${cursor}` : sql`${key} > ${cursor}`))
       .orderBy(order(rank), order(publishedEpoch), order(updatedEpoch), order(id))
@@ -333,15 +406,20 @@ export async function getPublishedNeighbors(
   return { previous: previous ?? null, next: next ?? null };
 }
 
-export async function listPublishedPostsForFeed(limit = 50): Promise<PublicPostBundle[]> {
-  const rows = await db
-    .select()
-    .from(posts)
-    .where(publishedPostFilter())
-    .orderBy(...getPublicPostOrderBy())
-    .limit(limit);
+export type FullFeedBundle = CardBundle & { post: CardPost & Pick<Post, "contentMarkdown"> };
 
-  return Promise.all(rows.map((post) => hydratePostBundle(post)));
+export function listPublishedPostsForFeed(limit: number, format: "index"): Promise<CardBundle[]>;
+export function listPublishedPostsForFeed(limit?: number, format?: "full"): Promise<FullFeedBundle[]>;
+export async function listPublishedPostsForFeed(limit = 50, format: "index" | "full" = "full"): Promise<CardBundle[]> {
+  if (process.env.READER_FEEDS !== "true") {
+    const rows = await db.select().from(posts).where(publishedPostFilter())
+      .orderBy(...getPublicPostOrderBy()).limit(limit);
+    return Promise.all(rows.map(hydratePostBundle));
+  }
+  const fields = format === "full" ? { ...cardColumns, contentMarkdown: posts.contentMarkdown } : cardColumns;
+  const rows = await db.select(fields).from(posts).where(publishedPostFilter())
+    .orderBy(...getPublicPostOrderBy()).limit(limit);
+  return loadBatches(rows, false);
 }
 
 export async function listPublishedSlugs(): Promise<Array<{ slug: string; updatedAt: Date }>> {
@@ -363,7 +441,7 @@ export async function listPublishedPostsWithPublicOrder(): Promise<Post[]> {
 export async function listRelatedPublishedPostBundles(
   bundle: PublicPostBundle,
   limit = 3
-): Promise<PublicPostBundle[]> {
+): Promise<CardBundle[]> {
   const currentCategorySlug = bundle.category?.slug ?? null;
   const currentTagSlugs = new Set(bundle.tags.map((tag) => tag.slug));
   const [tagRows, categoryRows] = await Promise.all([listAllTags(), listAllCategories()]);
@@ -413,12 +491,12 @@ export async function listRelatedPublishedPostBundles(
     .map(({ candidate }) => candidate.id);
   if (selectedIds.length === 0) return [];
 
-  const selected = await db.select().from(posts)
+  const selected = await db.select(listingColumns()).from(posts)
     .where(and(publishedPostFilter(), inArray(posts.id, selectedIds)));
   const selectedById = new Map(selected.map((post) => [post.id, post]));
-  return Promise.all(selectedIds.flatMap((id) => {
+  return hydrateCards(selectedIds.flatMap((id) => {
     const post = selectedById.get(id);
-    return post ? [hydratePostBundle(post)] : [];
+    return post ? [post] : [];
   }));
 }
 

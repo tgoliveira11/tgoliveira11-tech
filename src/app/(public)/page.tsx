@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { PublicEmptyState } from "@/components/public/public-empty-state";
 import Link from "next/link";
 import { FeaturedInsightsSection } from "@/components/public/featured-insights-section";
@@ -23,11 +24,16 @@ export async function generateMetadata() {
 
 export default async function HomePage() {
   const { config, featuredInsights, recent } = await getHomePagePosts();
+  // Only the local professional destination is eligible for a full client prefetch.
+  const request = process.env.READER_LINK_PREFETCH === "off" && process.env.READER_PUBLIC_SETTINGS &&
+    process.env.READER_LAZY_ADMIN === "true" ? await headers() : null;
+  const preloadExperience = !!request && !request.has("cookie") && !request.has("authorization") &&
+    !request.has("next-action");
   const hasPublishedPosts = featuredInsights.length > 0 || recent.length > 0;
   return (
     <PublicLayout config={config}>
       <div className="editorial-home space-y-14">
-        <HomeHero />
+        <HomeHero preloadExperience={preloadExperience} />
         <ExperienceSummary />
         <SelectedCases />
         <FeaturedOpenSource />

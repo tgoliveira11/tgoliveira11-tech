@@ -54,3 +54,6 @@ next-env.d.ts
 /thiago-goulart-de-oliveira-resume.pdf
 /public/files/Thiago_Goulart_Resume_*.pdf
 /public/files/thiago-goulart-de-oliveira-resume.pdf
+
+# Local, non-public reader pilot measurements
+.pilot-results/
