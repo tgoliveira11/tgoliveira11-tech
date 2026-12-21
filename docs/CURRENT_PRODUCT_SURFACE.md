@@ -80,6 +80,8 @@ Guest-page redirects for authenticated users are configured in `src/lib/env/secu
 
 ## Admin workspace
 
+Admin links use the PostForge v0.3.7 navigation policy. Visible links and hover do not prefetch private pages. Click navigation, authentication and private cache rules are unchanged.
+
 Requires secure-auth session + (`ADMIN_EMAIL` match **or** `users.role = admin`).
 
 | Route | Status | Notes |

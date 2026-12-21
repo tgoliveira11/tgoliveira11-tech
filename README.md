@@ -85,7 +85,7 @@ These strategic articles are published on the public site:
 
 | Area | Implementation |
 |---|---|
-| Application framework | Next.js 16.4.5 App Router with React 19.2.4 |
+| Application framework | Next.js 16.5.3 App Router with React 19.2.4 |
 | Language | TypeScript 5.9.3 |
 | Package manager | npm with `package-lock.json`; CI installs with `npm ci` |
 | Content model | PostgreSQL with Drizzle ORM; DB-backed posts, revisions, categories, tags, assets, redirects, analytics, and blog settings |
