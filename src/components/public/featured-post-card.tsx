@@ -3,10 +3,10 @@ import { PostImage } from "@/components/public/post-image";
 import { PostMeta } from "@/components/public/post-meta";
 import { getPostImageAltText } from "@/modules/public/editorial-taxonomy";
 import { getFeaturedPostLabel, limitTagsForDisplay } from "@/modules/public/public-display";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { CardBundle } from "@/modules/public/batch-reader";
 import { publicPostPath } from "@/modules/posts/slug";
 
-export function FeaturedPostCard({ bundle, label }: { bundle: PublicPostBundle; label?: string }) {
+export function FeaturedPostCard({ bundle, label }: { bundle: CardBundle; label?: string }) {
   const { post, category, tags, coverAsset } = bundle;
   const displayLabel = label ?? getFeaturedPostLabel(bundle);
   const { visible: visibleTags, hiddenCount } = limitTagsForDisplay(tags);

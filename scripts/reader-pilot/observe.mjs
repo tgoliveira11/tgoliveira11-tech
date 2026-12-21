@@ -24,6 +24,7 @@ function route(url) {
   return "/legacy-or-other";
 }
 function operation(statement) {
+  if (statement.includes("pg_catalog.pg_type")) return "driver:types";
   const kind = /^\s*(insert|update|delete|select)\b/i.exec(statement)?.[1]?.toLowerCase() ?? "other";
   const table = /\b(?:from|into|update)\s+"?([a-z_]+)\b/i.exec(statement)?.[1];
   const scope = ["posts","post_tags","tags","categories","assets","blog_settings","redirects",

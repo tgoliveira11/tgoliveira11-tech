@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const [config, posts, tags, categories] = await Promise.all([
     getBlogConfig(),
-    listPublishedPostsForFeed(1000),
+    listPublishedPostsForFeed(1000, "index"),
     listPublicTags(),
     listPublicCategories(),
   ]);

@@ -1,6 +1,6 @@
 import { normalizePublicSiteOrigin } from "./site-origin";
 import type { BlogConfig } from "./blog-config";
-import type { PublicPostBundle } from "./public-posts.repository";
+import type { CardBundle } from "./batch-reader";
 import { getPublicSiteDescription, getPublicSiteTitle } from "./public-site-config";
 import { publicPostPath } from "@/modules/posts/slug";
 
@@ -13,7 +13,7 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export function buildRssXml(config: BlogConfig, bundles: PublicPostBundle[]): string {
+export function buildRssXml(config: BlogConfig, bundles: CardBundle[]): string {
   const baseUrl = normalizePublicSiteOrigin(config.baseUrl);
   const siteTitle = getPublicSiteTitle(config);
   const siteDescription = getPublicSiteDescription(config);

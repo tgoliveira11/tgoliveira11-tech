@@ -9,6 +9,7 @@ import { invalidateReaderCache } from "../../src/modules/public/reader-cache.ts"
 assert.equal(new URL(process.env.DATABASE_URL).pathname, "/reader_pilot");
 const sql = postgres(process.env.DATABASE_URL, { max: 1 });
 const batch = process.env.READER_BATCH === "true";
+const feeds = process.env.READER_FEEDS === "true";
 const hash = x => createHash("sha256").update(JSON.stringify(x)).digest("hex");
 const run = async (name, size, work) => {
   invalidateReaderCache();
@@ -25,9 +26,14 @@ const run = async (name, size, work) => {
   const digest = hash(items.map(({post, category, tags, coverAsset}) =>
     [post.slug, post.excerpt, post.title, post.publishedAt, category.slug, tags.map(t => t.slug),
       name === "full" ? post.contentMarkdown : name === "rss" ? null : coverAsset.publicUrl]));
-  console.log(JSON.stringify({ name, size, batch, digest, ...metrics }));
+  console.log(JSON.stringify({ name, size, batch, feeds, digest, ...metrics }));
   assert.ok(metrics.queries >= 1);
-  if (batch) assert.ok(metrics.queries <= 4 + Number(name === "search"));
+  const feed = ["rss", "full"].includes(name);
+  if (feed ? feeds : batch) {
+    assert.equal(metrics.queries, feed ? 3 : 4 + Number(name === "search"));
+    if (name !== "full") assert.ok(!("contentMarkdown" in items[0].post));
+    assert.ok(!("contentHtmlCache" in items[0].post));
+  }
 };
 try {
   const [count] = await sql`select count(*)::int n from posts`;
@@ -46,7 +52,7 @@ try {
       await tx`update posts set cover_asset_id=a.id from assets a where a.post_id=posts.id`;
     });
   } else assert.equal(count.n,200);
-  await repo.countPublishedPosts();
+  await Promise.all(Array.from({length:5}, () => repo.countPublishedPosts()));
   for (const n of [1, 10, 50, 200]) {
     await run("cards", n, () => repo.listPublishedPostBundles({limit:n}));
     await run("search", n, () => repo.searchPublishedPostBundles("observability", {page:1,pageSize:n}));

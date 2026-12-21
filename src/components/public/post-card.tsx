@@ -3,7 +3,7 @@ import { PostImage } from "@/components/public/post-image";
 import { PostMeta } from "@/components/public/post-meta";
 import { getPostImageAltText } from "@/modules/public/editorial-taxonomy";
 import { DEFAULT_VISIBLE_TAGS, limitTagsForDisplay } from "@/modules/public/public-display";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { CardBundle } from "@/modules/public/batch-reader";
 import { publicPostPath } from "@/modules/posts/slug";
 
 export function PostCard({
@@ -16,7 +16,7 @@ export function PostCard({
   analyticsEvent = "article_card_click",
   analyticsComponent = "post_card",
 }: {
-  bundle: PublicPostBundle;
+  bundle: CardBundle;
   priority?: boolean;
   variant?: "default" | "compact";
   listingContext?: string;

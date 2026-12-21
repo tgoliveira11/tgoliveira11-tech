@@ -12,7 +12,7 @@ export async function GET() {
     return new NextResponse("RSS feed disabled", { status: 404 });
   }
 
-  const bundles = await listPublishedPostsForFeed(50);
+  const bundles = await listPublishedPostsForFeed(50, "index");
   const xml = buildRssXml(config, bundles);
 
   return new NextResponse(xml, {

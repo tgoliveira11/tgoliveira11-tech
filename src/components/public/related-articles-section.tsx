@@ -1,8 +1,8 @@
 import { PostList } from "@/components/public/post-list";
 import { PublicSectionHeading } from "@/components/public/public-section-heading";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { CardBundle } from "@/modules/public/batch-reader";
 
-export function RelatedArticlesSection({ posts }: { posts: PublicPostBundle[] }) {
+export function RelatedArticlesSection({ posts }: { posts: CardBundle[] }) {
   if (posts.length === 0) {
     return null;
   }

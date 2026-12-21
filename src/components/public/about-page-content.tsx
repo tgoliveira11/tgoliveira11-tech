@@ -1,6 +1,6 @@
 import { PUBLIC_AUTHOR_PROFILE } from "@/modules/public/author-profile";
 import { ABOUT_PAGE_CONTENT } from "@/modules/public/about-content";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { CardBundle } from "@/modules/public/batch-reader";
 import { AboutCtaLinks } from "./about-cta-links";
 import { AboutProfileImage } from "./about-profile-image";
 import { PostList } from "./post-list";
@@ -8,7 +8,7 @@ import { PostList } from "./post-list";
 export function AboutPageContent({
   selectedInsights = [],
 }: {
-  selectedInsights?: PublicPostBundle[];
+  selectedInsights?: CardBundle[];
 }) {
   const {
     hero,

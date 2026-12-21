@@ -1,4 +1,4 @@
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { CardBundle } from "@/modules/public/batch-reader";
 import { PublicEmptyState } from "./public-empty-state";
 import { PostCard } from "./post-card";
 
@@ -13,7 +13,7 @@ export function PostList({
   analyticsEvent,
   analyticsComponent,
 }: {
-  posts: PublicPostBundle[];
+  posts: CardBundle[];
   emptyMessage?: string;
   layout?: "stack" | "grid";
   variant?: "default" | "compact";

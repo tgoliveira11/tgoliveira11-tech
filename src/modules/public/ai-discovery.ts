@@ -1,3 +1,4 @@
+import type { FullFeedBundle } from "./public-posts.repository";
 import { CASES } from "./case-studies";
 import { groupPath, projectGroups, PUBLIC_PROJECT_GROUPS, MCP_SERVERS, OPEN_SOURCE_PROJECTS, registryUrl } from "./open-source-portfolio";
 import { normalizePublicSiteOrigin } from "./site-origin";
@@ -6,16 +7,16 @@ import type { BlogConfig } from "./blog-config";
 import { ABOUT_PAGE_CONTENT, ABOUT_PAGE_PATH } from "./about-content";
 import { PUBLIC_AUTHOR_PROFILE } from "./author-profile";
 import { PROFESSIONAL_HEADLINE } from "./editorial-taxonomy";
-import type { PublicPostBundle } from "./public-posts.repository";
+import type { CardBundle } from "./batch-reader";
 import { getPublicSiteDescription, getPublicSiteTitle } from "./public-site-config";
 import { publicPostPath } from "@/modules/posts/slug";
 
 export const LLMS_TXT_PATH = "/llms.txt" as const;
 export const LLMS_FULL_TXT_PATH = "/llms-full.txt" as const;
 
-export type AiDiscoverySource = {
+export type AiDiscoverySource<T extends CardBundle = FullFeedBundle> = {
   config: BlogConfig;
-  posts: PublicPostBundle[];
+  posts: T[];
   tags: Array<{ name: string; slug: string; postCount?: number }>;
   categories: Array<{ name: string; slug: string; description?: string | null; postCount?: number }>;
 };
@@ -36,11 +37,11 @@ function formatDate(value: Date | null | undefined): string {
   return value ? value.toISOString().slice(0, 10) : "unpublished";
 }
 
-function formatTags(tags: PublicPostBundle["tags"]): string {
+function formatTags(tags: CardBundle["tags"]): string {
   return tags.length > 0 ? tags.map((tag) => tag.name).join(", ") : "none";
 }
 
-function articleUrl(config: BlogConfig, bundle: PublicPostBundle): string {
+function articleUrl(config: BlogConfig, bundle: CardBundle): string {
   return absoluteUrl(config, publicPostPath(bundle.post.slug));
 }
 
@@ -72,7 +73,7 @@ function renderMcpServers(config: BlogConfig): string {
   }).join("\n");
 }
 
-function renderArticleIndex(config: BlogConfig, posts: PublicPostBundle[]): string {
+function renderArticleIndex(config: BlogConfig, posts: CardBundle[]): string {
   if (posts.length === 0) {
     return "- No published articles yet.";
   }
@@ -105,7 +106,7 @@ function renderTaxonomy(
     .join("\n");
 }
 
-export function buildLlmsTxt(source: AiDiscoverySource): string {
+export function buildLlmsTxt(source: AiDiscoverySource<CardBundle>): string {
   const siteTitle = getPublicSiteTitle(source.config);
   const siteDescription = getPublicSiteDescription(source.config);
 

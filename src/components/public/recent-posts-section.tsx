@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { CardBundle } from "@/modules/public/batch-reader";
 import { publicPostPath } from "@/modules/posts/slug";
 
-export function RecentPostsSection({ posts }: { posts: PublicPostBundle[] }) {
+export function RecentPostsSection({ posts }: { posts: CardBundle[] }) {
   return (
     <section id="recent-posts" aria-labelledby="recent-posts-heading" className="scroll-mt-24">
       <div className="editorial-section-heading">
