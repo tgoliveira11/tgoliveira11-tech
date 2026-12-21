@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Group footer links by profile, work and contact options. Keep topic links and individual project guides in their collections.
 - Hide the competency filters and result count on the six-item Case Studies index.
 - Separate mobile header actions from navigation and lead Open Source with platforms and libraries. Keep MCP servers first in the Projects overview.
 

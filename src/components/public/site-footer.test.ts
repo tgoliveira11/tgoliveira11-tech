@@ -14,7 +14,7 @@ describe("site footer links", () => {
     expect(source).toContain('rel="noopener noreferrer"');
   });
 
-  it("prioritizes professional links before editorial navigation", () => {
+  it("keeps social profiles before RSS and excludes category shortcuts", () => {
     const footerSource = readFileSync(
       resolve(process.cwd(), "src/components/public/site-footer.tsx"),
       "utf8"
@@ -27,7 +27,7 @@ describe("site footer links", () => {
     const linkedInIndex = footerSource.indexOf("LinkedIn");
     const githubIndex = footerSource.indexOf("GitHub");
     const rssIndex = footerSource.indexOf("RSS");
-    const aiEngineeringIndex = footerSource.indexOf("AI Engineering");
+
 
     expect(footerSource).not.toContain("download=");
     expect(footerSource).not.toContain("data-analytics-file");
@@ -40,6 +40,6 @@ describe("site footer links", () => {
     expect(linkedInIndex).toBeGreaterThan(-1);
     expect(githubIndex).toBeGreaterThan(linkedInIndex);
     expect(rssIndex).toBeGreaterThan(githubIndex);
-    expect(aiEngineeringIndex).toBeGreaterThan(rssIndex);
+    expect(footerSource).not.toContain("/categories/");
   });
 });

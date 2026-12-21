@@ -107,7 +107,7 @@ async function main() {
   for (const repository of ["outpost", "postforge", "zerocost-mcp"]) {
     assert(registryProjects.has("tgoliveira11/" + repository), repository);
   }
-  assert.deepEqual([...guideSources].sort(), ["open_source", "site_footer"]);
+  assert.deepEqual([...guideSources].sort(), ["open_source"]);
   assert.deepEqual([...sections].sort(), Array.from({ length: 7 }, (_, i) => "section-" + (i + 1)));
   assert.deepEqual([...tested].sort(), [
     "about_cta_click", "about_selected_work_click", "about_work_cta_click",

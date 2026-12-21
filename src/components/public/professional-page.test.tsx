@@ -25,6 +25,16 @@ const config: BlogConfig = {
 };
 
 describe("professional pages server html", () => {
+  it("groups the footer into three short lists with unique destinations", () => {
+    const $ = load(renderToStaticMarkup(<SiteFooter config={config} />));
+    expect($("footer nav h2").toArray().map(el => $(el).text())).toEqual(["Profile", "Work", "Connect"]);
+    expect($("footer nav a").toArray().map(el => $(el).text())).toEqual([
+      "About", "Resume", "For Recruiters", "Case Studies", "Projects", "Insights",
+      "Contact", "LinkedIn", "GitHub", "RSS",
+    ]);
+    expect(new Set($("footer a").toArray().map(el => el.attribs.href)).size).toBe(11);
+  });
+
   it("gives every open source card a distinct local image with alternative text", () => {
     const $ = load(renderToStaticMarkup(<ProfessionalPageBody page="openSource" baseUrl="https://example.com" />));
     const cards = $("section > ul > li").has("h3");
