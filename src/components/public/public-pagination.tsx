@@ -33,7 +33,7 @@ export function PublicPagination({
       className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[var(--border)] pt-8 sm:flex-row"
     >
       {page > 1 ? (
-        <Link href={buildHref(page - 1)} className={linkClass} aria-label="Go to previous page">
+        <Link prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={buildHref(page - 1)} className={linkClass} aria-label="Go to previous page">
           ← Previous
         </Link>
       ) : (
@@ -54,7 +54,7 @@ export function PublicPagination({
                   {pageNumber}
                 </span>
               ) : (
-                <Link
+                <Link prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined}
                   key={pageNumber}
                   href={buildHref(pageNumber)}
                   className={pageLinkClass}
@@ -69,7 +69,7 @@ export function PublicPagination({
       </div>
 
       {page < totalPages ? (
-        <Link href={buildHref(page + 1)} className={linkClass} aria-label="Go to next page">
+        <Link prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={buildHref(page + 1)} className={linkClass} aria-label="Go to next page">
           Next →
         </Link>
       ) : (

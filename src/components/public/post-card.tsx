@@ -38,7 +38,7 @@ export function PostCard({
     >
       {coverAsset ? (
         <Link
-          href={postHref}
+          prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
           className={`relative block overflow-hidden bg-[var(--surface-subtle)] ${
             isCompact ? "aspect-[16/9]" : "mb-4 aspect-[16/9] rounded-lg"
           }`}
@@ -87,7 +87,7 @@ export function PostCard({
           }`}
         >
           <Link
-            href={postHref}
+            prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
             className="hover:text-[var(--primary)]"
             data-analytics-event={analyticsEvent}
             data-analytics-component={analyticsComponent}
@@ -140,7 +140,7 @@ export function PostCard({
 
         <div className={isCompact ? "mt-auto pt-2" : "mt-auto pt-4"}>
           <Link
-            href={postHref}
+            prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
             className={`font-medium text-[var(--primary)] hover:underline ${
               isCompact ? "text-xs" : "text-sm"
             }`}

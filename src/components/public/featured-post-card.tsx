@@ -17,7 +17,7 @@ export function FeaturedPostCard({ bundle, label }: { bundle: CardBundle; label?
       <div className="grid lg:grid-cols-2">
         {coverAsset ? (
           <Link
-            href={postHref}
+            prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
             className="relative block aspect-[16/10] overflow-hidden bg-[var(--surface-subtle)] lg:aspect-auto lg:min-h-[20rem]"
             aria-label={`Read ${post.title}`}
             data-analytics-event="home_featured_insight_click"
@@ -52,7 +52,7 @@ export function FeaturedPostCard({ bundle, label }: { bundle: CardBundle; label?
 
           <h2 className="mt-4 break-words text-2xl font-semibold tracking-tight sm:text-4xl">
             <Link
-              href={postHref}
+              prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
               className="hover:text-[var(--primary)]"
               data-analytics-event="home_featured_insight_click"
               data-analytics-component="featured_insights"
@@ -98,7 +98,7 @@ export function FeaturedPostCard({ bundle, label }: { bundle: CardBundle; label?
 
           <div className="mt-6">
             <Link
-              href={postHref}
+              prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={postHref}
               className="inline-flex items-center gap-2 text-sm font-medium text-[var(--primary)] hover:underline"
               data-analytics-event="home_featured_insight_click"
               data-analytics-component="featured_insights"

@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 import { projectNavigation as projects } from "@/modules/public/open-source-portfolio";
 
-export function SiteNav({ children }: { children?: ReactNode }) {
+export function SiteNav({ children, onDemand }: { children?: ReactNode; onDemand?: boolean }) {
   const pathname = usePathname();
   const inProjects = projects.some(({ href }) => pathname === href || pathname.startsWith(href + "/"));
   const menu = useRef<HTMLDetailsElement>(null);
@@ -31,7 +31,7 @@ export function SiteNav({ children }: { children?: ReactNode }) {
   }, []);
 
   function link(href: string, label: string) {
-    return <Link href={href} aria-current={pathname === href ? "page" : href !== "/portfolio" && pathname.startsWith(href + "/") ? "location" : undefined}
+    return <Link prefetch={onDemand && href === "/blog" ? false : undefined} href={href} aria-current={pathname === href ? "page" : href !== "/portfolio" && pathname.startsWith(href + "/") ? "location" : undefined}
       data-analytics-event="professional_nav_click" data-analytics-component="site_nav"
       onClick={close}>{label}</Link>;
   }
@@ -56,7 +56,7 @@ export function SiteNav({ children }: { children?: ReactNode }) {
             </details>
           </li>
           <li>{link("/blog", "Insights")}</li>
-          <li><Link href="/search" aria-label="Search" onClick={close}>
+          <li><Link prefetch={onDemand ? false : undefined} href="/search" aria-label="Search" onClick={close}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <circle cx="10" cy="10" r="7" /><path d="M15 15L22 22" />
             </svg>

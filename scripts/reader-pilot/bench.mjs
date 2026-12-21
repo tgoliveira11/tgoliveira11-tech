@@ -30,7 +30,7 @@ const run = async (name, size, work) => {
   assert.ok(metrics.queries >= 1);
   const feed = ["rss", "full"].includes(name);
   if (feed ? feeds : batch) {
-    assert.equal(metrics.queries, feed ? 3 : 4);
+    assert.equal(metrics.queries, feed ? 3 : name === "search" ? (size <= 50 ? 1 : 4) : 4);
     if (name !== "full") assert.ok(!("contentMarkdown" in items[0].post));
     assert.ok(!("contentHtmlCache" in items[0].post));
   }
