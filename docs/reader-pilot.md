@@ -86,3 +86,20 @@ The synthetic 8 KiB Markdown and HTML values deliberately stress body projection
 | Remaining gates | Managed suspension and first access, field vitals, assistive technology with an actual screen reader, distributed edge eviction, writer concurrency, net cost and comparable 72-hour and seven-day follow-up require separate approval or infrastructure. |
 
 Use the production baseline only in private analysis. Match Vercel function counts and request dimensions with Neon CU-seconds, egress and compute operations on UTC boundaries. Count each start once. Test single-route candidates separately from ambiguous minutes and unrelated clients. Measure admin prefetch changes independently before attributing any savings to the reader. Compare warm and cold paths by device and include images, bots, prefetch and uncached requests. Retain a live path wherever visibility cannot be guaranteed.
+
+### Extended browser and outage checks
+
+The extended sequence tested 60 pairs per device. All 32 first-round screenshots and corresponding main accessibility snapshots matched their counterparts across 16 pairs. No horizontal overflow was detected. Values below are local p75 / p95 milliseconds.
+
+| Interaction | WebKit 390 baseline → pilot | Chromium 1280 baseline → pilot |
+| --- | --- | --- |
+| Home to experience, keyboard | 43.42 / 73.91 → 43.88 / 63.52 | 64.28 / 114.23 → 68.87 / 118.10 |
+| Search Enter to first article | 73.10 / 119.68 → 73.79 / 122.60 | 198.32 / 331.41 → 208.29 / 309.34 |
+| Open a tag | 66.00 / 116.79 → 61.11 / 120.24 | 188.14 / 330.05 → 211.31 / 346.96 |
+| Home LCP proxy | 92 / 177 → 85 / 134 | 200 / 280 → 204 / 256 |
+
+Desktop tag navigation crossed the 5% hold threshold (+5.1%). Keep speculative navigation at its original setting. Several mobile direct loads through font readiness also crossed it, including resume (99.57 → 118.09 ms p95) and search (112.60 → 124.70 ms). The extended run had much higher variance than short runs. Treat every crossing as a hold. The tests report no human INP sample. Chromium home CLS was zero. WebKit did not provide layout shift entries.
+
+Run node scripts/reader-pilot/outage.mjs with the candidate flags and an unused local port 3201 after building. A temporary relay disconnects only the test process. Six local routes including the professional pages and robots returned HTTP 200 while disconnected. Home, blog, article, full discovery and RSS returned 500 without the fixture article and recovered to 200 on reconnect. This is a deliberate availability cost. The pilot cannot serve mutable home content without a live database. No offline snapshot should be substituted without an authoritative withdrawal mechanism.
+
+Across 120 isolated browser sequences per side, sampled SQL fell from 17,489 to 9,505. Corresponding result bytes fell from 4,336,308 to 2,348,727 (45.8%). This broader mix missed the 50% target despite the stronger warm direct-read result. It includes prefetch and RSC. For each side, sum completed observer events with start timestamps inside that side's browser action intervals, excluding driver:types. Do not pool server measurements with body sizes or extrapolate this synthetic traffic mix to provider charges.
