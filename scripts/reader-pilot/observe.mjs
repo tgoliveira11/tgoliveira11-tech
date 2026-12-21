@@ -12,7 +12,7 @@ const contexts = new AsyncLocalStorage();
 const rate = Number(process.env.PILOT_SAMPLE_RATE ?? 1);
 const paths = new Set(["/", "/blog", "/about", "/experience", "/projects", "/recruiters",
   "/portfolio", "/resume", "/search", "/case-studies", "/tags", "/categories", "/admin",
-  "/api/mcp", "/api/auth/session", "/rss.xml", "/llms.txt", "/llms-full.txt", "/robots.txt",
+  "/api/analytics/post-view", "/api/analytics/event", "/api/mcp", "/api/auth/session", "/rss.xml", "/llms.txt", "/llms-full.txt", "/robots.txt",
   "/sitemap.xml", "/login", "/contact", "/skills", "/open-source"]);
 function route(url) {
   const path = url.split("?")[0];
@@ -24,6 +24,7 @@ function route(url) {
   return "/legacy-or-other";
 }
 function operation(statement) {
+  if (statement.includes("select revision, exists")) return "select:epoch";
   if (statement.includes("pg_catalog.pg_type")) return "driver:types";
   const kind = /^\s*(insert|update|delete|select)\b/i.exec(statement)?.[1]?.toLowerCase() ?? "other";
   const table = /\b(?:from|into|update)\s+"?([a-z_]+)\b/i.exec(statement)?.[1];
