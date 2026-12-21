@@ -196,7 +196,7 @@ CI, manual releases and PostForge synchronization use Node.js 26.x LTS for proje
 | Dev port | `3011` |
 | `AUTH_COOKIE_PREFIX` | `tgoliveira11-tech` |
 | Docker Postgres container | `tgoliveira11-tech-postgres` |
-| Footer priority links | LinkedIn, GitHub, RSS; no public email address or direct email action |
+| Footer priority links | Profile (About, Resume, For Recruiters), Work (Case Studies, Projects, Insights) and Connect (Contact, LinkedIn, GitHub, RSS). Keep the PostForge credit separate. No public email address or direct email action. |
 | Public appearance | Blue on ice in light mode and pale blue on navy in dark mode. Public styles remain scoped to the portfolio. Open Source cards use local screenshots or illustrations. |
 | Mobile navigation | Theme and recruiter controls share one row. The mobile hero pairs a compact portrait with the current role. The Projects menu highlights its active section. |
 | Privacy-sensitive public feeds | `/rss.xml`, `/llms.txt`, and `/llms-full.txt` use `no-store` so content removals do not remain in shared caches |

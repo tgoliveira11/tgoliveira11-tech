@@ -253,11 +253,10 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
     const linkUrl = origin + PUBLISHER_GUIDE;
     if (eventName === "publisher_guide_click") {
       const portfolio = component === "open_source" && ["/", "/open-source", "/portfolio", "/portfolio/category/mcp-servers"].includes(pathname);
-      const footer = component === "site_footer" && publicAnalyticsPath(pathname);
-      if (portfolio || footer) {
+      if (portfolio) {
         emitEvent(measurementId, eventName, {
           component, link_url: linkUrl, source: mcpSource,
-          ...(portfolio && { repository_id: "tgoliveira11/postforge", project_target: "mcp_guide" }),
+          repository_id: "tgoliveira11/postforge", project_target: "mcp_guide",
         });
       }
     } else if (component === "publisher_guide" && pathname === PUBLISHER_GUIDE) {

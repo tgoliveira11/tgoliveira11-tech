@@ -25,7 +25,7 @@ navigation only. They do not indicate tool usage, article submission or publicat
 |---|---|---|
 | `page_view` | Public route navigation | `page_location`, `page_path`, `page_referrer`, controlled `page_title` |
 | `publisher_guide_view` | Public Publisher guide navigation alongside the standard page view | Sanitized page context |
-| `publisher_guide_click` | Guide link in the homepage PostForge card, Publisher MCP card or public footer | `component` (`open_source` or `site_footer`), `link_url` |
+| `publisher_guide_click` | Guide link in the homepage PostForge card or Publisher MCP cards | `component` (`open_source`), `link_url` |
 | `publisher_section_click` | Guide table of contents link activation | `component` (`publisher_guide`), `section_id`, `link_url` |
 | `view_search_results` | Public search results visit with a nonblank query | Sanitized page context |
 | `about_page_visit` | `/about` route view | `page_location` |
