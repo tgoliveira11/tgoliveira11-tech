@@ -15,6 +15,13 @@ const article="/blog/"+data.cards[0].post.slug;
 const warm=await fetch("http://127.0.0.1:3199"+article);
 assert.equal(warm.status,200);
 await warm.text();
+const { absentRedirect } = await import("../../src/modules/redirects/redirect-index.ts");
+const { closeDb } = await import("../../src/db/get-db.ts");
+try {
+  assert.equal(await absentRedirect("/privacy"), true);
+} finally {
+  await closeDb();
+}
 let attempts=0;
 const trap=createServer(socket=>{ attempts++; socket.destroy(); });
 trap.listen(0,"127.0.0.1");
@@ -33,7 +40,7 @@ try {
     await wait(250);
   }
   assert.match(output,/Ready in/);
-  for (const probe of ["/.env","/.env.local","/.git/config","/wp-includes/js/json2.js"]) {
+  for (const probe of ["/privacy","/terms","/not-a-real-page","/.env","/.env.local","/.git/config","/wp-includes/js/json2.js"]) {
     const response=await fetch(origin+probe,{redirect:"manual"});
     assert.equal(response.status,404,probe);
     assert.equal(attempts,0,probe);

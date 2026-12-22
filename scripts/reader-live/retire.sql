@@ -10,6 +10,7 @@ BEGIN
     EXECUTE format('DROP TRIGGER catalog_guard ON public.%I',relation);
   END LOOP;
 END $$;
+DROP TRIGGER IF EXISTS catalog_guard ON public.redirects;
 DROP FUNCTION reader_pilot.require_fence();
 DROP TABLE reader_pilot.catalog;
 DROP SCHEMA reader_pilot;

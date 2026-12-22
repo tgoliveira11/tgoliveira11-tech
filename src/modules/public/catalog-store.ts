@@ -66,3 +66,25 @@ export async function replaceObject(target: Binding, body: string, expected?: st
   if (!matchesObjectUrl(result.url, target.url) || !result.etag) throw Error("Unexpected catalog target");
   return result.etag;
 }
+
+// Derived objects can never authorize a read without the matching primary
+// generation. Derive a distinct path and never create over an existing key.
+export function companion(target: Binding, name: "articles" | "redirects"): Binding {
+  if (target.file) return { ...target, file: target.file + "." + name };
+  const url = target.url.replace("/reader-catalog/", "/reader-" + name + "/");
+  if (url === target.url) throw Error("Unexpected catalog path");
+  return { ...target, url };
+}
+
+export async function saveCompanion(side: Binding, body: string, existing: boolean) {
+  if (Buffer.byteLength(body) > limit) throw Error("Projection exceeds budget");
+  if (existing || side.file) return replaceObject(side, body);
+  const { put } = await import("@vercel/blob");
+  const { privateCredentials } = await import("./settings-store");
+  const result = await put(new URL(side.url).pathname.slice(1), body, {
+    ...privateCredentials(), access: "private", addRandomSuffix: false, allowOverwrite: false,
+    abortSignal: AbortSignal.timeout(2500),
+  });
+  if (!matchesObjectUrl(result.url, side.url)) throw Error("Unexpected projection origin");
+  return result.etag;
+}

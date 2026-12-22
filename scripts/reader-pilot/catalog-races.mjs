@@ -1,3 +1,4 @@
+import { insertRedirect, deleteRedirectById } from "../../src/modules/redirects/redirects.repository.ts";
 // Run only after catalog-check on the synthetic fixture.
 import assert from "node:assert/strict";
 import { sql } from "drizzle-orm";
@@ -21,6 +22,15 @@ async function verify(path,expected,status=200) {
   }
 }
 try {
+  await verify("/absent-fixture",null,404);
+  const redirect=await insertRedirect({sourcePath:"/absent-fixture",targetPath:"/blog",statusCode:308});
+  for(const port of [3199,3200]) {
+    const response=await fetch("http://127.0.0.1:"+port+"/absent-fixture",{redirect:"manual"});
+    assert.equal(response.status,308);
+    assert.equal(new URL(response.headers.get("location"),response.url).pathname,"/blog");
+  }
+  assert.ok(await deleteRedirectById(redirect.id));
+  await verify("/absent-fixture",null,404);
   const old=await readObject(target);
   const edit=title=>catalogTransaction(tx=>tx.execute(sql`update posts set title=${title} where slug=${slug}`));
   await Promise.all([edit("Audit smoke A"),edit("Audit smoke B")]);

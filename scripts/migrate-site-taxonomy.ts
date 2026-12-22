@@ -1,3 +1,4 @@
+import { insertRedirect } from "@/modules/redirects/redirects.repository";
 import { and, eq } from "drizzle-orm";
 import { db, closeDb } from "@/db/get-db";
 import { categories } from "@/modules/categories/categories.schema";
@@ -38,7 +39,7 @@ async function ensureRedirect(sourcePath: string, targetPath: string) {
     return;
   }
 
-  await db.insert(redirects).values({
+  await insertRedirect({
     sourcePath,
     targetPath,
     statusCode: 308,

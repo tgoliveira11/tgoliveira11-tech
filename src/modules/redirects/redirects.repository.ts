@@ -1,10 +1,13 @@
+import { catalogWrite } from "@/modules/public/catalog-writer";
+import { guardedRedirects } from "./redirect-index";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db/get-db";
 import { redirects } from "./redirects.schema";
 import type { NewRedirect, Redirect } from "./redirects.types";
 
 export async function insertRedirect(values: NewRedirect): Promise<Redirect> {
-  const [row] = await db.insert(redirects).values(values).returning();
+  const write = (client: Pick<typeof db,"insert">) => client.insert(redirects).values(values).returning();
+  const [row] = await guardedRedirects() ? await catalogWrite(write) : await write(db);
   return row;
 }
 
@@ -22,9 +25,10 @@ export async function listRedirects(): Promise<Redirect[]> {
 }
 
 export async function deleteRedirectById(id: string): Promise<boolean> {
-  const result = await db
+  const write = (client: Pick<typeof db,"delete">) => client
     .delete(redirects)
     .where(eq(redirects.id, id))
     .returning({ id: redirects.id });
+  const result = await guardedRedirects() ? await catalogWrite(write) : await write(db);
   return result.length > 0;
 }

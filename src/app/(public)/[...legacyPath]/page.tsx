@@ -1,3 +1,4 @@
+import { absentRedirect } from "@/modules/redirects/redirect-index";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getLegacyPostRedirectPath } from "@/lib/legacy-post-redirect";
 import { normalizeUrlPath } from "@/lib/paths";
@@ -17,6 +18,7 @@ export default async function LegacyRedirectPage({ params }: PageProps) {
     permanentRedirect(staticRedirect);
   }
 
+  if (await absentRedirect(sourcePath)) notFound();
   const redirect = await redirectsRepo.findRedirectBySourcePath(sourcePath);
 
   if (!redirect) {

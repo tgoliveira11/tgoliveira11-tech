@@ -256,3 +256,5 @@ The [production operator](reader-sleep.md#production-operator) coordinates setti
 The guarded reader also serves article detail, neighbors, related links, discovery documents and empty-search suggestions. See [reader sleep](reader-sleep.md) for freshness, private storage and rollback. Legacy routing rejects environment file probes, repository metadata and WordPress internal paths before querying redirects.
 
 The post-view endpoint discards impressions from recognized crawler user agents with an empty 204 before accessing configuration, article records or analytics. This only affects view counting. It does not restrict indexing or grant privileges.
+
+Guarded legacy redirects use a private index of configured source hashes to avoid SQL on unknown paths. Actual destinations are resolved live. See [the reader runbook](reader-sleep.md) for installation and rollback.
