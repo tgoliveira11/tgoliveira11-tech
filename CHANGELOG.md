@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Coordinate redirect mutations with publication and skip live lookups for absent legacy paths.
+
 - Ignore declared crawler impressions before analytics lookups and writes.
 
 - Reuse guarded public projections for articles, discovery files and empty searches. Skip redirect SQL for environment file, repository and WordPress probes.

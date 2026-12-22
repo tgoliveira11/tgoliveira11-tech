@@ -6,7 +6,7 @@ import { assets } from "@/modules/assets/assets.schema";
 import { db } from "@/db/get-db";
 import { posts } from "@/modules/posts/posts.schema";
 import { publishedPostFilter } from "@/modules/posts/posts.repository";
-import { catalogBinding, readObject, replaceObject, limit } from "./catalog-store";
+import { catalogBinding, readObject, companion, saveCompanion, limit } from "./catalog-store";
 import { digest, encodeCatalog, parseSnapshot, readSnapshot } from "./catalog";
 
 type Snapshot = NonNullable<Awaited<ReturnType<typeof readSnapshot>>>;
@@ -44,9 +44,7 @@ export function decodeArticles(body: string, snapshot: Snapshot, namespace: stri
 async function load(snapshot: Snapshot) {
   const target = catalogBinding();
   if (!target) return;
-  const side = target.file ? {...target, file:target.file + ".articles"} :
-    {...target, url:target.url.replace("/reader-catalog/", "/reader-articles/")};
-  if (target.url && side.url === target.url) return;
+  const side = companion(target, "articles");
   const { namespace } = target;
   const existing = await readObject(side).catch(() => undefined);
   if (existing) {
@@ -74,15 +72,7 @@ async function load(snapshot: Snapshot) {
   const body = encodeCatalog(JSON.stringify({namespace,generation:snapshot.generation,payload,digest:digest(payload)}));
   const latest = parseSnapshot((await readObject(target)).body, namespace);
   if (latest?.generation !== snapshot.generation) return;
-  if (existing || side.file) await replaceObject(side, body);
-  else {
-    const { put } = await import("@vercel/blob");
-    const { privateCredentials } = await import("./settings-store");
-    await put(new URL(side.url).pathname.slice(1), body, {
-      ...privateCredentials(), access:"private", addRandomSuffix:false, allowOverwrite:false,
-      abortSignal:AbortSignal.timeout(2500),
-    });
-  }
+  await saveCompanion(side, body, Boolean(existing));
   return rows;
 }
 

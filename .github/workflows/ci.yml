@@ -76,6 +76,9 @@ jobs:
 
       - name: Check restricted reader grants and publication guards
         run: |
+          for script in guard-redirects unguard-redirects; do
+            docker cp "scripts/reader-live/$script.sql" "${{ job.services.postgres.id }}:/tmp/$script.sql"
+          done
           docker cp scripts/reader-live/install.sql "${{ job.services.postgres.id }}:/tmp/reader-install.sql"
           docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U smoke -d site_audit_smoke \
             < scripts/reader-live/check.sql

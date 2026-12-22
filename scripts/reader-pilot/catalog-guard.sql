@@ -16,7 +16,7 @@ BEGIN
 END $$;
 DO $$ DECLARE relation text;
 BEGIN
-  FOREACH relation IN ARRAY ARRAY['posts','post_tags','tags','categories','assets'] LOOP
+  FOREACH relation IN ARRAY ARRAY['posts','post_tags','tags','categories','assets','redirects'] LOOP
     EXECUTE format('CREATE TRIGGER catalog_guard BEFORE INSERT OR UPDATE OR DELETE OR TRUNCATE
       ON public.%I FOR EACH STATEMENT EXECUTE FUNCTION reader_pilot.require_fence()',relation);
     EXECUTE format('ALTER TABLE public.%I ENABLE ALWAYS TRIGGER catalog_guard',relation);

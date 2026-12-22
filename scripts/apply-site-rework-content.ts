@@ -1,3 +1,4 @@
+import { insertRedirect } from "@/modules/redirects/redirects.repository";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
@@ -248,7 +249,7 @@ async function ensureRedirect(sourcePath: string, targetPath: string): Promise<b
     return !existing;
   }
 
-  await db.insert(redirects).values({
+  await insertRedirect({
     sourcePath,
     targetPath,
     statusCode: 308,
