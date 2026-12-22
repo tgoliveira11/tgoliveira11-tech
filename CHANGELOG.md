@@ -7,21 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- Add restricted catalog publishing, compressed private reads and a reversible production migration.
-
-- Extend the guarded reader pilot to blog pagination and filters, gate production reads separately from writes and allow deferred profile navigation prefetch.
+## [0.4.6] - 2026-12-22
 
 ### Changed
 
+- Update the PostForge baseline to v0.4.0 while preserving the site-specific reader configuration.
+
+- Add restricted catalog publishing, compressed private reads and a reversible production migration.
+- Extend the guarded reader pilot to blog pagination and filters, gate production reads separately from writes and allow deferred profile navigation prefetch.
 - Validate reader suspension on isolated hosted infrastructure. Normalize private Blob host casing and obtain strong write validators from metadata.
-
 - Add a guarded catalog option for Home, taxonomy listings and their covers. Check withdrawal, concurrent writes and disconnected reads in CI.
-
 - Separate profile reads from live editorial queries. Add optional versioned public settings, request-scoped taxonomy reads, deferred secondary links and parallel search. See [reader sleep study](docs/reader-sleep.md).
 - Require a current publication reference for anonymous access to original images, including conditional requests.
-
-### Changed
-
 - Reduce speculative reads and search round trips with the production subset of the reader pilot. Verify native and enhanced navigation.
 
 ### Added
@@ -324,7 +321,7 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 - Local dev on port `3011`; Docker Postgres on host port `5434`.
 - Upstream sync from [tgoliveira11/postforge](https://github.com/tgoliveira11/postforge).
 
-[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.4.5...HEAD
+[Unreleased]: https://github.com/tgoliveira11/tgoliveira11-tech/compare/v0.4.6...HEAD
 [0.1.0]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.0
 [0.1.1]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.1
 [0.1.2]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.1.2
@@ -343,3 +340,4 @@ Zod to `4.6.7`. secure-auth is a local build of commit `140a68792a96a19ddf2a17f2
 [0.4.3]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.3
 [0.4.4]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.4
 [0.4.5]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.5
+[0.4.6]: https://github.com/tgoliveira11/tgoliveira11-tech/releases/tag/v0.4.6
