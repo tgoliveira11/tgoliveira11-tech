@@ -9,8 +9,8 @@ type PageProps = {
 
 export default async function LegacyRedirectPage({ params }: PageProps) {
   const { legacyPath } = await params;
-  // Repository metadata and WordPress internals never belong to the legacy blog.
-  if (legacyPath.some(segment => /^(\.git|wp-includes|wp-admin)$/i.test(segment))) notFound();
+  // Secrets, repository metadata and WordPress internals never belong to the legacy blog.
+  if (legacyPath.some(segment => /^(\.env(?:\..*)?|\.git|wp-includes|wp-admin)$/i.test(segment))) notFound();
   const sourcePath = normalizeUrlPath(`/${legacyPath.join("/")}`);
   const staticRedirect = getLegacyPostRedirectPath(sourcePath);
   if (staticRedirect) {

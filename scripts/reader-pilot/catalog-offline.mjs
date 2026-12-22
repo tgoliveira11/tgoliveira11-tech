@@ -33,6 +33,11 @@ try {
     await wait(250);
   }
   assert.match(output,/Ready in/);
+  for (const probe of ["/.env","/.env.local","/.git/config","/wp-includes/js/json2.js"]) {
+    const response=await fetch(origin+probe,{redirect:"manual"});
+    assert.equal(response.status,404,probe);
+    assert.equal(attempts,0,probe);
+  }
   const key=data.media[0].storageKey;
   for(const path of [article,"/llms.txt","/llms-full.txt","/sitemap.xml","/rss.xml","/search","/","/blog","/blog?page=2","/blog?tag=audit-smoke","/blog?category=ai-engineering","/tags","/categories","/tags/audit-smoke","/tags/audit-smoke?page=2",
     "/categories/ai-engineering","/categories/ai-engineering?page=2","/api/assets/"+key,
