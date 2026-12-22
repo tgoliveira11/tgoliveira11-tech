@@ -74,6 +74,12 @@ jobs:
           docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U smoke -d site_audit_smoke \
             < scripts/fixtures/professional-http-smoke.sql
 
+      - name: Check restricted reader grants and publication guards
+        run: |
+          docker cp scripts/reader-live/install.sql "${{ job.services.postgres.id }}:/tmp/reader-install.sql"
+          docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U smoke -d site_audit_smoke \
+            < scripts/reader-live/check.sql
+
       - name: Prepare isolated article MCP database
         env:
           DATABASE_URL: postgres://smoke:smoke@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/article_mcp_test

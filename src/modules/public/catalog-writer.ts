@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, gt, sql } from "drizzle-orm";
-import { db } from "@/db/get-db";
+import { db, publisherDb } from "@/db/get-db";
 import { assets } from "@/modules/assets/assets.schema";
 import { posts } from "@/modules/posts/posts.schema";
 import { catalogBinding, replaceObject } from "./catalog-store";
-import { catalogSchema, digest } from "./catalog";
+import { catalogSchema, digest, encodeCatalog } from "./catalog";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 async function lock(tx: Tx) {
@@ -45,7 +45,8 @@ export async function catalogTransaction<T>(write: (tx: Tx) => Promise<T>): Prom
   const binding = target.url || target.file;
   const generation = randomUUID();
   const header = { schema: 1, namespace: target.namespace, generation };
-  const { result, fence } = await db.transaction(async tx => {
+  const writer = publisherDb();
+  const { result, fence } = await writer.transaction(async tx => {
     await lock(tx);
     const [guard] = await tx.execute(sql`
       select count(*)::int as n from pg_trigger where tgname='catalog_guard' and tgenabled='A'
@@ -56,7 +57,10 @@ export async function catalogTransaction<T>(write: (tx: Tx) => Promise<T>): Prom
     const [current] = await tx.execute(sql`select binding from reader_pilot.catalog`);
     if (current ? current.binding !== binding : !target.file) throw Error("Catalog binding mismatch");
     const fence = await replaceObject(target, JSON.stringify({ ...header, state: "pending" }));
-    await tx.execute(sql`insert into reader_pilot.catalog(binding,generation,writer)
+    if (!target.file) {
+      await tx.execute(sql`update reader_pilot.catalog set generation=${generation},writer=pg_current_xact_id()
+        where binding=${binding}`);
+    } else await tx.execute(sql`insert into reader_pilot.catalog(binding,generation,writer)
       values (${binding},${generation},pg_current_xact_id()) on conflict(singleton)
       do update set generation=excluded.generation, writer=excluded.writer`);
     return { result: await write(tx), fence };
@@ -64,11 +68,12 @@ export async function catalogTransaction<T>(write: (tx: Tx) => Promise<T>): Prom
   // Failure after commit must leave readers on SQL, never retry the mutation.
   try {
     const payload = await generate();
-    if (payload) await db.transaction(async tx => {
+    if (payload) await writer.transaction(async tx => {
       await lock(tx);
       const [latest] = await tx.execute(sql`select generation from reader_pilot.catalog`);
       if (latest.generation === generation) {
-        await replaceObject(target, JSON.stringify({ ...header, state: "ready", payload, digest: digest(payload) }), fence);
+        const body = JSON.stringify({ ...header, state: "ready", payload, digest: digest(payload) });
+        await replaceObject(target, target.file ? body : encodeCatalog(body), fence);
       }
     });
   } catch {

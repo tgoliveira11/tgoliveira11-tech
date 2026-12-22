@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { digest, parseCatalog, projected } from "./catalog";
+import { encodeCatalog, digest, parseCatalog, projected } from "./catalog";
 import * as store from "./catalog-store";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
@@ -29,6 +29,10 @@ function enable() {
 
 it("requires an intact, bounded and eligible catalog from this environment", () => {
   expect(parseCatalog(wrap(data),namespace)).toEqual(data);
+  expect(parseCatalog(encodeCatalog(wrap(data)),namespace)).toEqual(data);
+  expect(parseCatalog(encodeCatalog(wrap(data)),randomUUID())).toBeUndefined();
+  expect(() => parseCatalog("gz1:invalid",namespace)).toThrow();
+  expect(() => encodeCatalog("x".repeat(store.limit+1))).toThrow();
   expect(parseCatalog(wrap(data),randomUUID())).toBeUndefined();
   expect(parseCatalog(wrap(data).replace("Test","Other"),namespace)).toBeUndefined();
   expect(parseCatalog(" ".repeat(store.limit+1),namespace)).toBeUndefined();
