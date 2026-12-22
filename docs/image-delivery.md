@@ -25,6 +25,12 @@ npx tsx scripts/warm-media.ts --origin https://example.org --offset 0 --limit 10
 
 Verify X-Media-Cache, ETag and Server-Timing on a published image. Repeat with If-None-Match, then remove the reference in staging and expect 404 with the same validator. Run the integration suite with ARTICLE_MCP_TEST_DATABASE_URL pointing to a migrated disposable loopback database ending in _test. Compare five cold and repeat mobile loads per route. Review [transfer and billing](media-report.md) after seven full days and mobile LCP and CLS after 28 days. Keep DNS and storage on Vercel pending evidence of significant additional savings.
 
+With the optional [catalog](reader-sleep.md#guarded-editorial-catalog), a current private revision can prove ownership and publication for a unique cover key. Recheck the revision before any 304. All other requests retain the SQL path.
+
+## Original access
+
+Originals under /api/assets also require a live published post and a current cover, social or rendered inline reference for anonymous access. An authorized administrator can still inspect drafts. Removing a reference takes effect even if the post remains published. Verify historical attachments against the rendered HTML or legacy Markdown references before rollout. Never turn a detached image into a public file to address a broken legacy reference.
+
 ## First listing cover
 
 The lead managed cover uses a high-priority preload with the same candidates and sizing as its picture. There is no fixed preload URL. The image waits for layout to avoid selecting a second resource against a temporary mobile viewport. Between 60 and 72 rem, where provisional desktop widths can fall, the browser selects the image directly at high priority after layout. Other cards stay lazy. Article headers and original URLs are unchanged.

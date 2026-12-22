@@ -7,7 +7,8 @@ const { chromium, webkit } = createRequire(import.meta.url)(process.env.PILOT_PL
 const rounds = Number(process.argv[2] ?? 3);
 const hash = x => createHash("sha256").update(x).digest("hex");
 for (const [device, engine, width] of [["mobile", webkit, 390], ["desktop", chromium, 1280]]) {
-  const startRound = device === "mobile" ? Number(process.env.PILOT_MOBILE_START ?? 0) : 0;
+  if (process.env.PILOT_DEVICE && process.env.PILOT_DEVICE !== device) continue;
+  const startRound = Number(process.env.PILOT_START ?? (device === "mobile" ? process.env.PILOT_MOBILE_START : 0) ?? 0);
   const launch = () => engine.launch(engine === chromium && process.env.PILOT_CHROME ?
     { executablePath: process.env.PILOT_CHROME } : {});
   let browser = await launch();

@@ -36,7 +36,7 @@ export async function getHomePagePosts() {
     return index < 0 ? preferredSlugs.length : index;
   };
   const ordered = [...bundles].sort((a, b) => rank(a.post.slug) - rank(b.post.slug));
-  return { config, featuredInsights: ordered.slice(0, selected.length), recent: ordered.slice(selected.length) };
+  return { config, featuredInsights: ordered.slice(0, selected.length), recent: ordered.slice(selected.length, selected.length + recentLimit) };
 }
 
 export async function getBlogListingPage(page: number) {

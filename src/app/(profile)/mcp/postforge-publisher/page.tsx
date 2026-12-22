@@ -5,14 +5,14 @@ import { PublicLayout } from "@/components/public/public-layout";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import { renderMarkdownToHtml } from "@/modules/markdown/markdown-renderer";
 import { protectExternalLinks } from "@/modules/public/external-links";
-import { getBlogConfig } from "@/modules/public/blog-config";
+import { getProfileConfig } from "@/modules/public/profile-config";
 import { buildPublicPageMetadata } from "@/modules/public/seo";
 
 const title = "PostForge Publisher";
 const canonicalPath = "/mcp/postforge-publisher";
 
 export async function generateMetadata() {
-  return buildPublicPageMetadata(await getBlogConfig(), {
+  return buildPublicPageMetadata(await getProfileConfig(), {
     title: title + " MCP documentation",
     description: "Connect an MCP client to PostForge, configure API key scopes, draft Markdown articles and request immediate or scheduled publication.",
     canonicalPath,
@@ -34,7 +34,7 @@ async function readGuide(baseUrl: string) {
 }
 
 export default async function PublisherGuide() {
-  const config = await getBlogConfig();
+  const config = await getProfileConfig();
   const guide = await readGuide(config.baseUrl);
   return (
     <PublicLayout config={config}>

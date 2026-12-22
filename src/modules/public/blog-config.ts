@@ -40,7 +40,13 @@ const deploymentSettings = z.object({
 }).strict();
 
 async function loadSettings(): Promise<Map<string, string>> {
-  const raw = readEnv("READER_PUBLIC_SETTINGS");
+  const namespace = readEnv("READER_SETTINGS_NAMESPACE");
+  if (namespace && readEnv("READER_EDITORIAL_SETTINGS") === "true") {
+    const { readSharedSettings } = await import("./settings-revision");
+    const fields = await readSharedSettings(namespace);
+    if (fields) return fields;
+  }
+  const raw = !namespace && readEnv("READER_PUBLIC_SETTINGS");
   if (raw) {
     const parsed = deploymentSettings.parse(JSON.parse(raw));
     return new Map(Object.entries(parsed));
@@ -50,7 +56,10 @@ async function loadSettings(): Promise<Map<string, string>> {
 }
 
 export const getBlogConfig = cache(async (): Promise<BlogConfig> => {
-  const map = await loadSettings();
+  return resolveBlogConfig(await loadSettings());
+});
+
+export function resolveBlogConfig(map: Map<string, string>): BlogConfig {
   const configuredUrl = [map.get("baseUrl"), readEnv("APP_BASE_URL"), readEnv("NEXTAUTH_URL")]
     .find((value) => value && parsePublicHttpUrl(value));
 
@@ -63,7 +72,7 @@ export const getBlogConfig = cache(async (): Promise<BlogConfig> => {
     analyticsEnabled: map.get("analyticsEnabled") !== "false",
     defaultSeoImage: map.get("defaultSeoImage") ?? null,
   };
-});
+}
 
 export async function getBlogSetting(key: string): Promise<string | undefined> {
   const [row] = await db.select().from(blogSettings).where(eq(blogSettings.key, key)).limit(1);

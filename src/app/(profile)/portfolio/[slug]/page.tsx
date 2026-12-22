@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicLayout } from "@/components/public/public-layout";
 import { Preview, ProjectLinks, ProjectNav } from "@/components/public/open-source-project";
-import { getBlogConfig } from "@/modules/public/blog-config";
+import { getProfileConfig } from "@/modules/public/profile-config";
 import { buildPublicPageMetadata } from "@/modules/public/seo";
 import { OPEN_SOURCE_PROJECTS } from "@/modules/public/open-source-portfolio";
 import { solution } from "@/modules/public/solution-notes";
@@ -16,7 +16,7 @@ function findProject(slug: string) {
 
 export async function generateMetadata({ params }: Props) {
   const project = findProject((await params).slug);
-  return buildPublicPageMetadata(await getBlogConfig(), {
+  return buildPublicPageMetadata(await getProfileConfig(), {
     title: project.name, description: project.description, canonicalPath: `/portfolio/${project.id}`,
   });
 }
@@ -25,7 +25,7 @@ export default async function TechnicalDetails({ params }: Props) {
   const project = findProject((await params).slug);
   const info = solution(project);
   return (
-    <PublicLayout config={await getBlogConfig()}>
+    <PublicLayout config={await getProfileConfig()}>
       <article className="mx-auto max-w-4xl [overflow-wrap:anywhere] space-y-8">
         <nav aria-label="Breadcrumb"><Link href="/portfolio" className="editorial-text-link">Projects</Link> / <Link href={groupPath(project.group)} className="editorial-text-link">{PUBLIC_PROJECT_GROUPS[project.group]}</Link> / {project.name}</nav>
         <header className="space-y-4">

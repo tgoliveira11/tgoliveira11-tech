@@ -51,7 +51,10 @@ afterEach(() => {
 
 describe("Google Analytics public wiring", () => {
   it("loads GA only from the public route group layout", () => {
-    const publicLayout = readSource("src/app/(public)/layout.tsx");
+    for (const group of ["(public)", "(profile)"]) {
+      expect(readSource(`src/app/${group}/layout.tsx`)).toContain("PublicPageFrame");
+    }
+    const publicLayout = readSource("src/components/public/public-page-frame.tsx");
     const rootLayout = readSource("src/app/layout.tsx");
 
     expect(GOOGLE_ANALYTICS_MEASUREMENT_ID).toBe("G-XJ5W80DYKL");

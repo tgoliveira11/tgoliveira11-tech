@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 import { projectNavigation as projects } from "@/modules/public/open-source-portfolio";
 
-export function SiteNav({ children, onDemand }: { children?: ReactNode; onDemand?: boolean }) {
+export function SiteNav({ children, onDemand, deferProfile }: { children?: ReactNode; onDemand?: boolean; deferProfile?: boolean }) {
   const pathname = usePathname();
   const inProjects = projects.some(({ href }) => pathname === href || pathname.startsWith(href + "/"));
   const menu = useRef<HTMLDetailsElement>(null);
@@ -31,7 +31,7 @@ export function SiteNav({ children, onDemand }: { children?: ReactNode; onDemand
   }, []);
 
   function link(href: string, label: string) {
-    return <Link prefetch={onDemand && href === "/blog" ? false : undefined} href={href} aria-current={pathname === href ? "page" : href !== "/portfolio" && pathname.startsWith(href + "/") ? "location" : undefined}
+    return <Link prefetch={(href === "/blog" ? onDemand : deferProfile) ? false : undefined} href={href} aria-current={pathname === href ? "page" : href !== "/portfolio" && pathname.startsWith(href + "/") ? "location" : undefined}
       data-analytics-event="professional_nav_click" data-analytics-component="site_nav"
       onClick={close}>{label}</Link>;
   }
@@ -65,7 +65,7 @@ export function SiteNav({ children, onDemand }: { children?: ReactNode; onDemand
       </nav>
       <div className="editorial-header-actions">
         {children}
-        <Link href="/recruiters" className="editorial-nav-cta"
+        <Link prefetch={deferProfile ? false : undefined} href="/recruiters" className="editorial-nav-cta"
           aria-current={pathname === "/recruiters" ? "page" : undefined} onClick={close}
           data-analytics-event="recruiter_cta_click" data-analytics-component="site_nav">
           For Recruiters

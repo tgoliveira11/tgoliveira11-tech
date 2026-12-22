@@ -54,6 +54,9 @@ jobs:
       - name: Test Vercel build-skip rules
         run: node --test scripts/vercel-ignore-build.test.mjs
 
+      - name: Check reader window accounting
+        run: node --test scripts/reader-pilot/windows.test.mjs scripts/reader-pilot/suspension.test.mjs
+
       - name: Test PostForge release synchronization
         run: node --test scripts/postforge-sync.test.mjs
 
@@ -102,3 +105,32 @@ jobs:
 
       - name: npm audit (high+)
         run: npm run audit:security
+
+      - name: Verify catalog withdrawal and zero database connections
+        env:
+          READER_BATCH: "true"
+          READER_SETTINGS_STORE: fixture
+          READER_EDITORIAL_SETTINGS: "true"
+          READER_CATALOG: "true"
+          READER_CATALOG_READS: "true"
+          READER_PROFILE_PREFETCH: "off"
+          PUBLIC_POSTS_PAGE_SIZE: "2"
+        run: |
+          export READER_SETTINGS_NAMESPACE="$(node -p 'crypto.randomUUID()')"
+          for script in install settings-guard catalog-guard; do
+            docker exec -i "${{ job.services.postgres.id }}" psql -v ON_ERROR_STOP=1 -U smoke -d site_audit_smoke \
+              < "scripts/reader-pilot/$script.sql"
+          done
+          node --import tsx scripts/reader-pilot/settings-writer.mjs
+          node --import tsx scripts/reader-pilot/catalog-refresh.mjs
+          pids=()
+          trap 'kill "${pids[@]}" 2>/dev/null || true' EXIT
+          for port in 3199 3200; do
+            APP_BASE_URL="http://127.0.0.1:$port" NEXTAUTH_URL="http://127.0.0.1:$port" \
+              node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$port" &
+            pids+=("$!")
+            curl --retry 10 --retry-connrefused --retry-delay 1 -fsS "http://127.0.0.1:$port/favicon.ico" -o /dev/null
+          done
+          node --import tsx scripts/reader-pilot/catalog-check.mjs
+          node --import tsx scripts/reader-pilot/catalog-races.mjs
+          node --import tsx scripts/reader-pilot/catalog-offline.mjs

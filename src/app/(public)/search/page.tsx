@@ -40,10 +40,13 @@ export default async function SearchPage({
 }: PageProps) {
   const params = await searchParams;
   const query = normalizeSearchQuery(params.q);
-  const config = await getBlogConfig();
+  // Both reads are public and independent. Never persist the query or results.
+  const settings = getBlogConfig();
+  if (process.env.READER_PARALLEL_SEARCH !== "true") await settings;
   const searching = hasSearchQuery(query);
   const page = normalizePage(params.page);
-  const [results, recentPosts] = await Promise.all([
+  const [config, results, recentPosts] = await Promise.all([
+    settings,
     searching ? searchPublishedPostBundles(query, { page, pageSize: readPublicPostsPageSize() }) : null,
     searching ? Promise.resolve([]) : listPublishedPostBundles({ limit: 6 }),
   ]);
@@ -79,6 +82,7 @@ export default async function SearchPage({
                 description="Try a different keyword or browse the latest posts."
               >
                 <Link
+                  prefetch={process.env.READER_SECONDARY_PREFETCH === "off" ? false : undefined}
                   href="/blog"
                   className="text-sm font-medium text-[var(--primary)] hover:underline"
                 >

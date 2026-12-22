@@ -1,7 +1,8 @@
 // Load explicitly in an isolated Next production build. Never import from application code.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { channel } from "node:diagnostics_channel";
-import { createRequire } from "node:module";
+import fs from "node:fs/promises";
+import { createRequire, syncBuiltinESMExports } from "node:module";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -9,11 +10,24 @@ const url = new URL(process.env.DATABASE_URL);
 if (process.env.VERCEL || !["127.0.0.1", "localhost"].includes(url.hostname) ||
     !/^\/(site_audit_smoke|reader_pilot)$/.test(url.pathname)) throw new Error("Local fixtures only");
 const contexts = new AsyncLocalStorage();
+// Count private fixture reads without logging object names or contents.
+if (process.env.READER_SETTINGS_STORE === "fixture") {
+  const originalRead = fs.readFile;
+  fs.readFile = function(file, ...args) {
+    const event = contexts.getStore();
+    if (event && typeof file === "string" && file.startsWith(".reader-fixture/")) {
+      const key = file.endsWith(".catalog") ? "catalogReads" : "settingsReads";
+      event[key] = (event[key] ?? 0) + 1;
+    }
+    return originalRead.call(this,file,...args);
+  };
+  syncBuiltinESMExports();
+}
 const rate = Number(process.env.PILOT_SAMPLE_RATE ?? 1);
 const paths = new Set(["/", "/blog", "/about", "/experience", "/projects", "/recruiters",
   "/portfolio", "/resume", "/search", "/case-studies", "/tags", "/categories", "/admin",
   "/api/analytics/post-view", "/api/analytics/event", "/api/mcp", "/api/auth/session", "/rss.xml", "/llms.txt", "/llms-full.txt", "/robots.txt",
-  "/sitemap.xml", "/login", "/contact", "/skills", "/open-source"]);
+  "/profile.json", "/sitemap.xml", "/login", "/contact", "/skills", "/open-source"]);
 function route(url) {
   const path = url.split("?")[0];
   if (paths.has(path)) return path;
@@ -36,12 +50,22 @@ const log = data => process.stdout.write("PILOT " + JSON.stringify(data) + "\n")
 channel("http.server.request.start").subscribe(({request, response}) => {
   if (Math.random() >= rate) return contexts.enterWith(null);
   const start = performance.now();
-  const data = { at: Date.now(), route: route(request.url), method: request.method,
+  const data = { at: Date.now(), route: route(request.url), method: ["GET","POST","HEAD","PUT","PATCH","DELETE","OPTIONS"].includes(request.method) ? request.method : "other",
+    conditional: !!(request.headers["if-none-match"] || request.headers["if-modified-since"]),
+    metadata: request.method === "HEAD" || /bot|crawler|spider|facebookexternalhit/i.test(request.headers["user-agent"] ?? ""),
     prefetch: !!request.headers["next-router-prefetch"] || request.headers.purpose === "prefetch",
     rsc: !!request.headers.rsc, queries: [] };
   contexts.enterWith(data);
-  response.once("finish", () => log({ ...data, status: Math.floor(response.statusCode / 100),
-    cache: response.getHeader("x-nextjs-cache") ?? "none", ms: performance.now() - start }));
+  function finish() {
+    if (data.closed) return;
+    const cache = response.getHeader("x-nextjs-cache");
+    log({ ...data, status: response.writableFinished ? Math.floor(response.statusCode / 100) : 0,
+      cache: ["HIT","MISS","STALE","REVALIDATED"].includes(cache) ? cache : "none",
+      ms: performance.now() - start });
+    data.closed = true;
+  }
+  response.once("finish", finish);
+  response.once("close", finish);
 });
 
 // postgres.js 3.x executes lazily. Capture the initiating context before pool scheduling.
@@ -55,8 +79,9 @@ for (const file of ["src/query.js", "cjs/src/query.js"]) {
     const request = contexts.getStore();
     if (!this.executed && request !== null) {
       const start = performance.now();
-      const item = { op: operation(this.strings[0] ?? ""), rows: 0, bytes: 0 };
-      request?.queries.push(item);
+      const item = { at: Date.now(), op: operation(this.strings[0] ?? ""), rows: 0, bytes: 0 };
+      const late = request?.closed;
+      if (!late) request?.queries.push(item);
       for (const key of ["resolve", "reject"]) {
         const done = this[key];
         this[key] = result => {
@@ -66,7 +91,7 @@ for (const file of ["src/query.js", "cjs/src/query.js"]) {
             for (const row of result) item.bytes += Buffer.byteLength(JSON.stringify(row, (_, x) =>
               typeof x === "bigint" ? String(x) : x));
           } else if (key === "reject") item.failed = true;
-          if (!request) log({ at: Date.now(), route: "background", queries: [item] });
+          if (!request || late) log({ at: item.at, route: request?.route ?? "background", late, queries: [item] });
           return done(result);
         };
       }

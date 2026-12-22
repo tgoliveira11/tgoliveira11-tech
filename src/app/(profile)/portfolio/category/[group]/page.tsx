@@ -4,7 +4,7 @@ import { PublicLayout } from "@/components/public/public-layout";
 import { PublicPageHero } from "@/components/public/public-page-hero";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import { ProjectNav, SolutionCatalog } from "@/components/public/open-source-project";
-import { getBlogConfig } from "@/modules/public/blog-config";
+import { getProfileConfig } from "@/modules/public/profile-config";
 import { groupPath, projectGroups, PUBLIC_PROJECT_GROUPS } from "@/modules/public/open-source-portfolio";
 import { buildPublicPageMetadata } from "@/modules/public/seo";
 
@@ -23,14 +23,14 @@ async function category({ params }: Props) {
 
 export async function generateMetadata(props: Props) {
   const id = await category(props);
-  return buildPublicPageMetadata(await getBlogConfig(), {
+  return buildPublicPageMetadata(await getProfileConfig(), {
     title: PUBLIC_PROJECT_GROUPS[id], description: descriptions[id], canonicalPath: groupPath(id),
   });
 }
 
 export default async function Category(props: Props) {
   const id = await category(props);
-  return <PublicLayout config={await getBlogConfig()}>
+  return <PublicLayout config={await getProfileConfig()}>
     <PublicPageShell>
       <Link href={`/portfolio#${id}`} className="editorial-text-link">← Projects</Link>
       <PublicPageHero title={PUBLIC_PROJECT_GROUPS[id]} description={descriptions[id]} />

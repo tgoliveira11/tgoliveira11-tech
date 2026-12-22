@@ -242,13 +242,25 @@ export async function getAssetDeliveryRecord(path: string[]) {
   assertSafeStorageKey(storageKey);
   const isPostKey = namespace === "posts" && path.length === 3
     && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(postId);
+  if (isPostKey && process.env.READER_CATALOG === "true") {
+    const { readCatalog } = await import("@/modules/public/catalog");
+    const data = await readCatalog();
+    const asset = data?.media.find(item => item.storageKey === storageKey && item.postId === postId);
+    if (asset && isAllowedImageMimeType(asset.mimeType) &&
+        (asset.storageProvider === "local" || asset.storageProvider === "vercel-blob-private") &&
+        data?.cards.some(c => c.post.id === postId && c.post.coverAssetId === asset.id &&
+          c.coverAsset?.postId === postId && c.coverAsset.id === asset.id &&
+          c.coverAsset.publicUrl === "/api/assets/" + storageKey)) {
+      return { asset, published: true, referenced: true };
+    }
+  }
   const record = await repo.findAssetDeliveryRecord(storageKey, isPostKey ? postId : undefined);
   if (!record || !isAllowedImageMimeType(record.asset.mimeType)) return;
   if (record.asset.storageProvider === "local") return record;
   if (isPostKey && record.asset.storageProvider === "vercel-blob-private") return record;
 }
 
-export async function readAssetFile(asset: Asset): Promise<Buffer | ReadableStream<Uint8Array>> {
+export async function readAssetFile(asset: Pick<Asset, "storageProvider" | "storageKey">): Promise<Buffer | ReadableStream<Uint8Array>> {
   if (asset.storageProvider !== "local" && asset.storageProvider !== "vercel-blob-private") {
     throw new NotFoundError("Asset storage is unavailable through this route");
   }

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Extend the guarded reader pilot to blog pagination and filters, gate production reads separately from writes and allow deferred profile navigation prefetch.
+
+### Changed
+
+- Validate reader suspension on isolated hosted infrastructure. Normalize private Blob host casing and obtain strong write validators from metadata.
+
+- Add a guarded catalog option for Home, taxonomy listings and their covers. Check withdrawal, concurrent writes and disconnected reads in CI.
+
+- Separate profile reads from live editorial queries. Add optional versioned public settings, request-scoped taxonomy reads, deferred secondary links and parallel search. See [reader sleep study](docs/reader-sleep.md).
+- Require a current publication reference for anonymous access to original images, including conditional requests.
+
 ### Changed
 
 - Reduce speculative reads and search round trips with the production subset of the reader pilot. Verify native and enhanced navigation.

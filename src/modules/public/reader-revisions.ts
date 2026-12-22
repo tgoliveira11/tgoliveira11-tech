@@ -70,6 +70,12 @@ export async function publicRead<T>(
   parts: readonly unknown[],
   load: () => Promise<T>,
 ): Promise<T> {
+  if (scope === "page" && process.env.READER_CATALOG === "true" &&
+      ["home", "blog", "listPublicTags", "listPublicCategories", "listPublishedPostBundlesByTagSlug",
+        "listPublishedPostBundlesByCategorySlug"].includes(String(parts[0]))) {
+    const { projected } = await import("./catalog");
+    return projected(parts, load);
+  }
   const enabled = scope === "page" ? process.env.READER_PAGE_CACHE : process.env.READER_DOCUMENT_CACHE;
   if (enabled !== "true") return load();
   const token = await requestRevision();

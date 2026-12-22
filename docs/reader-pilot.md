@@ -1,5 +1,7 @@
 # Isolated reader pilot
 
+For the follow-up using only the deployed baseline, see the [reader sleep study](reader-sleep.md). The historical fixture results below include different switches and cannot be used as stage-two savings.
+
 Production rollout from de6d301 enables READER_BATCH=true, READER_FEEDS=true, READER_LAZY_ADMIN=true, READER_SEARCH_NAVIGATION=true, READER_LINK_PREFETCH=off and READER_TOPIC_PREFETCH=off on Vercel. Keep settings live and both revision caches disabled. Never run the fixture SQL in production. Remove the six overrides and redeploy to restore defaults, or roll back to the preceding deployment immediately. All switches are off by default. No new public endpoint, database migration, polling job, index or analytics write is required.
 
 ## What changes
@@ -28,6 +30,8 @@ Install scripts/reader-pilot/install.sql only on a fresh disposable fixture. A s
 Cookie, authorization and server-action requests bypass the store. A future published timestamp blocks reuse until eligible. The existing admin scheduled state stays private until its existing publication transition. No scheduler is added. Each regeneration verifies the epoch again. A revision race or unavailable database fails closed for mutable reads. In-flight requests can reflect the state at their validation point. Existing client history, old CDN objects and open tabs are separate boundaries. There is no cross-region purge proof or guarantee for previously delivered bytes.
 
 Each process coalesces concurrent loads per key, bounded to 96 entries, 60 seconds and an estimated 8 MiB of serialized resolved data. This is not a heap ceiling. Concurrent work and large full documents consume additional memory. No shared service is introduced. Before any production proposal, validate time synchronization, write contention, deployment overlap, migrations, alerting and actual client/CDN invalidation. Keep both revision switches off outside disposable fixtures.
+
+For the subsequent opt-in catalog experiment, see [coordinated publication and disconnected reads](reader-sleep.md#guarded-editorial-catalog). Run its guard installation only after the baseline tests that exercise direct SQL writes.
 
 ## Reproduction
 

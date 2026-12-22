@@ -7,7 +7,8 @@ const routes = ["/", "/about", "/experience", "/projects", "/recruiters", "/resu
   "/blog?tag=audit-smoke", "/tags", "/tags/audit-smoke", "/categories", "/categories/ai-engineering",
   "/search", "/search?q=observability", "/search?q=observabilit%C3%A9", "/search?q=engineering+teams",
   "/llms.txt", "/llms-full.txt", "/robots.txt", "/rss.xml", "/sitemap.xml",
-  "/2025-01-03-audit-smoke-three", "/pilot-old", "/pilot-unknown", "/admin", "/api/mcp"];
+  "/2025-01-03-audit-smoke-three", "/pilot-old", "/pilot-unknown", "/admin", "/api/mcp",
+  "/blog?category=ai-engineering", "/profile.json", "/blog?page=2", "/tags/audit-smoke?page=2"];
 const hash = s => createHash("sha256").update(s).digest("hex");
 async function visit(port, path) {
   const origin = "http://127.0.0.1:" + port;
@@ -29,12 +30,16 @@ async function visit(port, path) {
   return { status: response.status, type, location, digest: hash(text), ms };
 }
 const n = Number(process.argv[2] ?? 2);
+const selected = process.argv.slice(3).map(Number);
+assert.ok(selected.every(i => Number.isInteger(i) && routes[i]));
 const timings = routes.map(() => [[], []]);
 for (let i=0; i<n; i++) {
   for (const [index,path] of routes.entries()) {
+    if (selected.length && !selected.includes(index)) continue;
     const pair = [];
-    for (const side of [i%2,1-i%2]) {
-      const {ms, ...observation} = await visit(3198+side,path);
+    const first = (i + Number(selected.length > 0)) % 2;
+    for (const side of [first,1-first]) {
+      const {ms, ...observation} = await visit(side === 0 && process.env.PILOT_SHADOW === "true" ? 3201 : 3198+side,path);
       pair[side] = observation;
       timings[index][side].push(ms);
     }
@@ -43,9 +48,10 @@ for (let i=0; i<n; i++) {
   }
 }
 for (const [index,times] of timings.entries()) {
+  if (!times[0].length) continue;
   const quantiles = times.map(series => {
     series.sort((a,b)=>a-b);
-    return [0.75,0.95].map(p=>Number(series[Math.ceil(n*p)-1].toFixed(2)));
+    return [0.50,0.75,0.95].map(p=>Number(series[Math.ceil(n*p)-1].toFixed(2)));
   });
   console.log(JSON.stringify({index, n, quantiles}));
 }

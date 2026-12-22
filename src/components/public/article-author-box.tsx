@@ -24,7 +24,7 @@ export function ArticleAuthorBox() {
         </p>
         <div className="mt-4 flex flex-wrap gap-4">
           <Link
-            href="/about"
+            prefetch={process.env.READER_SECONDARY_PREFETCH === "off" ? false : undefined} href="/about"
             className="inline-flex text-sm font-medium text-[var(--primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
             data-analytics-event="article_author_about_click"
             data-analytics-component="article_author_box"

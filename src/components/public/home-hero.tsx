@@ -1,3 +1,4 @@
+import { profilePrefetch } from "@/modules/public/profile-prefetch";
 import Image from "next/image";
 import Link from "next/link";
 import { CURRENT_ROLE, LEADERSHIP_HEADLINE, PROFESSIONAL_PROFILE } from "@/modules/public/professional-profile";
@@ -21,15 +22,15 @@ export function HomeHero({ preloadExperience = false }: { preloadExperience?: bo
           24+ years connecting engineering, architecture and product strategy with business outcomes. Today, I lead distributed teams delivering enterprise AI systems.
         </p>
         <div className="editorial-actions">
-          <Link href="/experience" prefetch={preloadExperience || undefined} className="editorial-button editorial-button-primary"
+          <Link prefetch={profilePrefetch(preloadExperience)} href="/experience" className="editorial-button editorial-button-primary"
             data-analytics-event="professional_nav_click" data-analytics-component="home_hero">
             View Experience
           </Link>
-          <Link href="/projects" className="editorial-button editorial-button-secondary"
+          <Link prefetch={profilePrefetch()} href="/projects" className="editorial-button editorial-button-secondary"
             data-analytics-event="professional_nav_click" data-analytics-component="home_hero">
             Explore Case Studies
           </Link>
-          <Link href="/recruiters" className="editorial-text-link"
+          <Link prefetch={profilePrefetch()} href="/recruiters" className="editorial-text-link"
             data-analytics-event="recruiter_cta_click" data-analytics-component="home_hero">
             For Recruiters <span aria-hidden="true">→</span>
           </Link>
@@ -55,7 +56,7 @@ export function ExperienceSummary() {
         <div><dt>4 cloud ecosystems</dt><dd>AWS · Azure · GCP · OCI</dd></div>
         <div><dt>Earlier multidisciplinary team at TecleTaxi</dt><dd>About 50 people</dd></div>
       </dl>
-      <Link href="/experience" className="editorial-text-link" data-analytics-event="professional_nav_click"
+      <Link prefetch={profilePrefetch()} href="/experience" className="editorial-text-link" data-analytics-event="professional_nav_click"
         data-analytics-component="home_hero">Explore experience <span aria-hidden="true">→</span></Link>
     </section>
   );
