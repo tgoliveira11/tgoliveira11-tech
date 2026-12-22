@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
-type Item = { search: string; id: string; repository: string; kind: string; skill: string; maturity: string; content: ReactNode };
+export type CatalogItem = { featured?: boolean; search: string; id: string; repository: string; kind: string; skill: string; maturity: string; content: ReactNode };
 const facets = { kind: "Type", skill: "Competency", maturity: "Maturity" } as const;
 
 export function SolutionFilters({ sections, overview, category }: {
   overview: boolean; category: boolean;
-  sections: { href: string; id: string; name: string; items: Item[] }[];
+  sections: { href: string; id: string; name: string; items: CatalogItem[] }[];
 }) {
   const [filters, setFilters] = useState({ kind: "", skill: "", maturity: "" });
   const [query, setQuery] = useState("");
@@ -16,7 +16,7 @@ export function SolutionFilters({ sections, overview, category }: {
   const active = !!term || Object.values(filters).some(Boolean);
   const items = sections.flatMap(section => section.items);
   const keys = Object.keys(facets) as (keyof typeof facets)[];
-  const matches = (item: Item) => item.search.toLowerCase().includes(term) && keys.every(key => !filters[key] || filters[key] === item[key]);
+  const matches = (item: CatalogItem) => item.search.toLowerCase().includes(term) && keys.every(key => !filters[key] || filters[key] === item[key]);
   const repositories = new Set(items.map(item => item.repository)).size;
   const servers = items.filter(item => item.kind === "MCP server").length;
   const count = items.filter(matches).length;
@@ -53,7 +53,7 @@ export function SolutionFilters({ sections, overview, category }: {
             {overview && <Link className="editorial-text-link" href={href} aria-label={`View all ${name} (${items.length})`}>View all ({items.length}) →</Link>}
             </div>
             <ul className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${overview ? "project-overview" : ""}`}>
-              {visible.map(item => <li key={item.id} className="flex min-w-0 flex-col [overflow-wrap:anywhere] gap-3 rounded-lg border border-[var(--border)] bg-[var(--card)] p-5">{item.content}</li>)}
+              {visible.map(item => <li key={item.id} className={`${item.featured ? "col-span-full" : ""} flex min-w-0 flex-col [overflow-wrap:anywhere] gap-3 rounded-lg border border-[var(--border)] bg-[var(--card)] p-5`}>{item.content}</li>)}
             </ul>
           </section>
         ) : null;

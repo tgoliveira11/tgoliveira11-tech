@@ -30,7 +30,12 @@ describe("portfolio collections", () => {
     ]);
     expect(navigation("[aria-current=page]").text()).toBe("Overview");
     expect(all("select")).toHaveLength(3);
-    expect(products("h3").toArray().map(el => products(el).text())).toEqual(["PostForge", "Outpost", "SelahKeep"]);
+    expect(products("h3").toArray().map(el => products(el).text())).toEqual(["LiqSense", "PostForge", "Outpost", "SelahKeep"]);
+    expect(products("#liqsense dt")).toHaveLength(3);
+    expect(products("#liqsense details").text()).toContain("account IDs");
+    expect(products('#liqsense a[href="https://www.liqsense.com/"]')).toHaveLength(1);
+    expect(products('#liqsense a[href="https://www.liqsense.com/privacy/private-mode"]')).toHaveLength(1);
+    for (const page of [all, source]) expect(page("#liqsense")).toHaveLength(0);
     for (const project of OPEN_SOURCE_PROJECTS) {
       const selector = `a[href="/portfolio/${project.id}"]`;
       const category = load(renderToStaticMarkup(<SolutionCatalog scope="all" group={project.group} />));
@@ -43,7 +48,7 @@ describe("portfolio collections", () => {
   });
 
   it("protects outbound links and leaves internal destinations in the same tab", () => {
-    const $ = load(renderToStaticMarkup(<><FeaturedOpenSource /><SolutionCatalog scope="source" /><SolutionCatalog scope="all" /></>));
+    const $ = load(renderToStaticMarkup(<><FeaturedOpenSource /><SolutionCatalog scope="products" /><SolutionCatalog scope="source" /><SolutionCatalog scope="all" /></>));
     expect($('img[src^="/portfolio/"]').length).toBeGreaterThanOrEqual(4);
     for (const item of $("a").toArray()) {
       const link = $(item);

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Feature LiqSense on Products with read-only lending risk, liquidity analysis and private alerts.
+
 - Pair MCP Registry links with Glama, GatherHQ and a version-specific mcprush scan on server cards.
 
 - Check published inline and social image references against the private generation before serving originals or variants.

@@ -2,7 +2,8 @@ import { profilePrefetch } from "@/modules/public/profile-prefetch";
 import Image from "next/image";
 import { solution } from "@/modules/public/solution-notes";
 import { groupPath, projectGroups, projectNavigation, PUBLIC_PROJECT_GROUPS, type ProjectGroup } from "@/modules/public/open-source-portfolio";
-import { SolutionFilters } from "./solution-filters";
+import { LiqSenseProduct, liqSenseProduct } from "./liqsense-product";
+import { SolutionFilters, type CatalogItem } from "./solution-filters";
 import Link from "next/link";
 import { publicPostPath } from "@/modules/posts/slug";
 import { MCP_SERVERS, OPEN_SOURCE_PROJECTS, registryUrl, type CardIllustration, type McpServer, type OpenSourceProject } from "@/modules/public/open-source-portfolio";
@@ -155,7 +156,7 @@ export function SolutionCatalog({ scope, group }: { group?: ProjectGroup; scope:
     : projectGroups;
   const sections = groups.filter(id => !group || group === id).map(id => {
     const name = PUBLIC_PROJECT_GROUPS[id];
-    const items = OPEN_SOURCE_PROJECTS.filter(project => {
+    const items: CatalogItem[] = OPEN_SOURCE_PROJECTS.filter(project => {
       if (scope === "products") return id === "foundations" && solution(project).kind === "Product";
       return id !== "mcp-servers" && project.group === id && (scope === "all" || project.license);
     }).map(project => {
@@ -178,6 +179,9 @@ export function SolutionCatalog({ scope, group }: { group?: ProjectGroup; scope:
         </>,
       };
     });
+    if (scope === "products" && id === "foundations") {
+      items.unshift({ ...liqSenseProduct, repository: liqSenseProduct.id, content: <LiqSenseProduct /> });
+    }
     if (id === "mcp-servers" && scope !== "products") {
       for (const { project, server } of MCP_SERVERS) {
         if (scope === "source" && !project.license) continue;
