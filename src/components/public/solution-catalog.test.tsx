@@ -19,6 +19,9 @@ describe("portfolio collections", () => {
       expect(all('a[href="/portfolio/category/' + group + '"]')).toHaveLength(1);
     }
     for (const page of [all, source, load(renderToStaticMarkup(<SolutionCatalog scope="all" group="mcp-servers" />))]) {
+      for (const { server } of MCP_SERVERS) {
+        expect(page(`#mcp-servers a[href="${server.reference?.url}"]`)).toHaveLength(1);
+      }
       expect(page("#mcp-servers h3").toArray().map(el => page(el).text())).toEqual(MCP_SERVERS.map(({server}) => server.name));
     }
     const navigation = load(renderToStaticMarkup(<ProjectNav current="/portfolio" />));

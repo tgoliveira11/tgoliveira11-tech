@@ -88,6 +88,18 @@ describe("professional pages server html", () => {
     expect($("#mcp-servers h3").toArray().map(el => $(el).text())).toEqual([
       "ZeroCost MCP", "PostForge Publisher MCP", "Outpost MCP",
     ]);
+    const references = $("#mcp-servers li").toArray().map(el => $(el).find('a[href*="glama.ai/"], a[href*="gatherhq.com/"], a[href*="mcprush.com/"]'));
+    expect(references.map(link => link.attr("href"))).toEqual([
+      "https://glama.ai/mcp/servers/tgoliveira11/zerocost-mcp",
+      "https://www.gatherhq.com/a2aresearch/tools/content/tgoliveira11-postforge",
+      "https://mcprush.com/thiago-goulart-de-oliveira/outpost-mcp",
+    ]);
+    for (const link of references) {
+      expect(link).toHaveLength(1);
+      expect(link.attr("target")).toBe("_blank");
+      expect(link.attr("rel")).toBe("noopener noreferrer");
+    }
+    expect(references[2].text()).toContain("Security A · mcprush (v1.0.0)");
     const registry = $('#mcp-servers a[href^="https://registry.modelcontextprotocol.io/"]');
     expect(registry.toArray().map(el => $(el).attr("href"))).toEqual(
       ["zerocost-mcp", "postforge", "outpost-mcp"].map(name =>

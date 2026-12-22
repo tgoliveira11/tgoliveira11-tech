@@ -81,6 +81,29 @@ function GuideLink({ project, server, card = false }: { project: OpenSourceProje
   );
 }
 
+function McpReferences({ project, server }: { project: OpenSourceProject; server: McpServer }) {
+  return (
+    <div className="grid justify-items-start border-t border-[var(--border)] pt-2 text-sm">
+        <a target="_blank" rel="noopener noreferrer" href={registryUrl(server)} className="editorial-text-link"
+          aria-label={server.name + " on Official MCP Registry (opens in a new tab)"}
+          data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
+          Official MCP Registry<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
+        </a>
+        {server.reference && (
+          <a href={server.reference.url} target="_blank" rel="noopener noreferrer" className="editorial-text-link"
+            data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
+            {server.reference.scan && (
+              <span><span className="inline-block size-1.5 rounded-full bg-emerald-600" aria-hidden="true" /> Security {server.reference.scan.grade} · </span>
+            )}
+            {server.reference.label}
+            {server.reference.scan && <span> (v{server.reference.scan.version})</span>}
+            <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
+    </div>
+  );
+}
+
 function McpCard({ project, server, source }: { source: boolean; project: OpenSourceProject; server: McpServer }) {
   return (
     <>
@@ -101,11 +124,6 @@ function McpCard({ project, server, source }: { source: boolean; project: OpenSo
               </a>}
               <TechnicalLink project={project} />
               <GuideLink card project={project} server={server} />
-              <a target="_blank" rel="noopener noreferrer" href={registryUrl(server)} className="editorial-text-link"
-                aria-label={server.name + " on MCP Registry (opens in a new tab)"}
-                data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
-                MCP Registry<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
-              </a>
               {project.group === "mcp-servers" && <a target="_blank" rel="noopener noreferrer" href={project.url} className="editorial-text-link"
                 data-analytics-source="mcp_servers" data-project-id={project.id} data-analytics-event={source ? "github_cta_click" : "project_link_click"} data-analytics-component="open_source">
                 GitHub<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
@@ -122,7 +140,8 @@ function McpCard({ project, server, source }: { source: boolean; project: OpenSo
               {server.reading.title}<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
             </a>}
           </div>
-          <p className="border-t border-[var(--border)] pt-3 text-xs text-[var(--muted)]">
+          <McpReferences project={project} server={server} />
+          <p className="text-xs text-[var(--muted)]">
             Reviewed <time dateTime={project.readmeReviewedOn}>{project.readmeReviewedOn}</time>
           </p>
     </>
@@ -182,6 +201,7 @@ function SummaryCard({ project, server }: { project: OpenSourceProject; server?:
       <p className="text-sm">{server?.description ?? project.description}</p>
       <div className="mt-auto">{server ? <GuideLink card server={server} project={project} /> : <TechnicalLink project={project} />}</div>
     </div>
+    {server && <McpReferences project={project} server={server} />}
   </>;
 }
 
