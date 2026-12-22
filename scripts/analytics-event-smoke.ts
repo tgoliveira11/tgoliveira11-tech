@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { load } from "cheerio";
 import { trackGoogleAnalyticsClick, trackGoogleAnalyticsNavigation } from "../src/components/public/google-analytics";
-import { categoryPaths, OPEN_SOURCE_PROJECTS } from "../src/modules/public/open-source-portfolio";
+import { categoryPaths, MCP_SERVERS, OPEN_SOURCE_PROJECTS } from "../src/modules/public/open-source-portfolio";
 import { CASES } from "../src/modules/public/case-studies";
 import fixture from "./fixtures/professional-http-smoke.json";
 
@@ -13,6 +13,7 @@ async function main() {
   assert(fixture.allowedHosts.includes(base.hostname), "Use a loopback preview");
 
   const guide = "/mcp/postforge-publisher";
+  const references = new Set<string>();
   const registryProjects = new Set<string>();
   const guideSources = new Set<string>();
   const sections = new Set<string>();
@@ -89,13 +90,21 @@ async function main() {
       if (name === "project_link_click") {
         assert(fields.repository_id);
         if (fields.project_target === "registry") {
-          assert(["/open-source", "/portfolio/category/mcp-servers"].includes(route));
+          assert(["/portfolio", "/open-source", "/portfolio/category/mcp-servers"].includes(route));
           assert.equal(fields.source, "mcp_servers");
           assert.equal(destination.hostname, "registry.modelcontextprotocol.io");
           assert.equal(decodeURIComponent(destination.pathname.split("/")[3]), fields.mcp_name);
           registryProjects.add(String(fields.repository_id));
         }
-        assert(["website", "documentation", "article", "repository", "mcp_guide", "registry", "technical_details"].includes(String(fields.project_target)));
+        if (fields.project_target === "external_reference") {
+          const match = MCP_SERVERS.find(({ server }) => server.registryName === fields.mcp_name);
+          assert(match);
+          assert.equal(fields.source, "mcp_servers");
+          assert.equal(match.server.reference?.url, destination.href);
+          assert.equal(fields.repository_id, new URL(match.project.url).pathname.slice(1));
+          references.add(String(fields.repository_id));
+        }
+        assert(["external_reference", "website", "documentation", "article", "repository", "mcp_guide", "registry", "technical_details"].includes(String(fields.project_target)));
       }
       if (name === "case_study_index_click") {
         assert.equal(fields.case_study_id, destination.hash.slice(1) || destination.pathname.split("/").pop());
@@ -113,6 +122,7 @@ async function main() {
   }
 
   for (const repository of ["outpost", "postforge", "zerocost-mcp"]) {
+    assert(references.has("tgoliveira11/" + repository), repository);
     assert(registryProjects.has("tgoliveira11/" + repository), repository);
   }
   assert.deepEqual([...guideSources].sort(), ["open_source"]);
