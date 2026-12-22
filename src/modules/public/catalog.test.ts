@@ -80,3 +80,52 @@ it("serves complete indexes and clamped pages without SQL, falling back on pendi
   vi.stubEnv("READER_CATALOG","false");
   expect(await projected(["home"],live)).toBe("live");
 });
+
+it("binds article bodies to one generation, namespace and exact public card set", async () => {
+  const { decodeArticles } = await import("./article-snapshot");
+  const generation = randomUUID();
+  const snapshot = { generation, data };
+  const rows = cards.map(({post}) => ({
+    id: post.id, slug: post.slug, updatedAt: date, images:[], contentMarkdown: "Visible",
+    canonicalUrl: null, seoTitle: null, seoDescription: null, ogTitle: null, ogDescription: null, ogAssetId: null,
+  }));
+  function encode(value: unknown) {
+    const payload = JSON.stringify(value);
+    return encodeCatalog(JSON.stringify({namespace,generation,payload,digest:digest(payload)}));
+  }
+  expect(decodeArticles(encode(rows),snapshot,namespace)).toEqual(rows);
+  expect(decodeArticles(encode(rows),snapshot,randomUUID())).toBeUndefined();
+  expect(decodeArticles(encode(rows),{...snapshot,generation:randomUUID()},namespace)).toBeUndefined();
+  expect(decodeArticles(encode(rows.slice(1)),snapshot,namespace)).toBeUndefined();
+  expect(decodeArticles(encode(rows),{...snapshot,data:{...data,cards:cards.slice(1)}},namespace)).toBeUndefined();
+  expect(decodeArticles(encode(rows.map(r=>({...r,updatedAt:new Date(1)}))),snapshot,namespace)).toBeUndefined();
+  expect(() => decodeArticles(encode(rows.map(r=>({...r,createdBy:"private"}))),snapshot,namespace)).toThrow();
+});
+
+it("serves article navigation from the current publication and stops on withdrawal", async () => {
+  enable();
+  vi.stubEnv("READER_CATALOG_READS","true");
+  const { articlePage } = await import("./article-snapshot");
+  const current = wrap(data);
+  const {generation} = JSON.parse(current);
+  const payload = JSON.stringify(cards.map(({post}) => ({
+    id:post.id,slug:post.slug,updatedAt:date,contentMarkdown:"Published",
+    canonicalUrl:null,seoTitle:null,seoDescription:null,ogTitle:null,ogDescription:null,ogAssetId:null,
+  })));
+  const side = encodeCatalog(JSON.stringify({namespace,generation,payload,digest:digest(payload)}));
+  const read = vi.spyOn(store,"readObject").mockImplementation(async target => ({
+    body:target.file.endsWith(".articles") ? side : current, etag:"test",
+  }));
+  expect(await articlePage("missing")).toBeUndefined();
+  expect(await articlePage("2")).toMatchObject({
+    bundle:{post:{slug:"2",contentMarkdown:"Published"}},
+    neighbors:{previous:{slug:"1"},next:{slug:"3"}},
+    related:[{post:{slug:"1"}},{post:{slug:"3"}}],
+  });
+  expect((await articlePage("1"))?.neighbors.previous).toBeNull();
+  expect((await articlePage("3"))?.neighbors.next).toBeNull();
+  read.mockResolvedValueOnce({body:'{"state":"pending"}',etag:"pending"});
+  expect(await articlePage("2")).toBeUndefined();
+  vi.stubEnv("READER_ARTICLES","off");
+  expect(await articlePage("2")).toBeUndefined();
+});

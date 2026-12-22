@@ -7,7 +7,10 @@ import { PUBLIC_AUTHOR_PROFILE } from "./author-profile";
 import {
   SITE_NAME,
 } from "./editorial-taxonomy";
-import type { PublicPostBundle } from "./public-posts.repository";
+import type { CardBundle } from "./batch-reader";
+import type { Post } from "@/modules/posts/posts.types";
+type PublicPostBundle = CardBundle & { socialAsset?: {id:string;publicUrl:string}; post: Pick<Post,
+  "seoTitle" | "seoDescription" | "ogTitle" | "ogDescription" | "ogAssetId" | "canonicalUrl"> };
 import { findAssetById } from "./public-posts.repository";
 import {
   getPublicSiteDescription,
@@ -67,7 +70,9 @@ export async function resolvePostSeoWithImages(input: PostSeoInput): Promise<Res
   let ogImageUrl: string | null = null;
 
   if (ogAssetId) {
-    const asset = await findAssetById(ogAssetId);
+    const cover = input.bundle.coverAsset;
+    const asset = cover?.id === ogAssetId && cover.postId === input.bundle.post.id
+      ? cover : input.bundle.socialAsset?.id === ogAssetId ? input.bundle.socialAsset : await findAssetById(ogAssetId);
     if (asset?.publicUrl) {
       const src = socialImage(asset.publicUrl, input.bundle.post.id);
       ogImageUrl = src.startsWith("http")

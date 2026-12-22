@@ -1,3 +1,4 @@
+import { articlePage } from "@/modules/public/article-snapshot";
 import { insightsPath, type InsightParams } from "@/lib/insight-filter";
 import { responsiveArticleHtml } from "@/modules/public/inline-media";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -35,7 +36,8 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const bundle = await getPublishedPostBundleBySlug(slug);
+  const projected = await articlePage(slug);
+  const bundle = projected?.bundle ?? await getPublishedPostBundleBySlug(slug);
   if (!bundle) return { title: "Post not found" };
 
   const config = await getBlogConfig();
@@ -45,7 +47,8 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function BlogPostPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
-  const bundle = await getPublishedPostBundleBySlug(slug);
+  const projected = await articlePage(slug);
+  const bundle = projected?.bundle ?? await getPublishedPostBundleBySlug(slug);
 
   if (!bundle) {
     const staticTarget = getCanonicalPostAliasTarget(slug);
@@ -62,10 +65,10 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
 
   const config = await getBlogConfig();
   const [html, neighbors, seo, relatedArticles] = await Promise.all([
-    getPostHtmlContent(bundle.post).then(content => responsiveArticleHtml(content, bundle.post.id, config.baseUrl)),
-    getPublishedNeighbors(bundle.post.id),
+    getPostHtmlContent(bundle.post).then(content => responsiveArticleHtml(content, bundle.post.id, config.baseUrl, projected?.images)),
+    projected?.neighbors ?? getPublishedNeighbors(bundle.post.id),
     resolvePostSeoWithImages({ bundle, config }),
-    listRelatedPublishedPostBundles(bundle, 3),
+    projected?.related ?? listRelatedPublishedPostBundles(bundle, 3),
   ]);
 
   const jsonLd = [

@@ -1,3 +1,4 @@
+import { readCatalog } from "@/modules/public/catalog";
 import { publicRead } from "@/modules/public/reader-revisions";
 import type { MetadataRoute } from "next";
 import { getBlogConfig } from "@/modules/public/blog-config";
@@ -11,6 +12,12 @@ import { buildSitemapEntries } from "@/modules/public/sitemap";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const data = await readCatalog();
+  if (data) return buildSitemapEntries({
+    config: await getBlogConfig(), tags: data.tags,
+    categories: data.categories.filter(category => category.postCount > 0),
+    posts: data.cards.map(c => c.post).sort((a,b) => b.publishedAt.getTime()-a.publishedAt.getTime()),
+  });
   return buildSitemapEntries(await publicRead("document", ["sitemap.xml"], loadSource));
 }
 

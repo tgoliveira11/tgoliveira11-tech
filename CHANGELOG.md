@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Reuse guarded public projections for articles, discovery files and empty searches. Skip redirect SQL for repository and WordPress probes.
+
 ## [0.4.6] - 2026-12-22
 
 ### Changed
