@@ -14,8 +14,13 @@ assert.equal(process.env.READER_SETTINGS_STORE,"fixture");
 assert.equal(process.env.READER_CATALOG,"true");
 const slug = "2025-01-03-audit-smoke-three";
 const ports = [3199,3200];
-const paths = ["/","/blog","/blog?tag=audit-smoke","/blog?category=ai-engineering","/tags/audit-smoke","/categories/ai-engineering"];
+const paths = ["/llms-full.txt","/sitemap.xml","/llms.txt","/rss.xml","/","/blog","/blog?tag=audit-smoke","/blog?category=ai-engineering","/tags/audit-smoke","/categories/ai-engineering"];
 async function check(visible) {
+  for (const port of ports) {
+    const page=await fetch("http://127.0.0.1:"+port+"/blog/"+slug);
+    const html=await page.text();
+    assert.equal(html.includes("Audit smoke three"),visible,"article withdrawal");
+  }
   for (const port of ports) for (const path of paths) {
     const r=await fetch("http://127.0.0.1:"+port+path);
     assert.equal(r.status,200);

@@ -11,6 +11,10 @@ assert.ok(!process.env.VERCEL && url.hostname==="127.0.0.1" && url.pathname==="/
 assert.equal(process.env.READER_SETTINGS_STORE,"fixture");
 const data=await readCatalog();
 assert.equal(data.media.length,1);
+const article="/blog/"+data.cards[0].post.slug;
+const warm=await fetch("http://127.0.0.1:3199"+article);
+assert.equal(warm.status,200);
+await warm.text();
 let attempts=0;
 const trap=createServer(socket=>{ attempts++; socket.destroy(); });
 trap.listen(0,"127.0.0.1");
@@ -30,7 +34,7 @@ try {
   }
   assert.match(output,/Ready in/);
   const key=data.media[0].storageKey;
-  for(const path of ["/","/blog","/blog?page=2","/blog?tag=audit-smoke","/blog?category=ai-engineering","/tags","/categories","/tags/audit-smoke","/tags/audit-smoke?page=2",
+  for(const path of [article,"/llms.txt","/llms-full.txt","/sitemap.xml","/rss.xml","/search","/","/blog","/blog?page=2","/blog?tag=audit-smoke","/blog?category=ai-engineering","/tags","/categories","/tags/audit-smoke","/tags/audit-smoke?page=2",
     "/categories/ai-engineering","/categories/ai-engineering?page=2","/api/assets/"+key,
     ...[480,768,1200].map(width=>"/api/media/v1/"+width+"/"+key)]) {
     const response=await fetch(origin+path,{redirect:"error",signal:AbortSignal.timeout(8000)});
@@ -40,11 +44,11 @@ try {
       assert.ok((await response.arrayBuffer()).byteLength);
     } else {
       const body=await response.text();
-      assert.ok(body.includes("audit-smoke") || body.includes("ai-engineering"),path);
+      assert.ok(body.includes(data.cards[0].post.slug) || body.includes("audit-smoke") || body.includes("ai-engineering"),path);
     }
     assert.equal(attempts,0,path);
   }
-  console.log("Eleven documents and four image responses, zero database connection attempts");
+  console.log("Public documents and four image responses, zero database connection attempts");
 } finally {
   app.kill();
   trap.close();

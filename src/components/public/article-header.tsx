@@ -2,9 +2,9 @@ import Link from "next/link";
 import { PostImage } from "@/components/public/post-image";
 import { ArticleMeta } from "@/components/public/article-meta";
 import { getPostImageAltText } from "@/modules/public/editorial-taxonomy";
-import type { PublicPostBundle } from "@/modules/public/public-posts.repository";
+import type { CardBundle } from "@/modules/public/batch-reader";
 
-export function ArticleHeader({ bundle }: { bundle: PublicPostBundle }) {
+export function ArticleHeader({ bundle }: { bundle: CardBundle }) {
   const { post, category, tags, coverAsset } = bundle;
 
   return (

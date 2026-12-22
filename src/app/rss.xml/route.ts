@@ -1,3 +1,4 @@
+import { readCatalog } from "@/modules/public/catalog";
 import { publicRead } from "@/modules/public/reader-revisions";
 import { NextResponse } from "next/server";
 import { getBlogConfig } from "@/modules/public/blog-config";
@@ -13,7 +14,8 @@ export async function GET() {
     return new NextResponse("RSS feed disabled", { status: 404 });
   }
 
-  const xml = await publicRead("document", ["rss.xml", config], async () => {
+  const data = await readCatalog();
+  const xml = data ? buildRssXml(config, data.cards.slice(0,50)) : await publicRead("document", ["rss.xml", config], async () => {
     const bundles = await listPublishedPostsForFeed(50, "index");
     return buildRssXml(config, bundles);
   });

@@ -452,7 +452,7 @@ export async function listPublishedPostsWithPublicOrder(): Promise<Post[]> {
 }
 
 export async function listRelatedPublishedPostBundles(
-  bundle: PublicPostBundle,
+  bundle: CardBundle,
   limit = 3
 ): Promise<CardBundle[]> {
   const currentCategorySlug = bundle.category?.slug ?? null;

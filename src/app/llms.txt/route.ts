@@ -1,3 +1,4 @@
+import { readCatalog } from "@/modules/public/catalog";
 import { publicRead } from "@/modules/public/reader-revisions";
 import { NextResponse } from "next/server";
 import { getBlogConfig } from "@/modules/public/blog-config";
@@ -11,7 +12,9 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const text = await publicRead("document", ["llms.txt"], renderDocument);
+  const data = await readCatalog();
+  const text = data ? buildLlmsTxt({config:await getBlogConfig(),posts:data.cards,tags:data.tags,categories:data.categories})
+    : await publicRead("document", ["llms.txt"], renderDocument);
   return new NextResponse(text, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",

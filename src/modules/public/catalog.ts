@@ -47,7 +47,7 @@ export function encodeCatalog(raw: string) {
   return "gz1:" + gzipSync(raw).toString("base64");
 }
 
-export function parseCatalog(body: string, namespace: string) {
+export function parseSnapshot(body: string, namespace: string) {
   if (Buffer.byteLength(body) > limit) return;
   if (body.startsWith("gz1:")) {
     body = gunzipSync(Buffer.from(body.slice(4), "base64"), { maxOutputLength: limit }).toString("utf8");
@@ -56,21 +56,29 @@ export function parseCatalog(body: string, namespace: string) {
   if (namespace !== record.namespace || record.digest !== digest(record.payload)) return;
   const data = catalogSchema.parse(JSON.parse(record.payload));
   if (data.cards.some(c => c.post.publishedAt.getTime() > Date.now())) return;
-  return data;
+  return { generation: record.generation, data };
+}
+
+export function parseCatalog(body: string, namespace: string) {
+  return parseSnapshot(body, namespace)?.data;
 }
 
 // Coalesce only within the current render. Every new request checks the origin.
-export const readCatalog = cache(async () => {
+export const readSnapshot = cache(async () => {
   try {
     const reads = process.env.READER_CATALOG_READS;
     if (reads !== "true" && (reads !== undefined || process.env.VERCEL_ENV === "production")) return;
     const target = catalogBinding();
     if (!target) return;
-    return parseCatalog((await readObject(target)).body, target.namespace);
+    return parseSnapshot((await readObject(target)).body, target.namespace);
   } catch {
     return;
   }
 });
+
+export async function readCatalog() {
+  return (await readSnapshot())?.data;
+}
 
 function paginate(rows: z.infer<typeof card>[], page: number, pageSize: number) {
   const index = Math.min(normalizePage(page), Math.max(1, Math.ceil(rows.length / pageSize)));

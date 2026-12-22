@@ -59,8 +59,12 @@ export async function getBlogListingPage(page: number) {
   };
 }
 
-export function listPublishedPostBundles(...args: Parameters<typeof repo.listPublishedPostBundles>) {
+export async function listPublishedPostBundles(...args: Parameters<typeof repo.listPublishedPostBundles>) {
   const options = args[0];
+  if (process.env.READER_CATALOG === "true" && options?.limit && options.limit > 0 && Number.isSafeInteger(options.limit) && Object.keys(options).length === 1) {
+    const data = await (await import("./catalog")).readCatalog();
+    if (data) return data.cards.slice(0, options.limit);
+  }
   return publicRead("page", ["recent", ...args], async () => {
     if (process.env.READER_BATCH === "true" && options?.limit && options.limit <= 50 &&
         !options.offset && !options.preferredSlugs) {
