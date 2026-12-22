@@ -274,3 +274,9 @@ Deploy guard-aware writers before enabling this optional extension. Confirm the 
 The first unknown legacy path after a generation change can read up to 10,001 source paths. Only hashes of up to 10,000 configured sources are stored in a single private object. Requests never add keys. Known redirects always resolve the live target. Missing paths return 404 only after checking the current publication generation and index integrity. The index is optional and unavailable or invalid objects fall back to SQL. Reserved environment file, Git and WordPress internals always return 404.
 
 For rollback set READER_REDIRECT_INDEX=off, deploy and drain all previous readers and writers. Run scripts/reader-live/unguard-redirects.sql inside an owner transaction, then retire the private reader-redirects object. Keep index reads off until the guard is restored, the catalog is refreshed with a fresh generation and all writes are coordinated again. Do not remove or disable triggers under active projected readers.
+
+## Inline images and social images
+
+For posts in the current publication catalog, a dedicated private reader-media object holds only metadata for unique, owned storage keys with canonical URLs and supported media types. Eligibility requires an active social image or an exact img src in the published HTML. Historical posts without cached HTML use the Markdown renderer. Links, data attributes and text are not image references. The first eligible non-cover request can rebuild this bounded object for a new generation.
+
+The public handler checks the origin generation before serving bytes or validators. Rebuild checks it again before promotion. Detached assets and unknown keys use live authorization, including the administrator check for originals. Existing browser cache directives remain unchanged. Set READER_INLINE_MEDIA=off to bypass the derived media index without affecting other projections.

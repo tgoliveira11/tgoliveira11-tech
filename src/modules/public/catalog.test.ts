@@ -129,3 +129,21 @@ it("serves article navigation from the current publication and stops on withdraw
   vi.stubEnv("READER_ARTICLES","off");
   expect(await articlePage("2")).toBeUndefined();
 });
+
+it("indexes only exact image sources for one intact media generation", async () => {
+  const { activeImageSources, validMediaIndex } = await import("./media-index");
+  const generation = randomUUID();
+  const asset = { id:randomUUID(),postId:cards[0].post.id,storageKey:"posts/"+cards[0].post.id+"/a.jpg",
+    storageProvider:"vercel-blob-private",mimeType:"image/jpeg",hash:null };
+  const url = "/api/assets/"+asset.storageKey;
+  expect(activeImageSources(`<p>${url}</p><a href="${url}">link</a><img data-src="${url}">`).size).toBe(0);
+  expect(activeImageSources(`<img src="${url}"><img src="${url}">`)).toEqual(new Set([url]));
+  const encode = (entries:typeof asset[]) => JSON.stringify({namespace,generation,entries,
+    digest:digest(JSON.stringify([namespace,generation,entries]))});
+  const body = encode([asset]);
+  expect(validMediaIndex(body,namespace,generation)).toEqual([asset]);
+  expect(validMediaIndex(body,namespace,randomUUID())).toBeUndefined();
+  expect(validMediaIndex(body,randomUUID(),generation)).toBeUndefined();
+  expect(validMediaIndex(body.replace("a.jpg","x.jpg"),namespace,generation)).toBeUndefined();
+  expect(validMediaIndex(encode([asset,asset]),namespace,generation)).toBeUndefined();
+});

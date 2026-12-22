@@ -69,7 +69,7 @@ export async function replaceObject(target: Binding, body: string, expected?: st
 
 // Derived objects can never authorize a read without the matching primary
 // generation. Derive a distinct path and never create over an existing key.
-export function companion(target: Binding, name: "articles" | "redirects"): Binding {
+export function companion(target: Binding, name: "articles" | "redirects" | "media"): Binding {
   if (target.file) return { ...target, file: target.file + "." + name };
   const url = target.url.replace("/reader-catalog/", "/reader-" + name + "/");
   if (url === target.url) throw Error("Unexpected catalog path");

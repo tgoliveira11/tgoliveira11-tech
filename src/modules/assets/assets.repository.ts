@@ -75,11 +75,13 @@ export async function findAssetDeliveryRecord(storageKey: string, postId?: strin
     .select({
       asset: assets,
       referenced: sql<boolean>`coalesce(${posts.coverAssetId} = ${assets.id}
-        or ${posts.ogAssetId} = ${assets.id}
-        or (length(${assets.publicUrl}) > 0 and strpos(${posts.contentHtmlCache}, 'src="' || ${assets.publicUrl} || '"') > 0), false)`,
+        or ${posts.ogAssetId} = ${assets.id}, false)`,
       published,
-      // Historical rows can render Markdown without an HTML cache. Only bring
-      // back a body for an eligible inline candidate, in the same SQL snapshot.
+      // Only retrieve the rendered source for a published inline candidate.
+      inline: sql<string | null>`case when ${published}
+        and ${posts.coverAssetId} is distinct from ${assets.id}
+        and ${posts.ogAssetId} is distinct from ${assets.id}
+        then ${posts.contentHtmlCache} end`,
       legacy: sql<string | null>`case when ${published}
         and ${posts.coverAssetId} is distinct from ${assets.id}
         and ${posts.ogAssetId} is distinct from ${assets.id}
@@ -91,11 +93,11 @@ export async function findAssetDeliveryRecord(storageKey: string, postId?: strin
     .where(and(postId ? eq(assets.postId, postId) : undefined, eq(assets.storageKey, storageKey)))
     .limit(2);
   if (!record || duplicate) return;
-  const { legacy, ...delivery } = record;
-  if (legacy && delivery.published && delivery.asset.publicUrl) {
+  const { inline, legacy, ...delivery } = record;
+  if ((inline || legacy) && delivery.published && delivery.asset.publicUrl) {
     const { renderMarkdownToHtml } = await import("@/modules/markdown/markdown-renderer");
     const { load } = await import("cheerio");
-    const html = load(await renderMarkdownToHtml(legacy), null, false);
+    const html = load(inline?.trim() || await renderMarkdownToHtml(legacy ?? ""), null, false);
     delivery.referenced = html("img").toArray().some(image => html(image).attr("src") === delivery.asset.publicUrl);
   }
   return delivery;
