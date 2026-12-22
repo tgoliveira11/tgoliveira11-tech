@@ -306,3 +306,7 @@ REQUIRE_OPTIMIZED_IMAGES, RESPONSIVE_MEDIA_ENABLED and READER_CACHE_ENABLED defa
 ## Blog cover revalidation
 
 `NEXT_PUBLIC_BLOG_COVER_REVISITS` defaults to true at build time. Set it to false to disable the scoped worker. See [image delivery](image-delivery.md) for rollback and browser support.
+
+### Coordinated production publishing
+
+READER_RUNTIME_URL selects the restricted application pool. READER_WRITER_URL selects the independent publication pool. READER_PRIVATE_READ_WRITE_TOKEN must belong to the dedicated production-only private store. Never provide these to previews. READER_OPERATOR_URL and READER_OPERATOR_HOST are local migration inputs only. See the [operating sequence](reader-sleep.md#production-operator).

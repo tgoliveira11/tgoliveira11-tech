@@ -250,3 +250,5 @@ Public external HTTP(S) links use `target="_blank"` and `rel="noopener noreferre
 ### Browsing projects
 
 Projects (/portfolio) previews three entries per category. Search and filters operate on the entire collection before preview limits. Full collections live under /portfolio/category/{mcp-servers,foundations,applications,tools}. MCP entries come from the server registry on each project. A repository can provide a server and a platform, so entry counts are distinct from repository counts. Products highlights usable experiences. Open Source requires license evidence and places MCP servers after the other catalog categories. The Projects overview still leads with MCP servers. Keep technical details at /portfolio/{slug} and preserve existing Open Source fragments.
+
+The [production operator](reader-sleep.md#production-operator) coordinates settings and compressed catalog publication with separate SQL roles. No new HTTP surface.

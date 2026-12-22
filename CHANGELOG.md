@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Add restricted catalog publishing, compressed private reads and a reversible production migration.
+
 - Extend the guarded reader pilot to blog pagination and filters, gate production reads separately from writes and allow deferred profile navigation prefetch.
 
 ### Changed

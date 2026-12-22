@@ -43,7 +43,7 @@ function getDb(): DbClient {
     return globalForDb.__postforgeDb;
   }
 
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = process.env.READER_RUNTIME_URL || process.env.DATABASE_URL;
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set");
   }
@@ -54,8 +54,27 @@ function getDb(): DbClient {
   return globalForDb.__postforgeDb;
 }
 
+let publisher: DbClient | undefined;
+let publisherClient: Sql | undefined;
+
+export function publisherDb() {
+  if (process.env.READER_SETTINGS_STORE !== "private") return db;
+  const url = process.env.READER_WRITER_URL;
+  if (!url || !process.env.READER_RUNTIME_URL || process.env.VERCEL_ENV !== "production") {
+    throw Error("Missing restricted publisher");
+  }
+  if (!publisher) {
+    publisherClient = createPostgresClient(url);
+    publisher = drizzle(publisherClient, { schema: fullSchema });
+  }
+  return publisher;
+}
+
 /** Close the shared pool (CLI scripts should call this before exit). */
 export async function closeDb(): Promise<void> {
+  await publisherClient?.end({ timeout: 5 });
+  publisherClient = undefined;
+  publisher = undefined;
   const client = globalForDb.__postforgePostgres;
   globalForDb.__postforgePostgres = undefined;
   globalForDb.__postforgeDb = undefined;

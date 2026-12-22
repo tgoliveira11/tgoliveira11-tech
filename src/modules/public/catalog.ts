@@ -1,3 +1,4 @@
+import { gzipSync, gunzipSync } from "node:zlib";
 import { cache } from "react";
 import { createHash } from "node:crypto";
 import { z } from "zod";
@@ -41,8 +42,16 @@ export function digest(payload: string) {
   return createHash("sha256").update(payload).digest("hex");
 }
 
+export function encodeCatalog(raw: string) {
+  if (Buffer.byteLength(raw) > limit) throw Error("Oversized catalog");
+  return "gz1:" + gzipSync(raw).toString("base64");
+}
+
 export function parseCatalog(body: string, namespace: string) {
   if (Buffer.byteLength(body) > limit) return;
+  if (body.startsWith("gz1:")) {
+    body = gunzipSync(Buffer.from(body.slice(4), "base64"), { maxOutputLength: limit }).toString("utf8");
+  }
   const record = envelope.parse(JSON.parse(body));
   if (namespace !== record.namespace || record.digest !== digest(record.payload)) return;
   const data = catalogSchema.parse(JSON.parse(record.payload));
