@@ -1,5 +1,7 @@
 # Current product surface
 
+The Products catalog starts with a searchable LiqSense feature at `/products#liqsense`. It links to the public product and Private Mode guide. Private-source products stay outside the open-source inventory.
+
 MCP cards pair official registry entries with curated external links. Review the mcprush scan grade against the exact Outpost MCP release on each update. Remove the grade if the evidence changes. No third-party badges load at runtime.
 
 Living inventory of what **tgoliveira11-tech** exposes today. Update this file when routes, endpoints, jobs, integrations, or shipped/planned status change.
