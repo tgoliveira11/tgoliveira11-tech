@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Pair MCP Registry links with Glama, GatherHQ and a version-specific mcprush scan on server cards.
+
 - Check published inline and social image references against the private generation before serving originals or variants.
 
 - Coordinate redirect mutations with publication and skip live lookups for absent legacy paths.

@@ -26,6 +26,7 @@ export type McpServer = {
   illustration?: CardIllustration;
   name: string;
   registryName: string;
+  reference?: { label: string; url: string; scan?: { grade: string; version: string } };
   transport: "Streamable HTTP" | "Local stdio";
   guide: string;
   guideLabel: string;
@@ -78,6 +79,7 @@ const projects = [
     documentation: zeroGuide,
     mcpServers: [{
       name: "ZeroCost MCP", registryName: "io.github.tgoliveira11/zerocost-mcp",
+      reference: { label: "Glama", url: "https://glama.ai/mcp/servers/tgoliveira11/zerocost-mcp" },
       transport: "Streamable HTTP", guide: zeroGuide, guideLabel: "Documentation",
       description: zeroDescription, policy: zeroPolicy,
     }],
@@ -100,6 +102,7 @@ const projects = [
     description: "I built this site with PostForge. Try its Markdown editor and explore how articles move from draft to publication.",
     mcpServers: [{
       registryName: "io.github.tgoliveira11/postforge",
+      reference: { label: "GatherHQ", url: "https://www.gatherhq.com/a2aresearch/tools/content/tgoliveira11-postforge" },
       transport: "Streamable HTTP", guideLabel: "Publisher MCP guide",
       name: "PostForge Publisher MCP",
       illustration: { file: "postforge-publisher", alt: "A pencil revises a manuscript before publication." },
@@ -123,6 +126,7 @@ const projects = [
     mcpServers: [{
       illustration: { file: "outpost-server", alt: "An envelope with a delivery check mark." },
       name: "Outpost MCP", registryName: "io.github.tgoliveira11/outpost-mcp",
+      reference: { label: "mcprush", url: "https://mcprush.com/thiago-goulart-de-oliveira/outpost-mcp", scan: { grade: "A", version: "1.0.0" } },
       transport: "Local stdio", guide: outpost + "/agents", guideLabel: "MCP guide",
       description: "Queue transactional mail for a verified project owner through a restricted Outpost Server project.",
       policy: "Configure the host to require human approval for each send and keep credentials out of prompts.",

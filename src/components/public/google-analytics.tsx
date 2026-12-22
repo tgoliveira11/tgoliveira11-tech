@@ -295,9 +295,10 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
     } else if (component !== "open_source" || (!home && !catalog && !article)) return;
 
     const server = project.mcpServers?.find(item =>
-      destination === registryUrl(item) || destination === item.guide || destination === item.reading?.url);
+      destination === registryUrl(item) || destination === item.reference?.url || destination === item.guide || destination === item.reading?.url);
     const target = destination === origin + "/portfolio/" + project.id ? "technical_details"
       : destination === project.website ? "website"
+      : catalog && destination === server?.reference?.url ? "external_reference"
       : catalog && server && destination === registryUrl(server) ? "registry"
       : catalog && (destination === project.reading?.url || destination === server?.reading?.url) ? "article"
       : (catalog || home || article) && destination === project.documentation ? "documentation"

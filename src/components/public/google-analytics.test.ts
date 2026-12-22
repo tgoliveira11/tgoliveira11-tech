@@ -139,13 +139,15 @@ describe("Google Analytics public wiring", () => {
     const registry = "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.tgoliveira11%2Foutpost-mcp/versions/latest";
     const site = "https://outpost.tgoliveira11.tech";
     trackGoogleAnalyticsClick(measurementId, registry + "?private#private", data);
+    trackGoogleAnalyticsClick(measurementId, "https://mcprush.com/thiago-goulart-de-oliveira/outpost-mcp?private", data);
+    trackGoogleAnalyticsClick(measurementId, "https://mcprush.com/unlisted", data);
     trackGoogleAnalyticsClick(measurementId, registry.replace("outpost-mcp", "postforge"), data);
     trackGoogleAnalyticsClick(measurementId, site + "/blog/local-agent-mail", data);
     trackGoogleAnalyticsClick(measurementId, site + "/blog/unlisted", data);
     browser.location = new URL("https://example.test/");
     trackGoogleAnalyticsClick(measurementId, site + "/agents", data);
     trackGoogleAnalyticsClick(measurementId, registry, data);
-    expect(events().map(([, , fields]) => fields.project_target)).toEqual(["registry", "article", "mcp_guide"]);
+    expect(events().map(([, , fields]) => fields.project_target)).toEqual(["registry", "external_reference", "article", "mcp_guide"]);
     expect(events()[0][2]).toMatchObject({ link_url: registry, repository_id: "tgoliveira11/outpost" });
     expect(JSON.stringify(events())).not.toContain("private");
   });
