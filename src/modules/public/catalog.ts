@@ -23,7 +23,7 @@ const card = z.object({
   }).strict(),
   tags: z.array(dated), category, coverAsset: cover.nullable(),
 }).strict();
-const media = z.object({
+export const media = z.object({
   id: z.string().uuid(), postId: z.string().uuid(), storageKey: z.string(), storageProvider: z.string(),
   mimeType: z.string(), hash: z.string().nullable(),
 }).strict();

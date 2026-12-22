@@ -258,3 +258,5 @@ The guarded reader also serves article detail, neighbors, related links, discove
 The post-view endpoint discards impressions from recognized crawler user agents with an empty 204 before accessing configuration, article records or analytics. This only affects view counting. It does not restrict indexing or grant privileges.
 
 Guarded legacy redirects use a private index of configured source hashes to avoid SQL on unknown paths. Actual destinations are resolved live. See [the reader runbook](reader-sleep.md) for installation and rollback.
+
+Inline and Open Graph images can use a private, generation-bound metadata index. Originals and variants share active reference checks before returning content or conditional responses.

@@ -67,5 +67,27 @@ try {
   await catalogTransaction(tx=>tx.execute(sql`update posts set published_at='2025-01-03T00:00:00Z' where id=${row.id}`));
   await check(true);
   assert.equal((await readCatalog()).media.length,1);
+  const inlineKey="posts/"+row.id+"/inline.png";
+  const inlineUrl="/api/assets/"+inlineKey;
+  await new LocalStorageProvider().upload({storageKey:inlineKey,buffer:image,mimeType:"image/png"});
+  await catalogTransaction(async tx=>{
+    await tx.execute(sql`insert into assets(id,post_id,storage_provider,storage_key,public_url,original_filename,
+      safe_filename,mime_type,file_size_bytes,created_by) values (${randomUUID()},${row.id},'local',${inlineKey},
+      ${inlineUrl},'inline.png','inline.png','image/png',${image.length},'00000000-0000-4000-8000-000000000001')`);
+    await tx.execute(sql`update posts set content_html_cache=${'<img src="'+inlineUrl+'">'} where id=${row.id}`);
+  });
+  const variant="/api/media/v1/480/"+inlineKey;
+  const before=await fetch(imageUrl(3199,variant));
+  assert.equal(before.status,200);
+  const validator=before.headers.get("etag");
+  assert.ok(validator);
+  await catalogTransaction(tx=>tx.execute(sql`update posts set content_html_cache=${'<div data-src="'+inlineUrl+'">Detached</div>'} where id=${row.id}`));
+  for (const path of [variant,inlineUrl]) {
+    const detached=await fetch(imageUrl(3200,path),{headers:{"If-None-Match":validator}});
+    assert.equal(detached.status,404);
+  }
+  await catalogTransaction(tx=>tx.execute(sql`update posts set content_html_cache=null,
+    content_markdown=${"![Inline]("+inlineUrl+")"} where id=${row.id}`));
+  assert.equal((await fetch(imageUrl(3200,inlineUrl))).status,200);
   console.log("Guard, cover, ETag, rollback, withdrawal, future date and restoration passed");
 } finally {await closeDb();}
