@@ -31,6 +31,10 @@ describe("portfolio collections", () => {
     expect(navigation("[aria-current=page]").text()).toBe("Overview");
     expect(all("select")).toHaveLength(3);
     expect(products("h3").toArray().map(el => products(el).text())).toEqual(["LiqSense", "PostForge", "Outpost", "SelahKeep"]);
+    const notebook = products("li").filter((_, el) => products(el).find("h3").text() === "SelahKeep");
+    expect(notebook.text()).toContain("Kanban");
+    expect(notebook.text()).toContain("unlocking the vault");
+    expect(notebook.find('a[href="https://www.selahkeep.com/#notebook"]')).toHaveLength(1);
     expect(products("#liqsense dt")).toHaveLength(3);
     expect(products("#liqsense details").text()).toContain("account IDs");
     expect(products('#liqsense a[href="https://www.liqsense.com/"]')).toHaveLength(1);

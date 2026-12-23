@@ -8,6 +8,8 @@ export type Solution = {
   decision: string;
   check: string;
   preview?: string;
+  capturedOn?: string;
+  highlights?: readonly { title: string; text: string }[];
   illustrationAlt?: string;
 };
 
@@ -35,11 +37,30 @@ const notes: Record<string, Solution> = {
     preview: "Outpost overview of the path from queue to delivery",
   },
   selahkeep: {
-    kind: "Product", skill: "Security", maturity: "MVP",
-    problem: "How can people keep private notes while retaining a path to recovery?",
-    decision: "Combine client-side encryption with passkeys and recovery codes. Recovery material needs independent protection.",
-    check: "Use disposable sample notes in a test vault to review recovery. A public preview is not a security assessment.",
-    preview: "SelahKeep public introduction and vault privacy features",
+    kind: "Product", skill: "Security", maturity: "Live demo",
+    problem: "How can a private reflection become a plan you can follow?",
+    decision: "SelahKeep encrypts notes, boards and attachments on the device. Signing in and unlocking the vault are separate steps.",
+    highlights: [
+      {
+        title: "Revisit a reflection",
+        text: "Start with a template, find past entries through tags and saved views, or mark a prayer as resolved and record what changed. Version history keeps earlier drafts available.",
+      },
+      {
+        title: "Move between notes and tasks",
+        text: "A family recipe can start as a memory and become a list of people to interview. Check off a task in the note and the board updates too. Changes also flow back from the board.",
+      },
+      {
+        title: "Transcribe on the device",
+        text: "Dictate a thought or transcribe an audio file locally. The transcription process keeps the recording and transcript off the server.",
+      },
+      {
+        title: "Save a Codex reply with AI Capture",
+        text: "On Mac with Brave, review a reply before saving it or send it to an encrypted inbox for later. Capture can add a reply without permission to read existing notes.",
+      },
+    ],
+    check: "In the public demo, open Checklist, check an item and switch to Board to see where it moved. The example resets without saving any data. It demonstrates synchronization only.",
+    preview: "SelahKeep demo with a family journal entry and tabs for its checklist and board",
+    capturedOn: "December 23, 2026",
   },
   "secure-auth-starter": {
     illustrationAlt: "A key inside a shield represents account authentication.",

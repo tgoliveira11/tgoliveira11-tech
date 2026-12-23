@@ -48,6 +48,7 @@ export type OpenSourceProject = {
   reading?: Reading;
   topic?: string;
   website?: string;
+  demoFragment?: string;
   documentation?: string;
   interfaces?: readonly string[];
   articles?: readonly { slug: string; title: string }[];
@@ -153,10 +154,10 @@ const projects = [
   },
   {
     id: "selahkeep", name: "SelahKeep", repository: "selahkeep",
-    website: "https://www.selahkeep.com/",
+    website: "https://www.selahkeep.com/", demoFragment: "#notebook", readmeReviewedOn: "2026-12-23",
     group: "applications", license: null, evidenceId: "ev-repo-selahkeep",
-    description: "Encrypted notes and letters vault MVP exploring client-side encryption, passkeys, and recovery codes.",
-    usage: "Public implementation of a privacy-focused product prototype.",
+    description: "Keep prayers, journal entries and family memories in a private notebook. Turn a note into a checklist and track the same tasks on a synced Kanban board.",
+    usage: "Unlock the vault on a new device with a vault password, recovery phrase or registered vault passkey. Resetting the account password alone cannot restore access to the notes.",
   },
   {
     id: "workforce-management", name: "Workforce Management System", repository: "wms",
