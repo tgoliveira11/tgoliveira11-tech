@@ -79,7 +79,7 @@ async function main() {
       assert.equal(fields.page_path, location.pathname);
       assert.equal(fields.send_to, measurementId);
       assert.equal(fields.source, analyticsSource);
-      if (name === "recruiter_booking_click" || name === "consulting_booking_click") {
+      if (name === "recruiter_booking_click") {
         assert.equal(fields.link_url, undefined, "The external booking URL stays out of analytics");
       } else {
         assert.equal(fields.link_url, destination.origin + destination.pathname);
@@ -136,7 +136,7 @@ async function main() {
   assert.deepEqual([...tested].sort(), [
     "about_cta_click", "about_selected_work_click", "about_work_cta_click",
     "article_author_about_click", "article_card_click", "article_cta_click",
-    "case_study_index_click", "consulting_booking_click", "github_cta_click", "home_explore_work_click",
+    "case_study_index_click", "github_cta_click", "home_explore_work_click",
     "home_featured_insight_click", "linkedin_cta_click", "professional_nav_click",
     "project_discussion_click", "project_link_click", "publisher_guide_click", "publisher_section_click",
     "recruiter_booking_click", "recruiter_cta_click", "related_article_click", "resume_download", "service_evidence_click",

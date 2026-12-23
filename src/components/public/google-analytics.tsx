@@ -1,6 +1,6 @@
 "use client";
 
-import { booking, consultingPaths } from "@/modules/public/consulting-paths";
+import { consultingPaths } from "@/modules/public/consulting-paths";
 import { listenForMediaDelivery } from "./media-telemetry";
 import { Suspense, useCallback, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -34,7 +34,7 @@ const PUBLIC_PAGE_PATHS = new Set([
   ...consultingPaths, "/", "/blog", "/categories", "/tags", "/search", "/about", PUBLISHER_GUIDE, ...PROFESSIONAL_PAGE_PATHS,
 ]);
 const CLICK_EVENTS = new Set([
-  "service_evidence_click", "project_discussion_click", "consulting_booking_click",
+  "service_evidence_click", "project_discussion_click",
   "home_explore_work_click", "home_featured_insight_click", "about_cta_click",
   "about_work_cta_click", "about_selected_work_click", "linkedin_cta_click",
   "professional_nav_click", "recruiter_cta_click", "recruiter_booking_click", "github_cta_click",
@@ -252,18 +252,17 @@ export function trackGoogleAnalyticsClick(measurementId: string, href: string, d
     return;
   }
 
-  if (["service_evidence_click", "project_discussion_click", "consulting_booking_click"].includes(eventName)) {
+  if (["service_evidence_click", "project_discussion_click"].includes(eventName)) {
     const { pathname, origin } = window.location;
     if (!consultingPaths.includes(pathname) || data.analyticsComponent !== "consulting") return;
     const link = parsePublicHttpUrl(href);
     if (!link) return;
     const destination = link.origin + link.pathname;
-    if (eventName === "consulting_booking_click" && destination !== booking) return;
     if (eventName === "project_discussion_click" && destination !== "https://www.linkedin.com/in/tgoliveira") return;
     if (eventName === "service_evidence_click" && (pathname === "/consulting" || link.origin !== origin || !publicAnalyticsPath(link.pathname))) return;
     emitEvent(measurementId, eventName, {
       service_id: pathname.split("/")[2] ?? "overview", component: "consulting",
-      link_url: eventName === "consulting_booking_click" ? undefined : destination,
+      link_url: destination,
     });
     return;
   }

@@ -122,7 +122,6 @@ instead of opening a database connection. No tracking scripts are added.
 | service_view | Navigation to one of six known service paths |
 | service_evidence_click | Internal proof link on a service page |
 | project_discussion_click | LinkedIn contact action |
-| consulting_booking_click | Calendar action, with the destination omitted |
 
 Use service_id and referral_channel as event dimensions. Referrals describe
 the previous hop, not guaranteed acquisition. Missing referrers fall under
