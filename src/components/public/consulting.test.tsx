@@ -10,7 +10,9 @@ it("keeps service discovery, navigation, analytics and evidence aligned", () => 
   expect(consultingPaths).toEqual(["/consulting", ...paths]);
   expect(index("article a").toArray().map(node => index(node).attr("href"))).toEqual(paths);
   const catalog = serviceCatalog();
-  expect(catalog.itemListElement).toHaveLength(6);
+  expect(catalog.itemListElement).toHaveLength(13);
+  expect(new Set(paths).size).toBe(13);
+  expect(index("#services section").toArray().map(node => index(node).find("article").length)).toEqual([5, 4, 4]);
   services.forEach((service, i) => {
     const page = load(renderToStaticMarkup(<Consulting service={service} />));
     expect(page("h1").text()).toEqual(service.title);

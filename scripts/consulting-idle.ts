@@ -43,7 +43,7 @@ async function main() {
         assert(text.includes("OfferCatalog") || text.includes("Related work"), path);
         assert.equal(attempts, 0, path);
       }
-      console.log(pass, "8 routes,", attempts, "SQL connection attempts");
+      console.log(pass, consultingPaths.length + 1, "routes,", attempts, "SQL connection attempts");
     }
     await delay(500);
     assert.equal(attempts, 0);

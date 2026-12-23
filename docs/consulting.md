@@ -2,7 +2,7 @@
 
 ## Offer and discovery
 
-Independent work is separate from recruitment. The six services live in
+Independent work is separate from recruitment. The 13 services across strategy, leadership and engineering live in
 `src/modules/public/consulting.ts`. Keep the analytics path allowlist and the
 catalog test in sync. Use public examples only. The application makes no
 promise about availability dates, price, compliance or savings.
@@ -16,7 +16,7 @@ links do not guarantee ranking or inclusion in an answer.
 ## Deployment order
 
 1. Publish the personal site first. Confirm HTTP 200 and canonical URLs for
-   the seven pages, the JSON catalog, sitemap, robots and discovery files.
+   the 14 pages, the JSON catalog, sitemap, robots and discovery files.
    Verify LinkedIn is the only consulting contact action.
 2. Confirm the manual GA4 stream gate and settings projection. If telemetry
    is disabled or unavailable, record the gap. Never infer zero demand.

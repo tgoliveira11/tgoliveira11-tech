@@ -5,7 +5,17 @@ import type { CASES } from "@/modules/public/case-studies";
 const heading = "mb-3 text-2xl font-semibold tracking-tight";
 const link = "text-[var(--primary)] underline underline-offset-4";
 
+const consultingByCase = {
+  "saas-modernization": ["legacy-modernization", "Plan a legacy migration"],
+  "enterprise-ai": ["engineering-team-assessment", "Review your engineering team’s delivery process"],
+  "gol-multi-cloud": ["cloud-migration", "Plan a cloud migration"],
+  "gol-aircraft-maintenance": ["software-architecture", "Discuss an architecture review"],
+  "b2b-mobility": ["fractional-cto", "Explore fractional CTO support"],
+  frontpay: ["delivery-recovery", "Discuss a delivery recovery plan"],
+} as const;
+
 export function CaseDetail({ item }: { item: typeof CASES[number] }) {
+  const [service, label] = consultingByCase[item.id];
   return (
     <article className="mx-auto max-w-3xl space-y-9 leading-7">
       <nav aria-label="Breadcrumb" className="text-sm">
@@ -47,7 +57,7 @@ export function CaseDetail({ item }: { item: typeof CASES[number] }) {
           {item.writing && <li><Link className={link} href={item.writing.path}>{item.writing.label}</Link></li>}
           {item.id === "gol-aircraft-maintenance" && <li><Link className={link} prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href="/blog/aircraft-maintenance-data-platform">From Paper to Data</Link></li>}
           <li><Link className={link} href={item.experienceId ? "/experience#" + item.experienceId : "/experience"}>Explore professional experience</Link></li>
-          <li><ConsultingLink service="software-architecture">Discuss an architecture review</ConsultingLink></li>
+          <li><ConsultingLink service={service}>{label}</ConsultingLink></li>
         </ul>
       </section>
       <p className="text-sm text-[var(--muted)]">This first-person account omits confidential implementation details and unpublished metrics. Related writing provides context.</p>
