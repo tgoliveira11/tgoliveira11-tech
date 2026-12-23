@@ -63,7 +63,7 @@ export default async function TechnicalDetails({ params }: Props) {
           <p className="text-sm text-[var(--muted)]">Evidence from the public repository and documentation reviewed on {project.readmeReviewedOn}.</p>
         </section>
         {project.mcpServers?.map(server => (
-          <section key={server.registryName} className="space-y-3">
+          <section key={server.name} className="space-y-3">
             <h2 className="text-2xl font-semibold">{server.name}</h2>
             <p>{server.description} {server.policy}</p>
             <Link className="editorial-text-link" href={groupPath("mcp-servers")}>MCP guides and registry →</Link>

@@ -1,6 +1,8 @@
 # Current product surface
 
-SelahKeep cards link to the public notebook demo. The technical page covers private journaling, two-way Kanban updates, local transcription, AI Capture permissions and vault recovery.
+Projects shows the first three entries per collection. Expand each list in place or open its dedicated page. SelahKeep Capture MCP is a preview without a registry link.
+
+SelahKeep cards link to the public notebook demo. The technical page covers private journaling, two-way Kanban updates, local transcription, SelahKeep Capture MCP permissions, encrypted inbox imports and vault recovery.
 
 The Products catalog starts with a searchable LiqSense feature at `/products#liqsense`. It links to the public product and Private Mode guide. Private-source products stay outside the open-source inventory.
 

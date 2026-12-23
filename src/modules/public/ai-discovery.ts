@@ -69,7 +69,8 @@ function renderPublicPages(config: BlogConfig): string {
 function renderMcpServers(config: BlogConfig): string {
   return MCP_SERVERS.map(({ server }) => {
     const guide = new URL(server.guide, baseUrl(config)).href;
-    return `- [${server.name}](${guide}) (${server.transport}) — ${server.description} ${server.policy} [MCP Registry](${registryUrl(server)})`;
+    const registry = registryUrl(server);
+    return `- [${server.name}](${guide}) (${server.transport}) — ${server.description} ${server.policy}${registry ? ` [MCP Registry](${registry})` : ""}`;
   }).join("\n");
 }
 
