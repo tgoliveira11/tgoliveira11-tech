@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { booking, consultingIntro, services, serviceCatalog, type Service } from "@/modules/public/consulting";
+import { consultingIntro, services, serviceCatalog, type Service } from "@/modules/public/consulting";
 import { CANONICAL_ORIGIN as origin } from "@/modules/public/site-origin";
 import { PUBLIC_AUTHOR_PROFILE } from "@/modules/public/author-profile";
 import { stringifyJsonLd } from "@/modules/public/seo";
@@ -18,9 +18,6 @@ function Contact() {
     <a className="editorial-button editorial-button-primary" href={PUBLIC_AUTHOR_PROFILE.linkedIn}
       target="_blank" rel="noopener noreferrer" data-analytics-event="project_discussion_click" data-analytics-component="consulting">
       Discuss a project on LinkedIn <span aria-hidden>↗</span></a>
-    <a className="editorial-text-link" href={booking} target="_blank" rel="noopener noreferrer"
-      data-analytics-event="consulting_booking_click" data-analytics-component="consulting">
-      Schedule an introduction <span aria-hidden>↗</span></a>
   </div>;
 }
 

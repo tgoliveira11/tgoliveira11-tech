@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const metrics = ["visits", "evidenceClicks", "discussionClicks", "bookingClicks", "qualifiedLeads", "contracts", "searchImpressions", "searchClicks", "aiReferrals"];
+const metrics = ["visits", "evidenceClicks", "discussionClicks", "qualifiedLeads", "contracts", "searchImpressions", "searchClicks", "aiReferrals"];
 function day(date) {
   const value = new Date(date + "T00:00:00Z");
   assert(Number.isFinite(+value) && value.toISOString().slice(0,10) === date, "Expected YYYY-MM-DD");

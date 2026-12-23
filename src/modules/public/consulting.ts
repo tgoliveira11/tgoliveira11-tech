@@ -1,7 +1,7 @@
 import { CANONICAL_ORIGIN } from "./site-origin";
 
 export const consultingIntro = "I take on selected freelance software projects and independent consulting engagements, from a technical review to a working integration.";
-export { booking, consultingPaths } from "./consulting-paths";
+export { consultingPaths } from "./consulting-paths";
 
 export const services = [
   {

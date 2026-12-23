@@ -17,7 +17,7 @@ links do not guarantee ranking or inclusion in an answer.
 
 1. Publish the personal site first. Confirm HTTP 200 and canonical URLs for
    the seven pages, the JSON catalog, sitemap, robots and discovery files.
-   Verify both contact destinations without submitting a booking.
+   Verify LinkedIn is the only consulting contact action.
 2. Confirm the manual GA4 stream gate and settings projection. If telemetry
    is disabled or unavailable, record the gap. Never infer zero demand.
 3. Only then publish the four independent README and showcase referrals.
@@ -63,7 +63,7 @@ and offline. No personal data, billing integration, scheduled job or SQL.
 Example shape for a fully observed quiet day
 
 ```json
-[{"date":"2027-01-01","visits":0,"evidenceClicks":0,"discussionClicks":0,"bookingClicks":0,"qualifiedLeads":0,"contracts":0,"searchImpressions":0,"searchClicks":0,"aiReferrals":0}]
+[{"date":"2027-01-01","visits":0,"evidenceClicks":0,"discussionClicks":0,"qualifiedLeads":0,"contracts":0,"searchImpressions":0,"searchClicks":0,"aiReferrals":0}]
 ```
 
 Use distinct GA4 sessions touching a consulting page for visits, event counts
