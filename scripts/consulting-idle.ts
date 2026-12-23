@@ -15,6 +15,11 @@ async function main() {
   const address = trap.address();
   assert(address && typeof address !== "string");
   const base = "http://127.0.0.1:3197";
+  function localRequest(path: string) {
+    const url = new URL(path, base);
+    assert.equal(url.origin, base);
+    return fetch(url, { redirect: "error", signal: AbortSignal.timeout(8000) });
+  }
   const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3197", "-H", "127.0.0.1"], {
     env: {
       PATH: process.env.PATH, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1",
@@ -27,12 +32,12 @@ async function main() {
   try {
     for (let i = 0; i < 50; i++) {
       assert.equal(app.exitCode, null);
-      if (await fetch(base + "/services.json").catch(() => null)) break;
+      if (await localRequest("/services.json").catch(() => null)) break;
       await delay(200);
     }
     for (const pass of ["cold", "repeat"]) {
       for (const path of [...consultingPaths, "/services.json"]) {
-        const res = await fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(8000) });
+        const res = await localRequest(path);
         assert.equal(res.status, 200, path);
         const text = await res.text();
         assert(text.includes("OfferCatalog") || text.includes("Related work"), path);
