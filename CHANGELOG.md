@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Organize Skills into eight searchable areas with role, case study, writing and independent project evidence.
+- Link SelahKeep Capture MCP to its official registry entry and npm package.
+
 - List SelahKeep Capture MCP in Projects with setup requirements and capture privacy limits.
 
 - Give MCP reference links the full width of mobile project cards and keep scan labels readable.

@@ -74,7 +74,7 @@ describe("AI discovery helpers", () => {
     expect(text).toContain("Engineering Lead - AI Platforms & Agentic Systems");
     expect(text).toContain("https://example.com/mcp/postforge-publisher");
     expect(text).toContain("https://outpost.tgoliveira11.tech/agents");
-    expect(text.match(/MCP Registry/g)).toHaveLength(3);
+    expect(text.match(/MCP Registry/g)).toHaveLength(4);
     expect(text).not.toContain("gmail");
     expect(text).toContain("AI Engineering");
     expect(text).toContain("measurement");
@@ -94,7 +94,7 @@ describe("AI discovery helpers", () => {
     expect(text).toContain("TELUS enterprise conversational and agentic AI");
     expect(text).toContain("https://example.com/mcp/postforge-publisher");
     expect(text).toContain("https://outpost.tgoliveira11.tech/agents");
-    expect(text.match(/MCP Registry/g)).toHaveLength(3);
+    expect(text.match(/MCP Registry/g)).toHaveLength(4);
     expect(text).not.toContain("gmail");
     expect(text).toContain("Use product and reliability signals together.");
   });

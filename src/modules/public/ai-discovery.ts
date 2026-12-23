@@ -2,7 +2,7 @@ import type { FullFeedBundle } from "./public-posts.repository";
 import { CASES } from "./case-studies";
 import { groupPath, projectGroups, PUBLIC_PROJECT_GROUPS, MCP_SERVERS, OPEN_SOURCE_PROJECTS, registryUrl } from "./open-source-portfolio";
 import { normalizePublicSiteOrigin } from "./site-origin";
-import { CURRENT_ROLE, PROFILE_JSON_PATH, PROFESSIONAL_PAGES, PROFESSIONAL_PROFILE, PUBLIC_IDENTITY_FACTS } from "./professional-profile";
+import { PROFESSIONAL_SKILL_GROUPS, CURRENT_ROLE, PROFILE_JSON_PATH, PROFESSIONAL_PAGES, PROFESSIONAL_PROFILE, PUBLIC_IDENTITY_FACTS } from "./professional-profile";
 import type { BlogConfig } from "./blog-config";
 import { ABOUT_PAGE_CONTENT, ABOUT_PAGE_PATH } from "./about-content";
 import { PUBLIC_AUTHOR_PROFILE } from "./author-profile";
@@ -131,6 +131,10 @@ This file is a concise, AI-readable map of the public content on ${baseUrl(sourc
 
 ${renderPublicPages(source.config)}
 
+## Skills
+
+${PROFESSIONAL_SKILL_GROUPS.map(group => `- [${group.name}](${absoluteUrl(source.config, "/skills#" + group.id)}) — ${group.items.map(item => item.name).join(", ")}`).join("\n")}
+
 ## MCP Servers
 
 ${renderMcpServers(source.config)}
@@ -188,6 +192,10 @@ ${intro}
 ## Public Pages
 
 ${renderPublicPages(source.config)}
+
+## Skills
+
+${PROFESSIONAL_SKILL_GROUPS.map(group => `- [${group.name}](${absoluteUrl(source.config, "/skills#" + group.id)}) — ${group.items.map(item => item.name).join(", ")}`).join("\n")}
 
 ## MCP Servers
 

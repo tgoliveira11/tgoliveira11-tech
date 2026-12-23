@@ -121,7 +121,7 @@ async function main() {
     }
   }
 
-  for (const repository of ["outpost", "postforge", "zerocost-mcp"]) {
+  for (const repository of ["outpost", "postforge", "zerocost-mcp", "selahkeep"]) {
     assert(references.has("tgoliveira11/" + repository), repository);
     assert(registryProjects.has("tgoliveira11/" + repository), repository);
   }

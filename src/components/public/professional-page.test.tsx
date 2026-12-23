@@ -132,6 +132,22 @@ describe("professional pages server html", () => {
   });
 
 
+  it("distinguishes independent work from employment and exposes evidence before hydration", () => {
+    const $ = load(renderToStaticMarkup(<ProfessionalPageBody page="skills" baseUrl="https://example.com" />));
+    expect($("details[data-skills]")).toHaveLength(8);
+    expect($("#ios").text()).toContain("SwiftUI");
+    expect($("#ios").text()).toContain("Independent projects");
+    expect($("#ios").text()).not.toContain("Open source");
+    expect($("#ios a").attr("href")).toBe("/products#liqsense");
+    expect($("#mcp a")).toHaveLength(4);
+    expect($("#agentic-systems").text()).toContain("Hands-on");
+    expect($("#browser-extensions").text()).toContain("Native Messaging");
+    expect($("#text-to-sql a[href^='/blog/']")).toHaveLength(1);
+    $("details[data-skills] li").each((_, el) => {
+      expect($(el).find("a").length).toBeGreaterThan(0);
+    });
+  });
+
   it("renders employment, skills, projects, and recruiter interests without a script runtime", () => {
     const experience = renderToStaticMarkup(<ProfessionalPageBody page="experience" baseUrl="https://example.com" />);
     const skills = renderToStaticMarkup(<ProfessionalPageBody page="skills" baseUrl="https://example.com" />);
