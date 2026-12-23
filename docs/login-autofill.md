@@ -117,4 +117,11 @@ and simulated OAuth with real TOTP passed on the new origin. The original
 origin verified the second-step passkey with no password submission. On
 the new origin both controls appeared but automatic password sign-in
 completed before passkey selection. Count that as a password run only.
+
+On a separate run on the new origin, reselecting the same item, hovering
+for eight seconds and choosing Continue opened the password step. Clicking
+the password field immediately paused automatic submission. Enpass filled
+the password, but choosing the passkey resulted in zero password POSTs,
+one successful passkey verification and one MFA submission. The dashboard
+opened and logout held for ten seconds. This test used an extra focus click.
 No lab instrumentation, host mapping or test account is part of the app.
