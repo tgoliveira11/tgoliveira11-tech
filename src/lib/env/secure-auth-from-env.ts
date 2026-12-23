@@ -1,3 +1,4 @@
+import { APEX_HOST, CANONICAL_ORIGIN } from "@/modules/public/site-origin";
 import type { SecureAuthConfig } from "@tgoliveira/secure-auth";
 import type { PasswordPolicyEnforcement } from "@tgoliveira/secure-auth/client/password-policy";
 import { resolveAuthCookiePrefix } from "@/lib/auth/auth-cookie-prefix";
@@ -80,6 +81,9 @@ export function buildSecureAuthConfigFromEnv(
   const appSlug = resolveAuthCookiePrefix(env, defaults.appSlug);
   const baseUrl =
     readFirstEnv(env, ["APP_BASE_URL", "NEXTAUTH_URL"]) ?? defaults.baseUrl;
+
+  const webauthnOrigin = readEnv(env, "WEBAUTHN_ORIGIN") ?? baseUrl;
+  const apexOrigin = `https://${APEX_HOST}`;
 
   const requireEmailVerification = readBooleanEnv(
     env,
@@ -314,7 +318,9 @@ export function buildSecureAuthConfigFromEnv(
     webauthn: {
       rpId: readEnv(env, "WEBAUTHN_RP_ID") ?? "localhost",
       rpName: readEnv(env, "WEBAUTHN_RP_NAME") ?? appName,
-      origin: readFirstEnv(env, ["WEBAUTHN_ORIGIN", "APP_BASE_URL", "NEXTAUTH_URL"]) ?? baseUrl,
+      origin: webauthnOrigin === apexOrigin || webauthnOrigin === `${apexOrigin}/`
+        ? CANONICAL_ORIGIN
+        : webauthnOrigin,
     },
     captcha: {
       enabled: readBooleanEnv(env, ["AUTH_CAPTCHA_ENABLED"], false),
