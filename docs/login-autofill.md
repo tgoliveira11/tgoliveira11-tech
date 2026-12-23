@@ -1,6 +1,6 @@
 # Login and password manager maintenance
 
-The site uses Secure Auth 0.16.2 with two-step login and saved-login submission.
+The site uses Secure Auth 0.16.3 with two-step login and saved-login submission.
 Keep NextAuth 4 on UUID 11 and allow Secure Auth to use UUID 14. The route
 marker is a rendering hint only. Never authorize a request from a header,
 email draft, client session or query parameter. Keep the existing cookie
@@ -28,6 +28,11 @@ prefix, server challenge checks, CSRF protections and form POST rewrites.
 - With a saved email, hover over or focus the passkey option for eight
   seconds. Verify no navigation. Choose the passkey, confirm the platform
   prompt and expect a new MFA document without a password POST.
+- After Continue, wait for password autofill and move directly to the
+  passkey button without clicking the password field or pressing a key.
+  Hover for eight seconds, choose the passkey and verify one successful
+  assertion, zero password submissions and one MFA. Repeat after selecting
+  the same saved item again on the email step.
 - In a fresh tab, let a saved email advance to the password document.
   Verify saved password submission once and credential challenge rendering.
   Test CAPTCHA separately with manual completion. Never disable it to make
@@ -125,3 +130,13 @@ the password, but choosing the passkey resulted in zero password POSTs,
 one successful passkey verification and one MFA submission. The dashboard
 opened and logout held for ten seconds. This test used an extra focus click.
 No lab instrumentation, host mapping or test account is part of the app.
+
+## Official 0.16.3 follow-up, December 23, 2026
+
+With the same isolated origin and paired Firefox and Enpass profile, both
+second-step passkey runs passed. After password autofill, the pointer went
+directly to the passkey button. The measured hover intervals were 8.175
+seconds without reselection and 8.174 seconds after selecting the same
+item again. Neither run required clicking the password field. Each recorded
+one successful passkey verification, zero password POSTs, one MFA submission,
+dashboard access and ten seconds on the public homepage after sign-out.

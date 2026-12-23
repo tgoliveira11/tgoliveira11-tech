@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Update Secure Auth to 0.16.3 so users can choose a passkey after password autofill without clicking the password field.
+
 - Return to the public homepage on admin sign-out to prevent automatic reauthentication.
 
 - Enable Next.js authentication interrupts so the admin guard can return HTTP 403 for pending and unauthorized sessions.
