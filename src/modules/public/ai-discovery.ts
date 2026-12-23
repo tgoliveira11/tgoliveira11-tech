@@ -1,3 +1,4 @@
+import { services, consultingIntro } from "./consulting";
 import type { FullFeedBundle } from "./public-posts.repository";
 import { CASES } from "./case-studies";
 import { groupPath, projectGroups, PUBLIC_PROJECT_GROUPS, MCP_SERVERS, OPEN_SOURCE_PROJECTS, registryUrl } from "./open-source-portfolio";
@@ -131,6 +132,14 @@ This file is a concise, AI-readable map of the public content on ${baseUrl(sourc
 
 ${renderPublicPages(source.config)}
 
+## Independent consulting
+
+${consultingIntro}
+
+- [Discuss a project](${absoluteUrl(source.config, "/consulting")})
+- [Service catalog](${absoluteUrl(source.config, "/services.json")})
+${services.map(service => `- [${service.title}](${absoluteUrl(source.config, "/consulting/" + service.slug)}) — ${service.summary}`).join("\n")}
+
 ## Skills
 
 ${PROFESSIONAL_SKILL_GROUPS.map(group => `- [${group.name}](${absoluteUrl(source.config, "/skills#" + group.id)}) — ${group.items.map(item => item.name).join(", ")}`).join("\n")}
@@ -192,6 +201,14 @@ ${intro}
 ## Public Pages
 
 ${renderPublicPages(source.config)}
+
+## Independent consulting
+
+${consultingIntro}
+
+- [Discuss a project](${absoluteUrl(source.config, "/consulting")})
+- [Service catalog](${absoluteUrl(source.config, "/services.json")})
+${services.map(service => `- [${service.title}](${absoluteUrl(source.config, "/consulting/" + service.slug)}) — ${service.summary}`).join("\n")}
 
 ## Skills
 

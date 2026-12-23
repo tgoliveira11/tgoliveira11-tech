@@ -31,7 +31,7 @@ export function SiteNav({ children, onDemand, deferProfile }: { children?: React
   }, []);
 
   function link(href: string, label: string) {
-    return <Link prefetch={(href === "/blog" ? onDemand : deferProfile) ? false : undefined} href={href} aria-current={pathname === href ? "page" : href !== "/portfolio" && pathname.startsWith(href + "/") ? "location" : undefined}
+    return <Link prefetch={href === "/consulting" || (href === "/blog" ? onDemand : deferProfile) ? false : undefined} href={href} aria-current={pathname === href ? "page" : href !== "/portfolio" && pathname.startsWith(href + "/") ? "location" : undefined}
       data-analytics-event="professional_nav_click" data-analytics-component="site_nav"
       onClick={close}>{label}</Link>;
   }
@@ -52,9 +52,11 @@ export function SiteNav({ children, onDemand, deferProfile }: { children?: React
               <summary>Projects <span aria-hidden="true">⌄</span></summary>
               <ul className="editorial-nav-dropdown">
                 {projects.map(({ href, label }) => <li key={href}>{link(href, label)}</li>)}
+                <li className="min-[520px]:hidden">{link("/consulting", "Consulting")}</li>
               </ul>
             </details>
           </li>
+          <li className="max-[520px]:hidden">{link("/consulting", "Consulting")}</li>
           <li>{link("/blog", "Insights")}</li>
           <li><Link prefetch={onDemand ? false : undefined} href="/search" aria-label="Search" onClick={close}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

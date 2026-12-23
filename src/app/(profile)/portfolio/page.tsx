@@ -1,3 +1,4 @@
+import { ConsultingLink } from "@/components/public/consulting-link";
 import { PublicPageHero } from "@/components/public/public-page-hero";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import { PublicLayout } from "@/components/public/public-layout";
@@ -19,6 +20,7 @@ export default async function Portfolio() {
         <PublicPageHero title="Projects" description="Explore MCP servers, platforms, applications and developer tools. Browse by product or find projects with open-source licenses." />
         <ProjectNav current="/portfolio" />
         <SolutionCatalog scope="all" />
+        <ConsultingLink>Discuss a similar project</ConsultingLink>
       </PublicPageShell>
     </PublicLayout>
   );

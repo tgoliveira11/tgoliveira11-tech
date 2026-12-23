@@ -467,3 +467,15 @@ describe("Google Analytics public wiring", () => {
     expect(JSON.stringify(gtag.mock.calls)).not.toContain("private");
   });
 });
+
+it("measures consulting referrals and booking intent without private query data", () => {
+  const path = "/consulting/mcp-development";
+  const { events } = stubBrowser("https://example.com" + path + "?token=hidden", "https://chatgpt.com/c/private-session");
+  trackGoogleAnalyticsNavigation(measurementId, path, new URLSearchParams());
+  const bookingData = { analyticsEvent: "consulting_booking_click", analyticsComponent: "consulting" };
+  trackGoogleAnalyticsClick(measurementId, "https://example.com/unknown", bookingData);
+  trackGoogleAnalyticsClick(measurementId, "https://calendar.app.google/2A6jcwsf55462cQS9", bookingData);
+  expect(events().map(event => event[1])).toEqual(["page_view", "service_view", "consulting_booking_click"]);
+  expect(events()[1][2]).toMatchObject({ referral_channel: "chatgpt.com", service_id: "mcp-development" });
+  expect(JSON.stringify(events())).not.toMatch(/hidden|private-session|2A6jcwsf55462cQS9/);
+});

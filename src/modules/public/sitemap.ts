@@ -1,3 +1,4 @@
+import { consultingPaths } from "./consulting";
 import { CASES } from "./case-studies";
 import { categoryPaths, OPEN_SOURCE_PROJECTS } from "./open-source-portfolio";
 import { normalizePublicSiteOrigin } from "./site-origin";
@@ -24,7 +25,7 @@ export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitema
     { url: `${baseUrl}/mcp/postforge-publisher`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${baseUrl}/tags`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     { url: `${baseUrl}/categories`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
-    ...[ABOUT_PAGE_PATH, ...categoryPaths, "/portfolio", "/products",
+    ...[...consultingPaths, ABOUT_PAGE_PATH, ...categoryPaths, "/portfolio", "/products",
       ...CASES.map(item => "/projects/" + item.id),
       ...OPEN_SOURCE_PROJECTS.map(project => "/portfolio/" + project.id), ...Object.values(PROFESSIONAL_PAGES).map(({ path }) => path)].map((path) => ({
       url: `${baseUrl}${path}`,
@@ -72,6 +73,7 @@ Disallow: /api/account
 # ${baseUrl}/llms.txt
 # ${baseUrl}/llms-full.txt
 # ${baseUrl}/profile.json
+# ${baseUrl}/services.json
 
 Sitemap: ${baseUrl}/sitemap.xml
 `;

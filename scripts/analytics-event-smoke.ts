@@ -1,3 +1,4 @@
+import { consultingPaths } from "../src/modules/public/consulting-paths";
 import assert from "node:assert/strict";
 import { load } from "cheerio";
 import { trackGoogleAnalyticsClick, trackGoogleAnalyticsNavigation } from "../src/components/public/google-analytics";
@@ -17,7 +18,7 @@ async function main() {
   const registryProjects = new Set<string>();
   const guideSources = new Set<string>();
   const sections = new Set<string>();
-  const routes = [...fixture.htmlPages, ...categoryPaths, guide, "/products", "/portfolio",
+  const routes = [...consultingPaths, ...fixture.htmlPages, ...categoryPaths, guide, "/products", "/portfolio",
     ...OPEN_SOURCE_PROJECTS.map(item => "/portfolio/" + item.id),
     ...CASES.map(item => "/projects/" + item.id), ...fixture.seeded.listingPaths, fixture.seeded.articlePath];
   const tested = new Set<string>();
@@ -48,6 +49,11 @@ async function main() {
       },
     });
 
+    if (consultingPaths.includes(route)) {
+      trackGoogleAnalyticsNavigation(measurementId, route, location.searchParams);
+      assert.deepEqual(capture.map(({ name }) => name), ["page_view", route === "/consulting" ? "consulting_view" : "service_view"]);
+      assert.equal(capture[1].fields.service_id, route.split("/")[2] ?? "overview");
+    }
     if (route === guide) {
       trackGoogleAnalyticsNavigation(measurementId, route, location.searchParams);
       assert.deepEqual(capture.map(({ name }) => name), ["page_view", "publisher_guide_view"]);
@@ -73,7 +79,7 @@ async function main() {
       assert.equal(fields.page_path, location.pathname);
       assert.equal(fields.send_to, measurementId);
       assert.equal(fields.source, analyticsSource);
-      if (name === "recruiter_booking_click") {
+      if (name === "recruiter_booking_click" || name === "consulting_booking_click") {
         assert.equal(fields.link_url, undefined, "The external booking URL stays out of analytics");
       } else {
         assert.equal(fields.link_url, destination.origin + destination.pathname);
@@ -130,10 +136,10 @@ async function main() {
   assert.deepEqual([...tested].sort(), [
     "about_cta_click", "about_selected_work_click", "about_work_cta_click",
     "article_author_about_click", "article_card_click", "article_cta_click",
-    "case_study_index_click", "github_cta_click", "home_explore_work_click",
+    "case_study_index_click", "consulting_booking_click", "github_cta_click", "home_explore_work_click",
     "home_featured_insight_click", "linkedin_cta_click", "professional_nav_click",
-    "project_link_click", "publisher_guide_click", "publisher_section_click",
-    "recruiter_booking_click", "recruiter_cta_click", "related_article_click", "resume_download",
+    "project_discussion_click", "project_link_click", "publisher_guide_click", "publisher_section_click",
+    "recruiter_booking_click", "recruiter_cta_click", "related_article_click", "resume_download", "service_evidence_click",
   ]);
   console.log(`Checked ${activations} rendered anchors across ${routes.length} routes and ${tested.size} click events with a local collector.`);
 }

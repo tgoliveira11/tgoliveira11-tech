@@ -1,3 +1,4 @@
+import { ConsultingLink } from "@/components/public/consulting-link";
 import { PublicPageHero } from "@/components/public/public-page-hero";
 import { PublicPageShell } from "@/components/public/public-page-shell";
 import { PublicLayout } from "@/components/public/public-layout";
@@ -18,6 +19,7 @@ export default async function Products() {
         <PublicPageHero title="Products" description="Try the public experiences and explore the engineering decisions behind each product." />
         <ProjectNav current="/products" />
         <SolutionCatalog scope="products" />
+        <ConsultingLink service="custom-software-development">Plan a product or MVP</ConsultingLink>
       </PublicPageShell>
     </PublicLayout>
   );

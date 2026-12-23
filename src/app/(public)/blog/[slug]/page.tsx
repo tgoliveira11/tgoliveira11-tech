@@ -1,3 +1,4 @@
+import { ConsultingLink } from "@/components/public/consulting-link";
 import { articlePage } from "@/modules/public/article-snapshot";
 import { insightsPath, type InsightParams } from "@/lib/insight-filter";
 import { responsiveArticleHtml } from "@/modules/public/inline-media";
@@ -93,6 +94,12 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
         />
 
         <RelatedProjects slug={bundle.post.slug} />
+        {bundle.post.slug === "why-zerocost-mcp-returns-63-and-still-says-unknown" &&
+          <ConsultingLink service="cloud-cost-optimization">Review your cloud costs</ConsultingLink>}
+        {bundle.post.slug === "2026-07-24-observability-agentic-systems" &&
+          <ConsultingLink service="ai-agent-integration">Plan an agent integration</ConsultingLink>}
+        {bundle.post.slug === "2023-06-16-software-solution-system-architecture" &&
+          <ConsultingLink service="software-architecture">Discuss an architecture review</ConsultingLink>}
         <ArticleAuthorBox />
         <ProfessionalContextLinks categorySlug={bundle.category?.slug} postSlug={bundle.post.slug} />
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { ConsultingLink } from "./consulting-link";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { skillCatalog } from "@/modules/public/skill-catalog";
@@ -62,6 +63,14 @@ export function SkillCatalog({ groups }: { groups: typeof skillCatalog }) {
             </li>
           ))}
         </ul>
+        <div className="px-5 pb-4">
+          <ConsultingLink service={group.id === "enterprise-ai" ? "ai-agent-integration" :
+            group.id === "multi-cloud" ? "cloud-cost-optimization" :
+            group.id === "security" ? "security-and-privacy" :
+            ["leadership", "software"].includes(group.id) ? "software-architecture" : "custom-software-development"}>
+            Discuss a project in this area
+          </ConsultingLink>
+        </div>
       </details>
     ))}
   </div>;

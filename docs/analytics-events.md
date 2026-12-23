@@ -109,3 +109,25 @@ of `media_local` by the sum of `media_count` for an approximate local reuse
 rate. Cached responses can repeat earlier timing labels. Buffer limits,
 browser support and dropped page exits can reduce coverage. Use provider
 metrics for billing and origin traffic.
+
+## Independent consulting
+
+The public consulting layout uses the existing manual GA4 gate and the
+shared settings projection. If settings cannot be read, it disables analytics
+instead of opening a database connection. No tracking scripts are added.
+
+| Event | Trigger |
+| --- | --- |
+| consulting_view | Consulting overview navigation |
+| service_view | Navigation to one of six known service paths |
+| service_evidence_click | Internal proof link on a service page |
+| project_discussion_click | LinkedIn contact action |
+| consulting_booking_click | Calendar action, with the destination omitted |
+
+Use service_id and referral_channel as event dimensions. Referrals describe
+the previous hop, not guaranteed acquisition. Missing referrers fall under
+direct. Google referrals do not identify AI Overviews. No search queries,
+contact details, calendar identifiers or free-text inputs are collected here.
+There is no submission form. Neither a click nor a scheduled conversation
+emits consulting_lead_submitted. Use the [offline review](consulting.md)
+for confirmed inquiries.

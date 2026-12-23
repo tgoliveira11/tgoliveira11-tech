@@ -18,6 +18,7 @@ const groups = [
   { title: "Work", links: [
     PROFESSIONAL_PAGES.projects,
     { path: "/portfolio", label: "Projects" },
+    { path: "/consulting", label: "Consulting" },
     { path: "/blog", label: "Insights" },
   ] },
 ];
@@ -42,7 +43,7 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
               <ul>
                 {links.map(({ path, label }) => (
                   <li key={path}>
-                    <Link prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={path} className={linkStyle}
+                    <Link prefetch={path === "/consulting" || process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={path} className={linkStyle}
                       data-analytics-event={path === PROFESSIONAL_PAGES.recruiters.path ? "recruiter_cta_click" : "professional_nav_click"}
                       data-analytics-component="site_footer">
                       {label}

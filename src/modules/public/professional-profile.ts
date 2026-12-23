@@ -938,7 +938,7 @@ export const PROFESSIONAL_PAGES = {
   resume: { path: "/resume", label: "Resume", description: "Executive résumé for Thiago Goulart de Oliveira covering engineering leadership, enterprise AI, cloud architecture and product delivery." },
   recruiters: { path: "/recruiters", label: "For Recruiters", description: "Open to leadership opportunities across enterprise AI, technology platforms, architecture and product engineering." },
   openSource: { path: "/open-source", label: "Open Source", description: "Platforms, libraries, applications, developer tools and MCP servers by Thiago Goulart de Oliveira, with source code, documentation and contributions to other projects." },
-  contact: { path: "/contact", label: "Contact", description: "Message me on LinkedIn about engineering leadership roles or explore my work on GitHub." },
+  contact: { path: "/contact", label: "Contact", description: "Get in touch about an independent project or an engineering leadership role." },
 } as const satisfies Record<ProfessionalPageKey, { path: string; label: string; description: string }>;
 
 export const CURRENT_ROLE = PROFESSIONAL_EXPERIENCE[0];
@@ -1163,6 +1163,8 @@ export function buildPublicProfileDocument(baseUrl: string) {
       about: absolute("/about"),
       experience: absolute(PROFESSIONAL_PAGES.experience.path),
       skills: absolute(PROFESSIONAL_PAGES.skills.path),
+      consulting: absolute("/consulting"),
+      services: absolute("/services.json"),
       projects: absolute(PROFESSIONAL_PAGES.projects.path),
       resume: absolute(PROFESSIONAL_PAGES.resume.path),
       recruiters: absolute(PROFESSIONAL_PAGES.recruiters.path),
