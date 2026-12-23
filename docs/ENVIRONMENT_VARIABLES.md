@@ -61,7 +61,7 @@ See [reader sleep controls](reader-sleep.md) before enabling any of the followin
 | `NEXTAUTH_URL` | Auth callback base URL | — | Match `APP_BASE_URL` in most setups |
 | `NEXTAUTH_SECRET` | Session encryption secret | — | **Required** in production |
 | `AUTH_AFTER_LOGIN_PATH` | Post-login redirect | `/admin` | |
-| `AUTH_AFTER_LOGOUT_PATH` | Post-logout redirect | `/login` | |
+| `AUTH_AFTER_LOGOUT_PATH` | Post-logout redirect | `/` | Legacy login targets resolve to the homepage to prevent automatic reauthentication. |
 | `AUTH_REDIRECT_AUTHENTICATED_FROM_GUEST_PAGES` | Redirect signed-in users away from `/login`, `/register`, `/forgot-password` | `true` | Client + proxy middleware (secure-auth ≥ 0.1.20) |
 | `AUTH_AUTHENTICATED_REDIRECT_PATH` | Target when redirecting from guest auth pages | `AUTH_AFTER_LOGIN_PATH` (`/admin`) | Usually `/admin` in this repo |
 

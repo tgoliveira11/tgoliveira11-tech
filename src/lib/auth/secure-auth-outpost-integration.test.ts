@@ -16,10 +16,11 @@ describe("published Secure Auth and Outpost 2", () => {
   it("loads the pinned release with the site's dependency versions", () => {
     const lock = JSON.parse(readFileSync(resolve("package-lock.json"), "utf8"));
     const auth = lock.packages["node_modules/@tgoliveira/secure-auth"];
-    expect(SECURE_AUTH_PACKAGE_VERSION).toBe("0.13.2");
+    expect(SECURE_AUTH_PACKAGE_VERSION).toBe("0.16.2");
+    expect(lock.packages[""].dependencies["@tgoliveira/secure-auth"]).toBe(SECURE_AUTH_PACKAGE_VERSION);
     expect(auth.version).toBe(SECURE_AUTH_PACKAGE_VERSION);
     expect(auth.resolved).toBe(
-      "https://registry.npmjs.org/@tgoliveira/secure-auth/-/secure-auth-0.13.2.tgz",
+      "https://registry.npmjs.org/@tgoliveira/secure-auth/-/secure-auth-0.16.2.tgz",
     );
     expect(auth.integrity).toMatch(/^sha512-/);
     expect(lock.packages["node_modules/@tgoliveira/outpost"].version).toBe("2.1.1");

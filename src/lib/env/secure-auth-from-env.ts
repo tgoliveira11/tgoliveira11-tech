@@ -126,7 +126,9 @@ export function buildSecureAuthConfigFromEnv(
   );
 
   const afterLoginPath = readEnv(env, "AUTH_AFTER_LOGIN_PATH") ?? defaults.afterLoginPath ?? "/";
-  const afterLogoutPath = readEnv(env, "AUTH_AFTER_LOGOUT_PATH") ?? defaults.afterLogoutPath ?? "/login";
+  const logoutTarget = readEnv(env, "AUTH_AFTER_LOGOUT_PATH") ?? defaults.afterLogoutPath ?? "/";
+  // Legacy deployments point to the auto-submitting login form.
+  const afterLogoutPath = /^\/login\/?(?:[?#]|$)/.test(logoutTarget) ? "/" : logoutTarget;
   const authenticatedRedirectPath =
     readEnv(env, "AUTH_AUTHENTICATED_REDIRECT_PATH") ?? afterLoginPath;
 

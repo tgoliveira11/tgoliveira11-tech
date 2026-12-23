@@ -10,6 +10,15 @@ describe("buildSecureAuthConfigFromEnv branch coverage", () => {
     afterLogoutPath: "/logout",
   };
 
+  it.each(["/login", "/login/", "/login?callbackUrl=/admin"])("avoids automatic sign-in after logout to %s", path => {
+    const config = buildSecureAuthConfigFromEnv(defaults, {
+      AUTH_AFTER_LOGOUT_PATH: path,
+      NEXTAUTH_SECRET: "secret",
+      TWO_FACTOR_SECRET_ENCRYPTION_KEY: "2fa-key",
+    });
+    expect(config.auth.afterLogoutPath).toBe("/");
+  });
+
   it("derives cookieSecure from NODE_ENV when env override is absent", () => {
     const config = buildSecureAuthConfigFromEnv(defaults, {
       NEXTAUTH_SECRET: "secret",

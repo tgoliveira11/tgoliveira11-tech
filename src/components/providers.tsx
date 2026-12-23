@@ -1,5 +1,6 @@
 "use client";
 
+import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 import {
   SecureAuthUIProvider,
@@ -12,19 +13,19 @@ import { outpostAdminPaths } from "@/modules/admin/outpost-admin-paths";
 
 export function Providers({
   children,
-  anonymous = false,
+  initialSession,
   uiConfig,
   defaultPublicTheme = null,
 }: {
   children: React.ReactNode;
-  anonymous?: boolean;
+  initialSession?: Session | null;
   uiConfig: SecureAuthUIPublicConfig;
   defaultPublicTheme?: PublicThemeDefault | null;
 }) {
   const refetchInterval = uiConfig.sessionPolicy.revocationPollIntervalSeconds;
 
   return (
-    <SessionProvider session={anonymous ? null : undefined}
+    <SessionProvider session={initialSession}
       refetchInterval={refetchInterval > 0 ? refetchInterval : undefined}>
       <ThemeProvider defaultPublicTheme={defaultPublicTheme}>
         <SecureAuthUIProvider config={uiConfig}>

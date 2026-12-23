@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Return to the public homepage on admin sign-out to prevent automatic reauthentication.
+
+- Enable Next.js authentication interrupts so the admin guard can return HTTP 403 for pending and unauthorized sessions.
+
+- Pin Secure Auth 0.16.2 and support password-manager autofill across separate email, password and MFA screens. Keep UUID 11 scoped to NextAuth 4.
+
 - Align consulting discovery across professional pages and describe fit, first steps, success criteria and engagement options for all 13 services.
 - Organize independent consulting into three areas with 13 service pages, professional case studies, contextual links, structured discovery, privacy-conscious analytics and an offline review tool.
 

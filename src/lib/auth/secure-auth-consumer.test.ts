@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-describe("secure-auth 0.1.20 consumer integration", () => {
+describe("secure-auth consumer integration", () => {
   it("passes uiConfig into SecureAuthUIProvider from root layout", () => {
     const layoutSource = readFileSync(resolve(process.cwd(), "src/app/layout.tsx"), "utf8");
     const providersSource = readFileSync(resolve(process.cwd(), "src/components/providers.tsx"), "utf8");
