@@ -138,7 +138,7 @@ ${consultingIntro}
 
 - [Discuss a project](${absoluteUrl(source.config, "/consulting")})
 - [Service catalog](${absoluteUrl(source.config, "/services.json")})
-${services.map(service => `- [${service.title}](${absoluteUrl(source.config, "/consulting/" + service.slug)}) — ${service.summary}`).join("\n")}
+${services.map(service => `- [${service.title}](${absoluteUrl(source.config, "/consulting/" + service.slug)}) — ${service.summary} ${service.engagement}`).join("\n")}
 
 ## Skills
 
@@ -208,7 +208,7 @@ ${consultingIntro}
 
 - [Discuss a project](${absoluteUrl(source.config, "/consulting")})
 - [Service catalog](${absoluteUrl(source.config, "/services.json")})
-${services.map(service => `- [${service.title}](${absoluteUrl(source.config, "/consulting/" + service.slug)}) — ${service.summary}`).join("\n")}
+${services.map(service => `- [${service.title}](${absoluteUrl(source.config, "/consulting/" + service.slug)}) — ${service.summary} ${service.engagement}`).join("\n")}
 
 ## Skills
 

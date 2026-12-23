@@ -36,16 +36,24 @@ export function Consulting({ service }: { service?: Service }) {
     {service && <ConsultingLink>All consulting services</ConsultingLink>}
     <PublicPageHero eyebrow={service ? areas[service.area] : "Consulting"} title={service?.title ?? consultingTitle} description={service?.summary ?? consultingIntro} />
     {service ? <>
+      <section className="space-y-2">
+        <h2 className="text-xl font-semibold">When to hire me</h2>
+        <p className="max-w-[78ch] leading-relaxed">{service.fit}</p>
+      </section>
       <div className="grid gap-6 md:grid-cols-2">
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">{service.question}</h2>
           <p className="leading-relaxed">{service.approach}</p>
+          <h3 className="font-semibold">First step</h3>
+          <p>{service.firstStep}</p>
         </section>
         <section className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
           <h2 className="text-xl font-semibold">What you receive</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-[var(--primary)]">
             {service.deliverables.map(item => <li key={item}>{item}</li>)}
           </ul>
+          <h3 className="mt-5 font-semibold">What success looks like</h3>
+          <p className="mt-2">{service.success}</p>
         </section>
       </div>
       <section className="space-y-3">
@@ -81,6 +89,7 @@ export function Consulting({ service }: { service?: Service }) {
     </>}
     <section className="space-y-3 border-t border-[var(--border)] pt-6">
       <h2 className="text-xl font-semibold">{service ? "Start a conversation" : "How we start"}</h2>
+      {service && <p><strong>Engagement options</strong> · {service.engagement}</p>}
       <p className="max-w-[74ch]">{service?.brief ?? "Share your goal, the constraints and your timeline. We can start with a focused review or define a small first delivery with clear acceptance criteria."}</p>
       {service ? <Contact /> : <ConsultingLink service="software-architecture">Explore a technical review</ConsultingLink>}
     </section>

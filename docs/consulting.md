@@ -1,5 +1,7 @@
 # Consulting launch and measurement
 
+See the [editorial calendar, search operations and external authority plan](consulting-growth.md).
+
 ## Offer and discovery
 
 Independent work is separate from recruitment. The 13 services across strategy, leadership and engineering live in

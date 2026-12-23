@@ -1,5 +1,7 @@
 # Current product surface
 
+Service pages cover client fit, first steps, acceptance criteria and engagement formats. The profile links to the service catalog and canonical service URLs. See [discovery](consulting-growth.md).
+
 [Independent consulting](consulting.md) adds /consulting, 13 service pages across three areas and /services.json. Anonymous page reads use the public settings projection with no SQL fallback. Contact uses LinkedIn only. No submitted leads are stored.
 
 Projects shows the first three entries per collection. Expand each list in place or open its dedicated page. SelahKeep Capture MCP links to its official registry entry and npm package. The local client also requires a paired Mac companion and Brave extension.

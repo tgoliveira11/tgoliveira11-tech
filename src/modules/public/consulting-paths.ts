@@ -1,3 +1,5 @@
+export const consultingFocus = "I help organizations modernize legacy systems, strengthen engineering leadership and deliver scalable software and AI solutions through independent consulting and hands-on development.";
+
 export const consultingPaths: readonly string[] = [
   "/consulting",
   "/consulting/legacy-modernization",
