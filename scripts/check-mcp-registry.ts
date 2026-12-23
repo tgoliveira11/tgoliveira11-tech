@@ -6,10 +6,12 @@ async function checkRegistry() {
   const names = new Set<string>();
   for (const { project, server } of MCP_SERVERS) {
     const name = server.registryName;
+    const url = registryUrl(server);
+    if (!name || !url) continue;
     assert(!names.has(name), `Duplicate MCP Registry name: ${name}`);
     names.add(name);
     try {
-      const response = await fetch(registryUrl(server), { redirect: "error", signal: AbortSignal.timeout(12000) });
+      const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(12000) });
       assert(response.ok, `HTTP ${response.status}`);
       const entry = await response.json();
       const status = entry._meta?.["io.modelcontextprotocol.registry/official"];

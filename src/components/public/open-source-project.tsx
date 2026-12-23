@@ -33,7 +33,7 @@ export function ProjectLinks({ project, surface }: { project: OpenSourceProject;
           {label}<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
         </a>
       ))}
-      {guides.map(server => <GuideLink key={server.registryName} project={project} server={server} />)}
+      {guides.map(server => <GuideLink key={server.name} project={project} server={server} />)}
       {articles.map(({ slug, title }) => (
         <Link key={slug} prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={publicPostPath(slug)} className="editorial-text-link"
           data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
@@ -83,6 +83,7 @@ function GuideLink({ project, server, card = false }: { project: OpenSourceProje
 }
 
 function McpReferences({ project, server }: { project: OpenSourceProject; server: McpServer }) {
+  if (!server.registryName) return null;
   return (
     <div className="col-span-full grid min-w-0 grid-cols-1 justify-items-start border-t border-[var(--border)] pt-2 text-sm">
         <a target="_blank" rel="noopener noreferrer" href={registryUrl(server)} className="editorial-text-link max-w-full [overflow-wrap:normal]"
@@ -113,9 +114,9 @@ function McpCard({ project, server, source }: { source: boolean; project: OpenSo
       {server.illustration ? <Illustration {...server.illustration} /> : <Preview project={project} />}
           <div>
             <h3 className="text-lg font-semibold">{server.name}</h3>
-            <p className="text-sm text-[var(--muted)]">{[project.license, server.transport, solution(project).maturity].filter(Boolean).join(" · ")}</p>
+            <p className="text-sm text-[var(--muted)]">{[project.license, server.transport, server.status ?? solution(project).maturity].filter(Boolean).join(" · ")}</p>
           </div>
-          <p className="font-medium">{solution(project).problem}</p>
+          <p className="font-medium">{server.problem ?? solution(project).problem}</p>
           <p>{server.description}</p>
           <p className="text-sm text-[var(--muted)]">{server.policy}</p>
           <div className="mt-auto">
@@ -187,8 +188,9 @@ export function SolutionCatalog({ scope, group }: { group?: ProjectGroup; scope:
     if (id === "mcp-servers" && scope !== "products") {
       for (const { project, server } of MCP_SERVERS) {
         if (scope === "source" && !project.license) continue;
-        items.push({ ...solution(project), id: server.registryName, repository: project.id, kind: "MCP server",
-          search: server.name + " " + server.description,
+        items.push({ ...solution(project), id: server.registryName ?? server.name, repository: project.id, kind: "MCP server",
+          maturity: server.status ?? solution(project).maturity,
+          search: [server.name, server.description, server.policy].join(" "),
           content: overview ? <SummaryCard project={project} server={server} /> :
             <McpCard source={scope === "source"} server={server} project={project} /> });
       }
@@ -203,7 +205,7 @@ function SummaryCard({ project, server }: { project: OpenSourceProject; server?:
     {server?.illustration ? <Illustration {...server.illustration} /> : <Preview project={project} />}
     <div className="flex flex-1 flex-col gap-1">
       <h3 className="text-lg font-semibold">{server?.name ?? project.name}</h3>
-      <p className="text-sm text-[var(--muted)]">{server?.transport ?? solution(project).kind} · {solution(project).maturity}</p>
+      <p className="text-sm text-[var(--muted)]">{server?.transport ?? solution(project).kind} · {server?.status ?? solution(project).maturity}</p>
       <p className="text-sm">{server?.description ?? project.description}</p>
       <div className="mt-auto">{server ? <GuideLink card server={server} project={project} /> : <TechnicalLink project={project} />}</div>
     </div>

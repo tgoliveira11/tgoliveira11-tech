@@ -54,8 +54,8 @@ const notes: Record<string, Solution> = {
         text: "Dictate a thought or transcribe an audio file locally. The transcription process keeps the recording and transcript off the server.",
       },
       {
-        title: "Save a Codex reply with AI Capture",
-        text: "On Mac with Brave, review a reply before saving it or send it to an encrypted inbox for later. Capture can add a reply without permission to read existing notes.",
+        title: "Save a Codex reply with SelahKeep Capture MCP",
+        text: "For automatic capture, SecureAuth manages the credential in macOS Keychain. A local Native Messaging notification triggers import into an open vault without polling the database. If the vault is locked, import waits until you unlock it. Use Check inbox if a notification is missed.",
       },
     ],
     check: "In the public demo, open Checklist, check an item and switch to Board to see where it moved. The example resets without saving any data. It demonstrates synchronization only.",

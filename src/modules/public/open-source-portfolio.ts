@@ -25,7 +25,9 @@ export type CardIllustration = { file: string; alt: string };
 export type McpServer = {
   illustration?: CardIllustration;
   name: string;
-  registryName: string;
+  registryName?: string;
+  status?: string;
+  problem?: string;
   reference?: { label: string; url: string; scan?: { grade: string; version: string } };
   transport: "Streamable HTTP" | "Local stdio";
   guide: string;
@@ -36,6 +38,7 @@ export type McpServer = {
 };
 
 export function registryUrl(server: McpServer) {
+  if (!server.registryName) return undefined;
   return `https://registry.modelcontextprotocol.io/v0.1/servers/${encodeURIComponent(server.registryName)}/versions/latest`;
 }
 
@@ -156,6 +159,13 @@ const projects = [
     id: "selahkeep", name: "SelahKeep", repository: "selahkeep",
     website: "https://www.selahkeep.com/", demoFragment: "#notebook", readmeReviewedOn: "2026-12-23",
     group: "applications", license: null, evidenceId: "ev-repo-selahkeep",
+    mcpServers: [{
+      name: "SelahKeep Capture MCP", transport: "Local stdio", status: "Preview",
+      guide: "https://www.selahkeep.com/capture-privacy", guideLabel: "Capture privacy",
+      problem: "How can I keep a useful Codex answer without sharing my notebook?",
+      description: "Save a Codex response you choose as a new vault note. The assistant cannot list, read or edit existing notes through this tool.",
+      policy: "The local server exposes one tool, selahkeep_save_response. It requires macOS, Brave, the SelahKeep Capture extension, its native companion and a configured account. Review each capture manually or opt into an encrypted inbox. In automatic mode, your Mac encrypts the response before upload, even when the vault is locked.",
+    }],
     description: "Keep prayers, journal entries and family memories in a private notebook. Turn a note into a checklist and track the same tasks on a synced Kanban board.",
     usage: "Unlock the vault on a new device with a vault password, recovery phrase or registered vault passkey. Resetting the account password alone cannot restore access to the notes.",
   },

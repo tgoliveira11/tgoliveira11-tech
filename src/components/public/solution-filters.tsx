@@ -10,6 +10,7 @@ export function SolutionFilters({ sections, overview, category }: {
   overview: boolean; category: boolean;
   sections: { href: string; id: string; name: string; items: CatalogItem[] }[];
 }) {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [filters, setFilters] = useState({ kind: "", skill: "", maturity: "" });
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
@@ -45,16 +46,23 @@ export function SolutionFilters({ sections, overview, category }: {
       </fieldset>
       </details>
       {sections.map(({ id, name, items, href }) => {
-        const visible = overview && !active ? items.slice(0, 3) : items.filter(matches);
+        const visible = overview && !active && !expanded[id] ? items.slice(0, 3) : items.filter(matches);
         return visible.length ? (
           <section key={id} id={id} aria-labelledby={`open-source-${id}`} className="scroll-mt-20 space-y-4">
             <div className={category ? "sr-only" : "flex flex-wrap items-center justify-between gap-x-4"}>
             <h2 id={`open-source-${id}`} className="text-xl font-semibold">{name}</h2>
-            {overview && <Link className="editorial-text-link" href={href} aria-label={`View all ${name} (${items.length})`}>View all ({items.length}) →</Link>}
+            {overview && <Link className="editorial-text-link" href={href} aria-label={`Full collection of ${name} (${items.length})`}>Full collection ({items.length}) →</Link>}
             </div>
-            <ul className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${overview ? "project-overview" : ""}`}>
+            <ul id={id + "-items"} className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${overview ? "project-overview" : ""}`}>
               {visible.map(item => <li key={item.id} className={`${item.featured ? "col-span-full" : ""} flex min-w-0 flex-col [overflow-wrap:anywhere] gap-3 rounded-lg border border-[var(--border)] bg-[var(--card)] p-5`}>{item.content}</li>)}
             </ul>
+            {overview && !active && items.length > 3 && (
+              <button type="button" className="editorial-text-link min-h-11" aria-expanded={!!expanded[id]}
+                aria-controls={id + "-items"} onClick={() => setExpanded(prev => ({ ...prev, [id]: !prev[id] }))}>
+                {expanded[id] ? "Show less" : `Show ${items.length - 3} more`}
+                <span className="sr-only"> in {name}</span>
+              </button>
+            )}
           </section>
         ) : null;
       })}
