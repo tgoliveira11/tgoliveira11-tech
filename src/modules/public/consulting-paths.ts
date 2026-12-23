@@ -1,9 +1,16 @@
 export const consultingPaths: readonly string[] = [
   "/consulting",
-  "/consulting/mcp-development",
-  "/consulting/cloud-cost-optimization",
+  "/consulting/legacy-modernization",
   "/consulting/software-architecture",
+  "/consulting/technology-strategy",
+  "/consulting/cloud-migration",
+  "/consulting/cloud-cost-optimization",
+  "/consulting/fractional-cto",
+  "/consulting/engineering-team-assessment",
+  "/consulting/delivery-recovery",
+  "/consulting/technical-mentoring",
   "/consulting/ai-agent-integration",
+  "/consulting/mcp-development",
   "/consulting/custom-software-development",
   "/consulting/security-and-privacy",
 ];

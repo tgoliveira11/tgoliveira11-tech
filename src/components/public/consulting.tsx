@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { consultingIntro, services, serviceCatalog, type Service } from "@/modules/public/consulting";
+import { areas, consultingTitle, consultingIntro, services, serviceCatalog, type Service } from "@/modules/public/consulting";
 import { CANONICAL_ORIGIN as origin } from "@/modules/public/site-origin";
 import { PUBLIC_AUTHOR_PROFILE } from "@/modules/public/author-profile";
 import { stringifyJsonLd } from "@/modules/public/seo";
@@ -7,7 +7,7 @@ import { PublicPageHero } from "./public-page-hero";
 import { ConsultingLink } from "./consulting-link";
 
 export function consultingMetadata(service?: Service) {
-  const title = service?.title ?? "Independent engineering consulting";
+  const title = service?.title ?? "Independent technology consulting";
   const description = service?.summary ?? consultingIntro;
   const url = origin + "/consulting" + (service ? "/" + service.slug : "");
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } };
@@ -34,7 +34,7 @@ export function Consulting({ service }: { service?: Service }) {
       }],
     }) }} />
     {service && <ConsultingLink>All consulting services</ConsultingLink>}
-    <PublicPageHero title={service?.title ?? "Independent engineering consulting"} description={service?.summary ?? consultingIntro} />
+    <PublicPageHero eyebrow={service ? areas[service.area] : "Consulting"} title={service?.title ?? consultingTitle} description={service?.summary ?? consultingIntro} />
     {service ? <>
       <div className="grid gap-6 md:grid-cols-2">
         <section className="space-y-3">
@@ -58,13 +58,26 @@ export function Consulting({ service }: { service?: Service }) {
       </section>
     </> : <>
       <Contact />
-      <section aria-label="Consulting services" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {services.map(item => <article key={item.slug} className="flex min-w-0 flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
-          <h2 className="text-lg font-semibold">{item.title}</h2>
-          <p className="grow text-[var(--muted)]">{item.summary}</p>
-          <ConsultingLink service={item.slug}>Explore this service</ConsultingLink>
-        </article>)}
-      </section>
+      <nav aria-label="Jump to a consulting area" className="flex flex-col items-start lg:hidden">
+        {Object.entries(areas).map(([id, label]) =>
+          <a key={id} className="editorial-text-link min-h-11" href={"#" + id}>{label} ↓</a>)}
+      </nav>
+      <div id="services" className="grid gap-6 lg:grid-cols-3">
+        {Object.entries(areas).map(([id, label]) => (
+          <section key={id} id={id} aria-labelledby={id + "-title"}
+            className="min-w-0 scroll-mt-52 rounded-xl border border-[var(--border)] bg-[var(--card)] px-5">
+            <h2 id={id + "-title"} className="py-5 text-xl font-semibold tracking-tight lg:min-h-24">{label}</h2>
+            {services.filter(item => item.area === id).map(item => (
+              <article key={item.slug} className="space-y-2 border-t border-[var(--border)] py-4">
+                <h3 className="font-semibold">
+                  <ConsultingLink service={item.slug}>{item.title}</ConsultingLink>
+                </h3>
+                <p className="text-sm leading-relaxed text-[var(--muted)]">{item.summary}</p>
+              </article>
+            ))}
+          </section>
+        ))}
+      </div>
     </>}
     <section className="space-y-3 border-t border-[var(--border)] pt-6">
       <h2 className="text-xl font-semibold">{service ? "Start a conversation" : "How we start"}</h2>
