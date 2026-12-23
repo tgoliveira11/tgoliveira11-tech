@@ -84,20 +84,22 @@ function GuideLink({ project, server, card = false }: { project: OpenSourceProje
 
 function McpReferences({ project, server }: { project: OpenSourceProject; server: McpServer }) {
   return (
-    <div className="grid justify-items-start border-t border-[var(--border)] pt-2 text-sm">
-        <a target="_blank" rel="noopener noreferrer" href={registryUrl(server)} className="editorial-text-link"
+    <div className="col-span-full grid min-w-0 grid-cols-1 justify-items-start border-t border-[var(--border)] pt-2 text-sm">
+        <a target="_blank" rel="noopener noreferrer" href={registryUrl(server)} className="editorial-text-link max-w-full [overflow-wrap:normal]"
           aria-label={server.name + " on Official MCP Registry (opens in a new tab)"}
           data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
           Official MCP Registry<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
         </a>
         {server.reference && (
-          <a href={server.reference.url} target="_blank" rel="noopener noreferrer" className="editorial-text-link"
+          <a href={server.reference.url} target="_blank" rel="noopener noreferrer" className="editorial-text-link max-w-full [overflow-wrap:normal]"
             data-analytics-source="mcp_servers" data-analytics-event="project_link_click" data-analytics-component="open_source" data-project-id={project.id}>
-            {server.reference.scan && (
-              <span><span className="inline-block size-1.5 rounded-full bg-emerald-600" aria-hidden="true" /> Security {server.reference.scan.grade} · </span>
-            )}
-            {server.reference.label}
-            {server.reference.scan && <span> (v{server.reference.scan.version})</span>}
+            <span>
+              {server.reference.scan && (
+                <><span className="inline-block size-1.5 rounded-full bg-emerald-600" aria-hidden="true" /> Security {server.reference.scan.grade} · </>
+              )}
+              {server.reference.label}
+              {server.reference.scan && <span className="whitespace-nowrap"> (v{server.reference.scan.version})</span>}
+            </span>
             <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
           </a>
         )}

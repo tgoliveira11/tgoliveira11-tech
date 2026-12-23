@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Give MCP reference links the full width of mobile project cards and keep scan labels readable.
+
 - Pin domutils 4.1.2 under Cheerio to address HTML traversal advisories.
 
 - Refresh SelahKeep with the interactive notebook demo, synchronized boards, on-device transcription and AI Capture.

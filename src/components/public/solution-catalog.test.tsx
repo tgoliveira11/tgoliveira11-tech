@@ -24,6 +24,11 @@ describe("portfolio collections", () => {
       }
       expect(page("#mcp-servers h3").toArray().map(el => page(el).text())).toEqual(MCP_SERVERS.map(({server}) => server.name));
     }
+    const references = all('#mcp-servers a[href^="https://registry.modelcontextprotocol.io/"]').parent();
+    expect(references).toHaveLength(MCP_SERVERS.length);
+    references.each((_, element) => {
+      expect(all(element).hasClass("col-span-full")).toBe(true);
+    });
     const navigation = load(renderToStaticMarkup(<ProjectNav current="/portfolio" />));
     expect(navigation("a").toArray().map(link => link.attribs.href)).toEqual([
       "/portfolio", "/portfolio/category/mcp-servers", "/products", "/open-source",
