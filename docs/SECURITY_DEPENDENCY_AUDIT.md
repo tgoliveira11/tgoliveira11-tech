@@ -52,7 +52,7 @@ Remove overrides when upstream packages ship fixed versions on the versions Post
 
 ## Updating `@tgoliveira/secure-auth`
 
-The site pins the published `@tgoliveira/secure-auth@0.13.2` npm tarball.
+The site pins the published `@tgoliveira/secure-auth@0.16.2` npm tarball.
 The root lockfile records the registry URL and integrity. Site-specific auth
 configuration, templates, routes, and Outpost integration live in the app.
 
