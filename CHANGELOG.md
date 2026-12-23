@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Align consulting discovery across professional pages and describe fit, first steps, success criteria and engagement options for all 13 services.
 - Organize independent consulting into three areas with 13 service pages, professional case studies, contextual links, structured discovery, privacy-conscious analytics and an offline review tool.
 
 - Organize Skills into eight searchable areas with role, case study, writing and independent project evidence.

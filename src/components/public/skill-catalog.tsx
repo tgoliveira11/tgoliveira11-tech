@@ -67,7 +67,9 @@ export function SkillCatalog({ groups }: { groups: typeof skillCatalog }) {
           <ConsultingLink service={group.id === "enterprise-ai" ? "ai-agent-integration" :
             group.id === "multi-cloud" ? "cloud-cost-optimization" :
             group.id === "security" ? "security-and-privacy" :
-            ["leadership", "software"].includes(group.id) ? "software-architecture" : "custom-software-development"}>
+            group.id === "leadership" ? "fractional-cto" :
+            group.id === "delivery" ? "delivery-recovery" :
+            group.id === "software" ? "software-architecture" : "custom-software-development"}>
             Discuss a project in this area
           </ConsultingLink>
         </div>

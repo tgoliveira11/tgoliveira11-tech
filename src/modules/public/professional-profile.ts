@@ -9,6 +9,7 @@
  * facts change.
  */
 
+import { consultingFocus, consultingPaths } from "./consulting-paths";
 import { OPEN_SOURCE_PROJECTS, registryUrl, type OpenSourceProject } from "./open-source-portfolio";
 import { CANONICAL_ORIGIN, normalizePublicSiteOrigin } from "./site-origin";
 
@@ -1117,6 +1118,10 @@ export function buildPublicProfileDocument(baseUrl: string) {
   return {
     schemaVersion: PROFESSIONAL_SCHEMA_VERSION,
     id: `${origin}/#person`,
+    independentConsulting: {
+      description: consultingFocus,
+      serviceUrls: consultingPaths.slice(1).map(absolute),
+    },
     updatedAt: PROFESSIONAL_PROFILE.dataUpdatedAt,
     name: PROFESSIONAL_PROFILE.name,
     alternateNames: PROFESSIONAL_PROFILE.alternateNames,

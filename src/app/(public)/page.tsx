@@ -1,3 +1,4 @@
+import { consultingFocus } from "@/modules/public/consulting-paths";
 import { ConsultingLink } from "@/components/public/consulting-link";
 import { profilePrefetch } from "@/modules/public/profile-prefetch";
 import { headers } from "next/headers";
@@ -53,7 +54,7 @@ export default async function HomePage() {
 
         <section className="space-y-2 border-t border-[var(--border)] pt-6">
           <h2 className="text-xl font-semibold">Have a technology challenge?</h2>
-          <p>I take on selected projects in AI integration, cloud cost optimization and software architecture.</p>
+          <p>{consultingFocus}</p>
           <ConsultingLink>Explore consulting services</ConsultingLink>
         </section>
 

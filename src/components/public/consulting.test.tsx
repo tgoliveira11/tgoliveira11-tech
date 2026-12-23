@@ -15,6 +15,9 @@ it("keeps service discovery, navigation, analytics and evidence aligned", () => 
   expect(index("#services section").toArray().map(node => index(node).find("article").length)).toEqual([5, 4, 4]);
   services.forEach((service, i) => {
     const page = load(renderToStaticMarkup(<Consulting service={service} />));
+    for (const text of [service.fit, service.firstStep, service.success, service.engagement]) {
+      expect(page.root().text()).toContain(text);
+    }
     expect(page("h1").text()).toEqual(service.title);
     expect(page("[data-analytics-event=service_evidence_click]")).toHaveLength(2);
     for (const view of [index, page]) {

@@ -251,6 +251,7 @@ export function buildPersonJsonLd(baseUrl: string): Record<string, unknown> {
     knowsLanguage: PROFESSIONAL_PROFILE.languages.map(({ name }) => name),
     sameAs: [PUBLIC_AUTHOR_PROFILE.linkedIn, PUBLIC_AUTHOR_PROFILE.github],
     knowsAbout: publicKnowsAboutTopics(),
+    hasOfferCatalog: { "@type": "OfferCatalog", "@id": `${baseUrl}/consulting#services`, url: `${baseUrl}/consulting` },
   };
 }
 

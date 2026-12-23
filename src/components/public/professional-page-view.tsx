@@ -199,6 +199,7 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
       </header>
       {["experience", "skills", "resume", "contact"].includes(page) && profileNav}
       {pageContent[page]}
+      {page === "experience" && <ConsultingLink>Apply this experience to your project</ConsultingLink>}
       {page === "skills" && <ConsultingLink>Explore consulting services</ConsultingLink>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: stringifyJsonLd(structuredData) }} />
     </PublicPageShell>

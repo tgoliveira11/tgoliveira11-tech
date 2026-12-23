@@ -1,6 +1,8 @@
 import { PUBLIC_AUTHOR_PROFILE } from "@/modules/public/author-profile";
 import { ABOUT_PAGE_CONTENT } from "@/modules/public/about-content";
 import type { CardBundle } from "@/modules/public/batch-reader";
+import { ConsultingLink } from "./consulting-link";
+import { consultingFocus } from "@/modules/public/consulting-paths";
 import { AboutCtaLinks } from "./about-cta-links";
 import { AboutProfileImage } from "./about-profile-image";
 import { PostList } from "./post-list";
@@ -243,6 +245,8 @@ export function AboutPageContent({
           ))}
         </div>
         <div className="mt-6">
+          <p className="max-w-3xl">{consultingFocus}</p>
+          <ConsultingLink>Explore independent consulting</ConsultingLink>
           <AboutCtaLinks showContentLinks={false} />
         </div>
       </section>

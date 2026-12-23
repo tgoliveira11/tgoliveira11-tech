@@ -13,6 +13,10 @@ export const areas = {
 export const services = [
   {
     area: "strategy",
+    fit: "A core workflow changes slowly because nobody knows which integrations will break.",
+    firstStep: "Trace one order from entry to reconciliation and record the behavior to preserve.",
+    success: "The team can move one workflow, compare results and switch back if they diverge.",
+    engagement: "Migration assessment or hands-on work on the first replacement.",
     slug: "legacy-modernization",
     title: "Legacy system modernization",
     summary: "Replace fragile parts of a business-critical system while keeping daily operations running.",
@@ -25,6 +29,10 @@ export const services = [
   },
   {
     area: "strategy",
+    fit: "Two designs look plausible and the wrong choice would be expensive to reverse.",
+    firstStep: "Identify the constraint most likely to rule out one option and design a small test.",
+    success: "The team can explain the decision, its cost and when to revisit it.",
+    engagement: "Independent design review or a prototype to test a risky assumption.",
     slug: "software-architecture", title: "Software architecture & technical advisory",
     summary: "Get an independent review before a migration, a scaling decision or a major platform investment.",
     question: "Which decision is hardest to reverse?",
@@ -36,6 +44,10 @@ export const services = [
   },
   {
     area: "strategy",
+    fit: "Your roadmap has more commitments than the team can deliver.",
+    firstStep: "Compare the next two investments against one customer outcome and the cost of waiting.",
+    success: "Leaders can name what ships first, what waits and who owns the decision.",
+    engagement: "A prioritization workshop or recurring roadmap reviews.",
     slug: "technology-strategy",
     title: "Technology strategy & roadmaps",
     summary: "Decide which product bets, platform investments and technical debt deserve the next quarter of engineering time.",
@@ -48,6 +60,10 @@ export const services = [
   },
   {
     area: "strategy",
+    fit: "An upcoming infrastructure deadline puts a critical workload at risk.",
+    firstStep: "Trace its data dependencies and identify the last safe point to reverse a cutover.",
+    success: "Operators can demonstrate recovery against the agreed downtime and data loss limits.",
+    engagement: "Migration planning or support through a pilot cutover.",
     slug: "cloud-migration",
     title: "Cloud migration & architecture",
     summary: "Plan a move across cloud environments around data ownership, resilience and the systems that must stay connected.",
@@ -60,6 +76,10 @@ export const services = [
   },
   {
     area: "strategy",
+    fit: "Your bill stays high overnight even when customers are offline.",
+    firstStep: "Match one billing interval to requests, scheduled tasks and database wake-ups.",
+    success: "A repeatable comparison shows the cost per useful request alongside freshness and error checks.",
+    engagement: "A cost review or implementation of one measurable change.",
     slug: "cloud-cost-optimization", title: "Cloud cost optimization",
     summary: "Find out why a quiet application keeps consuming compute and which changes can reduce the bill.",
     question: "Why does the database stay awake between visits?",
@@ -71,6 +91,10 @@ export const services = [
   },
   {
     area: "leadership",
+    fit: "Founders are making every technical decision and hiring a full-time executive would be premature.",
+    firstStep: "Review a decision waiting on the founder and agree on who should own it.",
+    success: "A team lead can make the next comparable decision within agreed limits.",
+    engagement: "A leadership transition plan or part-time oversight with a defined handoff.",
     slug: "fractional-cto",
     title: "Fractional CTO & engineering leadership",
     summary: "Get part-time technology leadership when a founder or growing engineering team needs help making decisions and assigning ownership.",
@@ -83,6 +107,10 @@ export const services = [
   },
   {
     area: "leadership",
+    fit: "Features spend longer waiting for reviews and approvals than in development.",
+    firstStep: "Reconstruct a recent release with the people who did the work.",
+    success: "The team can measure whether a change shortened waits without increasing release failures.",
+    engagement: "A focused assessment or follow-up coaching through a delivery cycle.",
     slug: "engineering-team-assessment",
     title: "Engineering team assessment",
     summary: "Find where handoffs, unclear responsibilities or gaps in testing slow down delivery.",
@@ -95,6 +123,10 @@ export const services = [
   },
   {
     area: "leadership",
+    fit: "A deadline has slipped and different teams give conflicting accounts of progress.",
+    firstStep: "Ask for a working demonstration and compare it with the next customer commitment.",
+    success: "Stakeholders can verify a smaller release and see an owner for each outstanding dependency.",
+    engagement: "Recovery planning or interim coordination through the next milestone.",
     slug: "delivery-recovery",
     title: "Technical delivery recovery",
     summary: "Get a delayed project moving by isolating blockers and agreeing on a smaller, verifiable release.",
@@ -107,6 +139,10 @@ export const services = [
   },
   {
     area: "leadership",
+    fit: "You are taking on a lead role and need to influence decisions beyond your own team.",
+    firstStep: "Review a decision memo for a meeting already on your calendar.",
+    success: "You can present a recommendation, answer objections and secure a clear decision.",
+    engagement: "A single design critique or a series of individual mentoring sessions.",
     slug: "technical-mentoring",
     title: "Technical mentoring",
     summary: "Work through real architecture, delegation and delivery decisions with an experienced engineering leader.",
@@ -119,6 +155,10 @@ export const services = [
   },
   {
     area: "engineering",
+    fit: "An assistant works in a demo but a mistaken action could affect real customers.",
+    firstStep: "Map one action and identify who must approve it and how to recover from failure.",
+    success: "A test shows that rejected requests leave data unchanged and retries avoid duplicate actions.",
+    engagement: "Workflow assessment or implementation of a bounded integration.",
     slug: "ai-agent-integration", title: "AI agent integration",
     summary: "Connect agents to existing workflows with explicit approval steps and a clear recovery path.",
     question: "Where should automation stop for a human decision?",
@@ -130,6 +170,10 @@ export const services = [
   },
   {
     area: "engineering",
+    fit: "Clients want to use your API from AI assistants without granting broad account access.",
+    firstStep: "Specify one tool, the minimum permissions it needs and an action it must reject.",
+    success: "A client can run the intended tool while unrelated account data stays inaccessible.",
+    engagement: "Tool contract review or delivery of a tested MCP server.",
     slug: "mcp-development", title: "Custom MCP development",
     summary: "Give AI assistants access to specific actions in your product while keeping the rest of the account private.",
     question: "Which actions should an assistant be allowed to take?",
@@ -141,6 +185,10 @@ export const services = [
   },
   {
     area: "engineering",
+    fit: "You need to validate a customer workflow before funding a larger build.",
+    firstStep: "Choose one user task and define what a successful demonstration must show.",
+    success: "A prospective user can complete that task and give feedback on a working product.",
+    engagement: "A prototype or a first production increment with acceptance tests.",
     slug: "custom-software-development", title: "Custom software & MVP development",
     summary: "Turn a product idea into one complete workflow for the web, iPhone or a browser extension.",
     question: "What should a first user be able to finish?",
@@ -152,6 +200,10 @@ export const services = [
   },
   {
     area: "engineering",
+    fit: "Adding recovery or sharing could expose content users expect to remain private.",
+    firstStep: "Trace a lost-device scenario and identify who can still decrypt the data.",
+    success: "The team can verify access and revocation behavior against the agreed privacy model.",
+    engagement: "A design review or implementation of a specific access control.",
     slug: "security-and-privacy", title: "Security & privacy engineering",
     summary: "Design sign-in, account recovery and data access around the information your application actually needs.",
     question: "Who can access sensitive data after an account reset?",
@@ -172,7 +224,7 @@ export function serviceCatalog(origin = CANONICAL_ORIGIN) {
     itemListElement: services.map(s => ({
       "@type": "Offer", url: origin + "/consulting/" + s.slug,
       itemOffered: {
-        "@type": "Service", name: s.title, category: areas[s.area], description: s.summary,
+        "@type": "Service", name: s.title, category: areas[s.area], description: s.summary, serviceType: s.title,
         url: origin + "/consulting/" + s.slug,
         provider: { "@type": "Person", "@id": origin + "/#person", name: "Thiago Goulart de Oliveira" },
         subjectOf: s.work.map(([name, path]) => ({ "@type": "WebPage", name, url: origin + path })),
