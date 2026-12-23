@@ -9,7 +9,7 @@ const skillItemSchema = z.object({
   name: z.string().min(1),
   aliases: z.array(z.object({ value: z.string().min(1), meaning: z.string().min(1) })).min(1),
   practice: z.array(practiceSchema).min(1),
-  experienceIds: z.array(z.string().min(1)).min(1),
+  experienceIds: z.array(z.string().min(1)),
   projectIds: z.array(z.string().min(1)),
   evidenceIds: z.array(z.string().min(1)).min(1),
   lastKnown: z.object({
@@ -67,7 +67,7 @@ export const professionalCanonSchema = z.object({
   })).min(1),
   evidence: z.array(z.object({
     id: z.string().min(1),
-    kind: z.enum(["role", "writing", "repository", "education", "certification"]),
+    kind: z.enum(["product", "role", "writing", "repository", "education", "certification"]),
     label: z.string().min(1),
     scope: z.string().min(1),
   })).min(1),

@@ -1,3 +1,5 @@
+import { SkillCatalog } from "./skill-catalog";
+import { skillCatalog } from "@/modules/public/skill-catalog";
 import { CareerTimeline, ExecutiveResume } from "./career-pages";
 import { resumeHeadline } from "@/modules/public/career";
 import { CaseCatalog } from "./case-catalog";
@@ -8,13 +10,9 @@ import { PublicPageShell } from "@/components/public/public-page-shell";
 import {
   CURRENT_ROLE,
   LEADERSHIP_HEADLINE,
-  PRACTICE_LABELS,
-  PROFESSIONAL_EXPERIENCE,
   PROFESSIONAL_PAGES,
   PROFESSIONAL_PROFILE,
-  PROFESSIONAL_SKILL_GROUPS,
   buildProfessionalPageJsonLd,
-  formatYearMonth,
   type ProfessionalPageKey,
 } from "@/modules/public/professional-profile";
 import {
@@ -27,16 +25,6 @@ function stringifyJsonLd(jsonLd: Record<string, unknown> | Record<string, unknow
 
 const linkClass =
   "text-[var(--primary)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]";
-
-function ExperienceLink({ id }: { id: (typeof PROFESSIONAL_EXPERIENCE)[number]["id"] }) {
-  const role = PROFESSIONAL_EXPERIENCE.find((experience) => experience.id === id);
-
-  return (
-    <Link href={`/experience#${id}`} className={linkClass}>
-      {role?.organization ?? id}
-    </Link>
-  );
-}
 
 function ContactDetails() {
   return (
@@ -70,45 +58,7 @@ function ContactDetails() {
 
 const pageContent: Record<ProfessionalPageKey, ReactNode> = {
   experience: <CareerTimeline />,
-  skills: (
-    <div className="space-y-8">
-      {PROFESSIONAL_SKILL_GROUPS.map((group) => (
-        <section key={group.id} id={group.id} className="scroll-mt-24 space-y-4">
-          <h2 className="text-xl font-semibold">{group.name}</h2>
-          <p>{group.summary}</p>
-          <ul className="space-y-4">
-            {group.items.map((item) => (
-              <li key={item.id} id={item.id}>
-                <h3 className="font-semibold">{item.name}</h3>
-                <p>{item.practice.map((practice) => PRACTICE_LABELS[practice]).join(" · ")}</p>
-                {item.lastKnown ? (
-                  <p className="text-sm text-[var(--muted)]">
-                    Last known: {formatYearMonth(item.lastKnown.start)}
-                    {" – "}
-                    {item.lastKnown.end ? formatYearMonth(item.lastKnown.end) : "present"}. {item.lastKnown.basis}
-                  </p>
-                ) : null}
-                <ul className="mt-2 list-disc space-y-1 pl-5">
-                  {item.aliases.map((alias) => (
-                    <li key={alias.value}>
-                      {alias.value}: {alias.meaning}
-                    </li>
-                  ))}
-                </ul>
-                <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-                  {item.experienceIds.map((id) => (
-                    <li key={id}>
-                      <ExperienceLink id={id} />
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
-  ),
+  skills: <SkillCatalog groups={skillCatalog} />,
   projects: <CaseCatalog />,
   resume: <ExecutiveResume />,
   recruiters: (

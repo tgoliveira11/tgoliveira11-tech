@@ -1,7 +1,7 @@
 /**
  * Canonical public professional identity.
  *
- * Source: the sanitized résumé extract supplied for this change. Claims are
+ * Sources: the sanitized résumé and documented project work. Claims are
  * self-reported. Public URLs use the normalized runtime blog origin.
  *
  * Editing: change this module, keep evidence ids referentially valid, and run
@@ -17,7 +17,7 @@ export { CANONICAL_ORIGIN as CONFIGURED_SITE_ORIGIN } from "./site-origin";
 export const LEADERSHIP_HEADLINE = "Engineering leadership for enterprise AI and scalable technology platforms.";
 export const PROFILE_JSON_PATH = "/profile.json";
 export const PROFESSIONAL_SCHEMA_VERSION = "1.0.0";
-export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-20";
+export const PROFESSIONAL_DATA_UPDATED_AT = "2026-12-23";
 
 const YEAR_MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
@@ -34,7 +34,7 @@ export type YearMonth = string;
 
 export type Evidence = {
   id: string;
-  kind: "role" | "writing" | "repository" | "education" | "certification";
+  kind: "product" | "role" | "writing" | "repository" | "education" | "certification";
   label: string;
   href: string | null;
   scope: string;
@@ -157,6 +157,7 @@ export const PUBLISHED_WRITING = {
 } as const satisfies Record<string, PublishedWriting>;
 
 export const PROFESSIONAL_EVIDENCE = [
+  { id: "ev-product-liqsense", kind: "product", label: "LiqSense", href: "/products#liqsense", scope: "Independent product development across web and native iOS. Source code is private." },
   { id: "ev-role-telus", kind: "role", label: "TELUS Digital role on the résumé", href: null, scope: "Self-reported current employment." },
   { id: "ev-role-cbyk", kind: "role", label: "CBYK / GOL Airlines role on the résumé", href: null, scope: "Self-reported prior employment." },
   { id: "ev-role-zuri", kind: "role", label: "Zuri role on the résumé", href: null, scope: "Self-reported prior employment." },
@@ -333,56 +334,22 @@ const ongoingLeadership = {
   basis: "Named in the current TELUS Digital role, which began January 2025. The practice recorded here is accountable leadership of that delivery, not a separate claim of daily individual coding.",
 } as const;
 
-export const PROFESSIONAL_SKILL_GROUPS = [
+export const PROFESSIONAL_SKILL_GROUPS: readonly SkillGroup[] = [
   {
-    id: "engineering-management",
-    name: "Engineering management",
-    summary: "People leadership, coaching, standards, and organizational execution in roles that owned team outcomes.",
+    id: "leadership",
+    name: "Engineering & Technology Leadership",
+    summary: "Team development, technical direction and delivery risk.",
     items: [
       {
         id: "engineering-management",
         name: "Engineering management",
-        aliases: [{ value: "engineering leadership", meaning: "Positioning label for the same management practice. The current employment title remains Engineering Lead." }],
+        aliases: [{ value: "engineering leadership", meaning: "I lead a distributed team of 20 across the United States and India, setting technical direction and delivery standards." }],
         practice: ["accountable-leadership"],
         experienceIds: ["telus", "zuri", "tecletaxi"],
         projectIds: ["enterprise-ai", "saas-modernization", "b2b-mobility"],
         evidenceIds: ["ev-role-telus", "ev-role-zuri", "ev-role-tecletaxi"],
         lastKnown: ongoingLeadership,
       },
-    ],
-  },
-  {
-    id: "program-delivery",
-    name: "Technical program, delivery, and project management",
-    summary: "Cross-team planning, dependencies, roadmaps, and delivery accountability.",
-    items: [
-      {
-        id: "technical-program-management",
-        name: "Technical program management",
-        aliases: [{ value: "delivery management", meaning: "Coordination of concurrent workstreams, releases, and delivery risk." }],
-        practice: ["accountable-leadership"],
-        experienceIds: ["telus", "cbyk", "zuri", "tecletaxi", "interfactory-delivery"],
-        projectIds: ["enterprise-ai", "gol-multi-cloud", "saas-modernization", "b2b-mobility", "frontpay"],
-        evidenceIds: ["ev-role-telus", "ev-role-cbyk", "ev-role-zuri", "ev-role-tecletaxi", "ev-role-interfactory-delivery"],
-        lastKnown: ongoingLeadership,
-      },
-      {
-        id: "technical-project-management",
-        name: "Technical project management",
-        aliases: [{ value: "project manager", meaning: "The Interfactory title from October 2008 to July 2013, and later delivery ownership inside broader roles." }],
-        practice: ["accountable-leadership"],
-        experienceIds: ["interfactory-delivery", "cbyk", "zuri"],
-        projectIds: ["frontpay", "gol-multi-cloud", "saas-modernization"],
-        evidenceIds: ["ev-role-interfactory-delivery", "ev-role-cbyk", "ev-role-zuri"],
-        lastKnown: { start: "2023-08", end: "2025-01", basis: "Most recent explicit delivery-management context is the GOL Airlines engagement via CBYK, through January 2025." },
-      },
-    ],
-  },
-  {
-    id: "people-risk",
-    name: "People, stakeholders, resources, and risk",
-    summary: "Stakeholder alignment, capacity, dependency, and delivery-risk ownership described in the leadership roles.",
-    items: [
       {
         id: "people-management",
         name: "People management",
@@ -396,7 +363,7 @@ export const PROFESSIONAL_SKILL_GROUPS = [
       {
         id: "stakeholder-management",
         name: "Stakeholder management",
-        aliases: [{ value: "cross-functional delivery", meaning: "Work with product, delivery, business, security, and operations stakeholders named on the résumé." }],
+        aliases: [{ value: "cross-functional delivery", meaning: "I coordinate releases and resolve dependencies with product, security and operations teams." }],
         practice: ["accountable-leadership"],
         experienceIds: ["telus", "cbyk", "zuri", "tecletaxi", "interfactory-delivery"],
         projectIds: ["enterprise-ai", "gol-multi-cloud", "saas-modernization", "b2b-mobility", "frontpay"],
@@ -416,9 +383,9 @@ export const PROFESSIONAL_SKILL_GROUPS = [
     ],
   },
   {
-    id: "product-engineering",
-    name: "Product engineering",
-    summary: "Product and engineering responsibility from commercialization through SaaS modernization.",
+    id: "delivery",
+    name: "Product & Delivery Management",
+    summary: "Product roadmaps, project coordination and agile delivery.",
     items: [
       {
         id: "product-engineering",
@@ -430,13 +397,26 @@ export const PROFESSIONAL_SKILL_GROUPS = [
         evidenceIds: ["ev-role-tecletaxi", "ev-role-zuri", "ev-role-telus", "ev-writing-b2b"],
         lastKnown: ongoingLeadership,
       },
-    ],
-  },
-  {
-    id: "agile-systems",
-    name: "Agile delivery systems",
-    summary: "Jira, Scrum, and Kanban as the delivery systems named on the résumé.",
-    items: [
+      {
+        id: "technical-program-management",
+        name: "Technical program management",
+        aliases: [{ value: "delivery management", meaning: "Coordination of concurrent workstreams, releases, and delivery risk." }],
+        practice: ["accountable-leadership"],
+        experienceIds: ["telus", "cbyk", "zuri", "tecletaxi", "interfactory-delivery"],
+        projectIds: ["enterprise-ai", "gol-multi-cloud", "saas-modernization", "b2b-mobility", "frontpay"],
+        evidenceIds: ["ev-role-telus", "ev-role-cbyk", "ev-role-zuri", "ev-role-tecletaxi", "ev-role-interfactory-delivery"],
+        lastKnown: ongoingLeadership,
+      },
+      {
+        id: "technical-project-management",
+        name: "Technical project management",
+        aliases: [{ value: "project manager", meaning: "At Interfactory, I coordinated delivery across Brazil, Belarus and Switzerland for mobile payments and financial integrations." }],
+        practice: ["accountable-leadership"],
+        experienceIds: ["interfactory-delivery", "cbyk", "zuri"],
+        projectIds: ["frontpay", "gol-multi-cloud", "saas-modernization"],
+        evidenceIds: ["ev-role-interfactory-delivery", "ev-role-cbyk", "ev-role-zuri"],
+        lastKnown: { start: "2023-08", end: "2025-01", basis: "Most recent explicit delivery-management context is the GOL Airlines engagement via CBYK, through January 2025." },
+      },
       {
         id: "jira",
         name: "Jira",
@@ -460,7 +440,7 @@ export const PROFESSIONAL_SKILL_GROUPS = [
       {
         id: "kanban",
         name: "Kanban",
-        aliases: [{ value: "flow-based delivery", meaning: "Kanban named for TecleTaxi and for the Interfactory project portfolio." }],
+        aliases: [{ value: "flow-based delivery", meaning: "Used Kanban to track work across TecleTaxi and the Interfactory project portfolio." }],
         practice: ["accountable-leadership"],
         experienceIds: ["tecletaxi", "interfactory-delivery"],
         projectIds: ["b2b-mobility", "frontpay"],
@@ -471,23 +451,43 @@ export const PROFESSIONAL_SKILL_GROUPS = [
   },
   {
     id: "enterprise-ai",
-    name: "Enterprise AI Platforms",
-    summary: "Enterprise conversational and agentic AI under current delivery leadership, plus published writing where noted.",
+    name: "AI & Agentic Engineering",
+    summary: "Enterprise AI platforms, agent tools and human approval workflows.",
     items: [
       {
         id: "agentic-systems",
         name: "Agentic systems",
-        aliases: [{ value: "enterprise conversational AI", meaning: "Systems whose architecture and delivery the current role guides." }],
-        practice: ["accountable-leadership"],
+        aliases: [{ value: "Enterprise AI Platforms · Conversational AI", meaning: "I lead enterprise AI delivery at TELUS Digital. In my own projects, I build tools that limit what an agent can read or change." }],
+        practice: ["accountable-leadership", "hands-on"],
         experienceIds: ["telus"],
         projectIds: ["enterprise-ai"],
-        evidenceIds: ["ev-role-telus"],
+        evidenceIds: ["ev-role-telus", "ev-repo-postforge", "ev-repo-selahkeep"],
         lastKnown: ongoingLeadership,
+      },
+      {
+        id: "mcp",
+        name: "Model Context Protocol (MCP)",
+        aliases: [{ value: "AI agent integration · stdio · Streamable HTTP", meaning: "Built four servers for cloud estimates, publishing, transactional mail and private note capture. Each exposes a limited set of tools." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-repo-zerocost-mcp", "ev-repo-postforge", "ev-repo-outpost", "ev-repo-selahkeep"],
+        lastKnown: null,
+      },
+      {
+        id: "agent-permissions",
+        name: "Agent permissions & human review",
+        aliases: [{ value: "Machine-to-machine authentication · API keys", meaning: "PostForge accepts an article from an authenticated agent and requires editorial approval by default. SelahKeep lets an agent add a note without reading the vault." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-repo-postforge", "ev-repo-selahkeep"],
+        lastKnown: null,
       },
       {
         id: "llm-orchestration",
         name: "LLM orchestration",
-        aliases: [{ value: "LLM", meaning: "Orchestration named in the current enterprise AI delivery role. No model-vendor certification is claimed." }],
+        aliases: [{ value: "LLM", meaning: "I guide the architecture and delivery of enterprise systems that coordinate language models with tools and structured data." }],
         practice: ["accountable-leadership"],
         experienceIds: ["telus"],
         projectIds: ["enterprise-ai"],
@@ -497,7 +497,7 @@ export const PROFESSIONAL_SKILL_GROUPS = [
       {
         id: "text-to-sql",
         name: "Text-to-SQL",
-        aliases: [{ value: "structured enterprise data", meaning: "Text-to-SQL and structured data are part of the platform the current role delivers. The public article discusses the topic and is not a client report." }],
+        aliases: [{ value: "structured enterprise data", meaning: "I lead delivery of systems that translate natural language questions into queries against enterprise data." }],
         practice: ["accountable-leadership", "writing"],
         experienceIds: ["telus"],
         projectIds: ["enterprise-ai"],
@@ -508,13 +508,43 @@ export const PROFESSIONAL_SKILL_GROUPS = [
   },
   {
     id: "multi-cloud",
-    name: "Multi-cloud architecture",
-    summary: "Solution design across the four clouds named on the résumé.",
+    name: "Cloud & Distributed Systems",
+    summary: "Multi-cloud architecture, service boundaries and infrastructure costs.",
     items: [
+      {
+        id: "serverless",
+        name: "Serverless architecture & cost optimization",
+        aliases: [{ value: "Vercel · Neon · PostgreSQL · CDN caching", meaning: "Moved public reads to a shared catalog so eligible requests can leave the database asleep. Coordinated writes invalidate outdated content." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-repo-site", "ev-repo-postforge"],
+        lastKnown: null,
+      },
+      {
+        id: "microservices",
+        name: "Microservices",
+        aliases: [{ value: "distributed services", meaning: "Designed service boundaries as part of the multi-cloud architecture for GOL Airlines." }],
+        practice: ["accountable-leadership"],
+        experienceIds: ["cbyk"],
+        projectIds: ["gol-multi-cloud"],
+        evidenceIds: ["ev-role-cbyk"],
+        lastKnown: { start: "2023-08", end: "2025-01", basis: "Named in the GOL multi-cloud solution design via CBYK." },
+      },
+      {
+        id: "opentelemetry",
+        name: "OpenTelemetry",
+        aliases: [{ value: "observability", meaning: "I set OpenTelemetry standards for enterprise AI delivery and write about tracing agent behavior." }],
+        practice: ["accountable-leadership", "writing"],
+        experienceIds: ["telus"],
+        projectIds: ["enterprise-ai"],
+        evidenceIds: ["ev-role-telus", "ev-writing-observability"],
+        lastKnown: ongoingLeadership,
+      },
       {
         id: "gcp",
         name: "Google Cloud Platform",
-        aliases: [{ value: "GCP", meaning: "Cloud named in the current TELUS delivery role and in the GOL multi-cloud architecture." }],
+        aliases: [{ value: "GCP", meaning: "I oversee Google Cloud delivery at TELUS Digital and worked on multi-cloud architecture for GOL Airlines." }],
         practice: ["accountable-leadership"],
         experienceIds: ["telus", "cbyk"],
         projectIds: ["enterprise-ai", "gol-multi-cloud"],
@@ -554,14 +584,44 @@ export const PROFESSIONAL_SKILL_GROUPS = [
     ],
   },
   {
-    id: "languages-platforms",
-    name: "Languages and platforms",
-    summary: "Languages tied to a role or to an owned public repository. Recency follows that evidence.",
+    id: "software",
+    name: "Software & Platform Engineering",
+    summary: "Web applications, languages, APIs, testing and release automation.",
     items: [
+      {
+        id: "web-platforms",
+        name: "React & Next.js",
+        aliases: [{ value: "TypeScript · Server Components", meaning: "Built server-rendered portfolio pages with interactive filters and a publishing workflow shared across sites." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-repo-site", "ev-repo-postforge"],
+        lastKnown: null,
+      },
+      {
+        id: "developer-tools",
+        name: "Developer tooling & distribution",
+        aliases: [{ value: "npm · MCP Registry · open source", meaning: "Published installable agent tools with versioned packages, setup guides and registry metadata." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-repo-zerocost-mcp", "ev-repo-outpost", "ev-repo-selahkeep"],
+        lastKnown: null,
+      },
+      {
+        id: "devsecops",
+        name: "DevSecOps & automation",
+        aliases: [{ value: "CodeQL · Semgrep · Gitleaks", meaning: "Integrated code analysis, dependency review and secret scanning into pull request checks." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-repo-site"],
+        lastKnown: null,
+      },
       {
         id: "python",
         name: "Python",
-        aliases: [{ value: "Python services", meaning: "Language named in the current enterprise AI platform. Recorded as accountable leadership of that platform." }],
+        aliases: [{ value: "Python services", meaning: "I oversee engineering teams delivering Python services for enterprise AI." }],
         practice: ["accountable-leadership"],
         experienceIds: ["telus"],
         projectIds: ["enterprise-ai"],
@@ -571,7 +631,7 @@ export const PROFESSIONAL_SKILL_GROUPS = [
       {
         id: "go",
         name: "Go",
-        aliases: [{ value: "Golang", meaning: "Language named in the current enterprise AI platform. Recorded as accountable leadership of that platform." }],
+        aliases: [{ value: "Golang", meaning: "I guide architecture and operational standards for teams delivering Go services." }],
         practice: ["accountable-leadership"],
         experienceIds: ["telus"],
         projectIds: ["enterprise-ai"],
@@ -591,7 +651,7 @@ export const PROFESSIONAL_SKILL_GROUPS = [
       {
         id: "csharp",
         name: "C#",
-        aliases: [{ value: "C Sharp", meaning: "Language named for hands-on enterprise application work at Cadmus." }],
+        aliases: [{ value: "C Sharp", meaning: "Developed enterprise applications and integration services at Cadmus." }],
         practice: ["hands-on"],
         experienceIds: ["cadmus"],
         projectIds: [],
@@ -611,24 +671,17 @@ export const PROFESSIONAL_SKILL_GROUPS = [
       {
         id: "typescript",
         name: "TypeScript",
-        aliases: [{ value: "TS", meaning: "Named for TecleTaxi and FrontPay delivery, and used in this site's owned Next.js codebase." }],
+        aliases: [{ value: "TS", meaning: "I build this site in TypeScript and previously led delivery on platforms using it at TecleTaxi and FrontPay." }],
         practice: ["hands-on", "accountable-leadership"],
         experienceIds: ["tecletaxi", "interfactory-delivery"],
         projectIds: ["b2b-mobility", "frontpay"],
         evidenceIds: ["ev-role-tecletaxi", "ev-role-interfactory-delivery", "ev-repo-site"],
         lastKnown: { start: "2008-10", end: null, basis: "Employer delivery context runs through TecleTaxi in December 2018. Hands-on TypeScript continues in this owned website repository." },
       },
-    ],
-  },
-  {
-    id: "data-apis",
-    name: "Data, APIs, and services",
-    summary: "SQL, APIs, and microservices in the architecture and product roles.",
-    items: [
       {
         id: "sql",
         name: "SQL",
-        aliases: [{ value: "SQL Server", meaning: "SQL Server is named for Zuri and Cadmus. SQL is also named for TecleTaxi and FrontPay. Text-to-SQL is the current structured-data context." }],
+        aliases: [{ value: "SQL Server", meaning: "Worked with SQL Server at Cadmus and Zuri. Today I lead teams building natural language access to structured data." }],
         practice: ["hands-on", "accountable-leadership"],
         experienceIds: ["telus", "zuri", "tecletaxi", "interfactory-delivery", "cadmus"],
         projectIds: ["enterprise-ai", "saas-modernization", "b2b-mobility", "frontpay"],
@@ -638,30 +691,13 @@ export const PROFESSIONAL_SKILL_GROUPS = [
       {
         id: "apis",
         name: "APIs",
-        aliases: [{ value: "REST APIs", meaning: "Enterprise and product APIs named across the architecture, SaaS, mobility, and payments work." }],
+        aliases: [{ value: "REST APIs", meaning: "Designed and delivered APIs across SaaS, mobility and payments platforms." }],
         practice: ["accountable-leadership", "hands-on"],
         experienceIds: ["telus", "cbyk", "zuri", "tecletaxi", "interfactory-delivery", "cadmus"],
         projectIds: ["enterprise-ai", "gol-multi-cloud", "saas-modernization", "b2b-mobility", "frontpay"],
         evidenceIds: ["ev-role-telus", "ev-role-cbyk", "ev-role-zuri", "ev-role-tecletaxi", "ev-role-interfactory-delivery", "ev-role-cadmus", "ev-cert-api-designer", "ev-cert-api-product"],
         lastKnown: ongoingLeadership,
       },
-      {
-        id: "microservices",
-        name: "Microservices",
-        aliases: [{ value: "distributed services", meaning: "Microservices named in the GOL multi-cloud architecture." }],
-        practice: ["accountable-leadership"],
-        experienceIds: ["cbyk"],
-        projectIds: ["gol-multi-cloud"],
-        evidenceIds: ["ev-role-cbyk"],
-        lastKnown: { start: "2023-08", end: "2025-01", basis: "Named in the GOL multi-cloud solution design via CBYK." },
-      },
-    ],
-  },
-  {
-    id: "delivery-engineering",
-    name: "Delivery engineering",
-    summary: "CI/CD, automated testing, GitHub Actions, and OpenTelemetry where the résumé names them.",
-    items: [
       {
         id: "github-actions",
         name: "GitHub Actions",
@@ -685,26 +721,97 @@ export const PROFESSIONAL_SKILL_GROUPS = [
       {
         id: "automated-testing",
         name: "Automated testing",
-        aliases: [{ value: "test automation", meaning: "Testing standards named for the current role and introduced during the Zuri modernization." }],
+        aliases: [{ value: "test automation", meaning: "Introduced testing standards during the Zuri modernization and set them for enterprise AI delivery." }],
         practice: ["accountable-leadership"],
         experienceIds: ["telus", "zuri"],
         projectIds: ["enterprise-ai", "saas-modernization"],
         evidenceIds: ["ev-role-telus", "ev-role-zuri"],
         lastKnown: ongoingLeadership,
       },
+    ],
+  },
+  {
+    id: "mobile",
+    name: "Mobile & Client Engineering",
+    summary: "Native iOS apps, browser extensions and desktop integrations.",
+    items: [
       {
-        id: "opentelemetry",
-        name: "OpenTelemetry",
-        aliases: [{ value: "observability", meaning: "OpenTelemetry standards in the current role. A separate article discusses agentic observability and is writing evidence only." }],
-        practice: ["accountable-leadership", "writing"],
-        experienceIds: ["telus"],
-        projectIds: ["enterprise-ai"],
-        evidenceIds: ["ev-role-telus", "ev-writing-observability"],
-        lastKnown: ongoingLeadership,
+        id: "ios",
+        name: "Native iOS development",
+        aliases: [{ value: "Swift · SwiftUI · Swift Package Manager", meaning: "Built the LiqSense iPhone client with native views for lending risk, liquidity positions and alerts, backed by a shared Swift package." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-product-liqsense"],
+        lastKnown: null,
+      },
+      {
+        id: "browser-extensions",
+        name: "Browser extensions & desktop integration",
+        aliases: [{ value: "Brave · Native Messaging · macOS", meaning: "Connected a browser extension to a native companion. An incoming capture can notify an unlocked vault without repeatedly querying the server." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-repo-selahkeep"],
+        lastKnown: null,
       },
     ],
   },
-] as const satisfies readonly SkillGroup[];
+  {
+    id: "security",
+    name: "Security, Identity & Privacy",
+    summary: "Passkeys, encrypted storage and privacy by design.",
+    items: [
+      {
+        id: "identity",
+        name: "Identity & access management",
+        aliases: [{ value: "WebAuthn · Passkeys · Keychain", meaning: "Integrated passkey sign-in and secure credential storage. SelahKeep keeps account recovery separate from the keys that unlock notes." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-repo-secure-auth", "ev-repo-selahkeep", "ev-product-liqsense"],
+        lastKnown: null,
+      },
+      {
+        id: "privacy",
+        name: "Privacy engineering & applied cryptography",
+        aliases: [{ value: "Client-side encryption · Encrypted vaults", meaning: "Encrypted captures on the Mac before upload. In LiqSense, monitoring records omit the account identifier and private alerts use content-free push notifications." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-repo-selahkeep", "ev-product-liqsense"],
+        lastKnown: null,
+      },
+    ],
+  },
+  {
+    id: "blockchain",
+    name: "Blockchain & Financial Technology",
+    summary: "Read-only monitoring for lending risk and liquidity positions.",
+    items: [
+      {
+        id: "defi",
+        name: "DeFi lending risk",
+        aliases: [{ value: "Ethereum · Base · Solana · EVM", meaning: "Built read-only monitoring for lending positions on Aave V3, Spark Lend, Compound V3, Morpho Blue and Kamino Borrow." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-product-liqsense"],
+        lastKnown: null,
+      },
+      {
+        id: "liquidity",
+        name: "Liquidity pool analytics",
+        aliases: [{ value: "Uniswap · Raydium CLMM · Kamino Liquidity", meaning: "Built tools to discover liquidity positions and estimate profit and loss in USD across EVM networks and Solana." }],
+        practice: ["hands-on"],
+        experienceIds: [],
+        projectIds: [],
+        evidenceIds: ["ev-product-liqsense"],
+        lastKnown: null,
+      },
+    ],
+  },
+];
 
 export const PROFESSIONAL_PROJECTS = [
   {
@@ -826,7 +933,7 @@ export const PUBLIC_IDENTITY_FACTS = [
 
 export const PROFESSIONAL_PAGES = {
   experience: { path: "/experience", label: "Experience", description: "I started building web applications in 2001. Since then, I’ve designed payment systems, co-founded a mobility company and led engineering teams building enterprise AI." },
-  skills: { path: "/skills", label: "Skills", description: "Skills linked to roles, projects, and writing, with practice and last-known period where the résumé supports them." },
+  skills: { path: "/skills", label: "Skills", description: "Explore the teams I lead and the software I build. Each skill links to work experience, a case study, a project or an article." },
   projects: { path: "/projects", label: "Case Studies", description: "Explore six decisions in engineering leadership, from enterprise AI and cloud architecture to mobility and payments." },
   resume: { path: "/resume", label: "Resume", description: "Executive résumé for Thiago Goulart de Oliveira covering engineering leadership, enterprise AI, cloud architecture and product delivery." },
   recruiters: { path: "/recruiters", label: "For Recruiters", description: "Open to leadership opportunities across enterprise AI, technology platforms, architecture and product engineering." },
@@ -862,12 +969,23 @@ export function normalizeOrigin(baseUrl: string): string {
   return normalizePublicSiteOrigin(baseUrl);
 }
 
+export function skillContexts(item: SkillItem): string[] {
+  const projects = OPEN_SOURCE_PROJECTS.filter(p => item.evidenceIds.includes(p.evidenceId));
+  const contexts: string[] = [];
+  if (projects.length || PROFESSIONAL_EVIDENCE.some(e => e.kind === "product" && item.evidenceIds.includes(e.id))) contexts.push("Independent projects");
+  if (projects.some(p => p.license)) contexts.push("Open source");
+  return contexts;
+}
+
 export function publicKnowsAboutTopics(): string[] {
   const topics = new Set<string>();
   for (const group of PROFESSIONAL_SKILL_GROUPS) {
     topics.add(group.name);
     for (const item of group.items) {
       topics.add(item.name);
+      for (const alias of item.aliases) {
+        for (const keyword of alias.value.split(" · ")) topics.add(keyword);
+      }
     }
   }
 
@@ -948,6 +1066,9 @@ export function findProfessionalIntegrityErrors(input: ProfessionalIntegrityInpu
 
   for (const group of input.skillGroups) {
     for (const item of group.items) {
+      if (!item.experienceIds.length && !item.evidenceIds.some(id => input.evidence.some(e => e.id === id && (e.kind === "product" || e.kind === "repository")))) {
+        errors.push(`Skill ${item.id} needs role or project evidence`);
+      }
       if (item.practice.length === 0) {
         errors.push(`Skill ${item.id} has no practice`);
       }
@@ -1016,7 +1137,10 @@ export function buildPublicProfileDocument(baseUrl: string) {
     },
     targetRoles: PROFESSIONAL_PROFILE.targetRoles.map((name) => ({ name, status: "interest" })),
     experience: PROFESSIONAL_EXPERIENCE,
-    skills: PROFESSIONAL_SKILL_GROUPS,
+    skills: PROFESSIONAL_SKILL_GROUPS.map(group => ({
+      ...group,
+      items: group.items.map(item => ({ ...item, contexts: skillContexts(item) })),
+    })),
     projects: PROFESSIONAL_PROJECTS,
     writing,
     education: PROFESSIONAL_PROFILE.education,
@@ -1077,6 +1201,17 @@ export function buildProfessionalPageJsonLd(page: ProfessionalPageKey, baseUrl: 
     },
   ];
 
+  if (page === "skills") {
+    nodes.push({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "@id": pageUrl + "#areas",
+      itemListElement: PROFESSIONAL_SKILL_GROUPS.map((group, index) => ({
+        "@type": "ListItem", position: index + 1, name: group.name, url: pageUrl + "#" + group.id,
+        description: group.items.map(item => item.name).join(", "),
+      })),
+    });
+  }
   if (page === "projects") {
     nodes.push({
       "@context": "https://schema.org",

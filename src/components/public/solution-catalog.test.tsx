@@ -22,7 +22,9 @@ describe("portfolio collections", () => {
     expect(all("#mcp-servers button").text()).toContain("Show 1 more");
     const capture = full('a[href="https://www.selahkeep.com/capture-privacy"]').closest("li");
     expect(capture.text()).toContain("selahkeep_save_response");
-    expect(capture.text()).not.toContain("Official MCP Registry");
+    expect(capture.find('a[href*="selahkeep-capture-mcp"]')).toHaveLength(2);
+    expect(capture.text()).toContain("Official MCP Registry");
+    expect(capture.text()).toContain("npm package");
     for (const page of [all, source, full]) {
       const expected = page === full ? MCP_SERVERS : MCP_SERVERS.filter(({project}) => project.license);
       for (const { server } of expected) {
@@ -32,7 +34,7 @@ describe("portfolio collections", () => {
       expect(page("#mcp-servers h3").toArray().map(el => page(el).text())).toEqual(expected.map(({server}) => server.name));
     }
     const references = all('#mcp-servers a[href^="https://registry.modelcontextprotocol.io/"]').parent();
-    expect(references).toHaveLength(MCP_SERVERS.filter(({server}) => server.registryName).length);
+    expect(references).toHaveLength(MCP_SERVERS.filter(({project}) => project.license).length);
     references.each((_, element) => {
       expect(all(element).hasClass("col-span-full")).toBe(true);
     });
