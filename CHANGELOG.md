@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Add independent consulting, six service pages, contextual links, structured discovery, privacy-conscious analytics and an offline review tool.
+
 - Organize Skills into eight searchable areas with role, case study, writing and independent project evidence.
 - Link SelahKeep Capture MCP to its official registry entry and npm package.
 

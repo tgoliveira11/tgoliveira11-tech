@@ -1,3 +1,4 @@
+import { ConsultingLink } from "@/components/public/consulting-link";
 import { groupPath, PUBLIC_PROJECT_GROUPS } from "@/modules/public/open-source-portfolio";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -69,6 +70,8 @@ export default async function TechnicalDetails({ params }: Props) {
             <Link className="editorial-text-link" href={groupPath("mcp-servers")}>MCP guides and registry →</Link>
           </section>
         ))}
+        {project.mcpServers?.length ? <ConsultingLink service="mcp-development">Build an MCP integration</ConsultingLink>
+          : <ConsultingLink service="software-architecture">Discuss your architecture</ConsultingLink>}
         <ProjectNav />
       </article>
     </PublicLayout>

@@ -1,3 +1,4 @@
+import { ConsultingLink } from "@/components/public/consulting-link";
 import { SkillCatalog } from "./skill-catalog";
 import { skillCatalog } from "@/modules/public/skill-catalog";
 import { CareerTimeline, ExecutiveResume } from "./career-pages";
@@ -29,6 +30,9 @@ const linkClass =
 function ContactDetails() {
   return (
     <div className="space-y-3">
+      <h2 className="text-lg font-semibold">Independent projects</h2>
+      <ConsultingLink>Discuss consulting or freelance development</ConsultingLink>
+      <h2 className="pt-3 text-lg font-semibold">Engineering leadership roles</h2>
       <p>{PROFESSIONAL_PROFILE.availability.statement}</p>
       <ul className="flex flex-wrap gap-x-4 gap-y-2">
         <li>
@@ -195,6 +199,7 @@ export function ProfessionalPageBody({ page, baseUrl }: { page: ProfessionalPage
       </header>
       {["experience", "skills", "resume", "contact"].includes(page) && profileNav}
       {pageContent[page]}
+      {page === "skills" && <ConsultingLink>Explore consulting services</ConsultingLink>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: stringifyJsonLd(structuredData) }} />
     </PublicPageShell>
   );

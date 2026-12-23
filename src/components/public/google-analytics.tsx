@@ -1,5 +1,6 @@
 "use client";
 
+import { booking, consultingPaths } from "@/modules/public/consulting-paths";
 import { listenForMediaDelivery } from "./media-telemetry";
 import { Suspense, useCallback, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -30,9 +31,10 @@ const PUBLISHER_SECTIONS = new Set([
   "section-1", "section-2", "section-3", "section-4", "section-5", "section-6", "section-7",
 ]);
 const PUBLIC_PAGE_PATHS = new Set([
-  "/", "/blog", "/categories", "/tags", "/search", "/about", PUBLISHER_GUIDE, ...PROFESSIONAL_PAGE_PATHS,
+  ...consultingPaths, "/", "/blog", "/categories", "/tags", "/search", "/about", PUBLISHER_GUIDE, ...PROFESSIONAL_PAGE_PATHS,
 ]);
 const CLICK_EVENTS = new Set([
+  "service_evidence_click", "project_discussion_click", "consulting_booking_click",
   "home_explore_work_click", "home_featured_insight_click", "about_cta_click",
   "about_work_cta_click", "about_selected_work_click", "linkedin_cta_click",
   "professional_nav_click", "recruiter_cta_click", "recruiter_booking_click", "github_cta_click",
@@ -40,6 +42,7 @@ const CLICK_EVENTS = new Set([
   "resume_download", "case_study_index_click", "project_link_click", "publisher_guide_click", "publisher_section_click",
 ]);
 const CLICK_COMPONENTS = new Set([
+  "consulting",
   "home_hero", "site_nav", "site_footer", "professional_page", "professional_contact",
   "open_source", "post_card", "article_author_box", "about_cta", "featured_insights",
   "article_professional_context", "about_selected_work", "related_articles", "case_study_index",
@@ -193,6 +196,14 @@ export function trackGoogleAnalyticsNavigation(
     send_page_view: false,
   });
   emitEvent(measurementId, "page_view", {}, context);
+  if (consultingPaths.includes(pathname)) {
+    const source = parsePublicHttpUrl(previousLocation)?.hostname;
+    const engines = ["chatgpt.com", "perplexity.ai", "claude.ai", "gemini.google.com", "copilot.microsoft.com", "google.com", "bing.com"];
+    const channel = engines.find(host => source === host || source?.endsWith("." + host))
+      ?? (previousLocation ? (parsePublicHttpUrl(previousLocation)?.origin === window.location.origin ? "internal" : "other") : "direct");
+    emitEvent(measurementId, pathname === "/consulting" ? "consulting_view" : "service_view",
+      { service_id: pathname.split("/")[2] ?? "overview", referral_channel: channel }, context);
+  }
   window.__googleAnalyticsPreviousLocation = context.page_location;
 
   if (context.page_path === "/search" && searchParams.get("q")?.trim()) {
@@ -238,6 +249,22 @@ function clickDestination(href: string | undefined): string | undefined {
 export function trackGoogleAnalyticsClick(measurementId: string, href: string, data: DOMStringMap): void {
   const eventName = controlledValue(data.analyticsEvent, CLICK_EVENTS);
   if (!eventName) {
+    return;
+  }
+
+  if (["service_evidence_click", "project_discussion_click", "consulting_booking_click"].includes(eventName)) {
+    const { pathname, origin } = window.location;
+    if (!consultingPaths.includes(pathname) || data.analyticsComponent !== "consulting") return;
+    const link = parsePublicHttpUrl(href);
+    if (!link) return;
+    const destination = link.origin + link.pathname;
+    if (eventName === "consulting_booking_click" && destination !== booking) return;
+    if (eventName === "project_discussion_click" && destination !== "https://www.linkedin.com/in/tgoliveira") return;
+    if (eventName === "service_evidence_click" && (pathname === "/consulting" || link.origin !== origin || !publicAnalyticsPath(link.pathname))) return;
+    emitEvent(measurementId, eventName, {
+      service_id: pathname.split("/")[2] ?? "overview", component: "consulting",
+      link_url: eventName === "consulting_booking_click" ? undefined : destination,
+    });
     return;
   }
 

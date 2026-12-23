@@ -1,3 +1,4 @@
+import { ConsultingLink } from "@/components/public/consulting-link";
 import { profilePrefetch } from "@/modules/public/profile-prefetch";
 import { headers } from "next/headers";
 import { PublicEmptyState } from "@/components/public/public-empty-state";
@@ -49,6 +50,12 @@ export default async function HomePage() {
         ) : null}
 
         {hasPublishedPosts && <RecentPostsSection posts={recent} />}
+
+        <section className="space-y-2 border-t border-[var(--border)] pt-6">
+          <h2 className="text-xl font-semibold">Have a technology challenge?</h2>
+          <p>I take on selected projects in AI integration, cloud cost optimization and software architecture.</p>
+          <ConsultingLink>Explore consulting services</ConsultingLink>
+        </section>
 
         <section aria-labelledby="connect" className="editorial-recruiter-panel">
           <p className="editorial-kicker">For Recruiters</p>

@@ -1,5 +1,7 @@
 # Current product surface
 
+[Independent consulting](consulting.md) adds /consulting, six service pages and /services.json. Anonymous page reads use the public settings projection with no SQL fallback. Contact uses existing LinkedIn and calendar links. No submitted leads are stored.
+
 Projects shows the first three entries per collection. Expand each list in place or open its dedicated page. SelahKeep Capture MCP links to its official registry entry and npm package. The local client also requires a paired Mac companion and Brave extension.
 
 Skills groups leadership and implementation in eight searchable areas. Role dates describe employment only. Independent work links to products or project pages. Open source labels require a recorded license. The same catalog feeds the public profile, structured data and both AI discovery documents. Filtering runs locally without database queries.
