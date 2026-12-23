@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Pin domutils 4.1.2 under Cheerio to address HTML traversal advisories.
+
+- Refresh SelahKeep with the interactive notebook demo, synchronized boards, on-device transcription and AI Capture.
+
 - Feature LiqSense on Products with read-only lending risk, liquidity analysis and private alerts.
 
 - Pair MCP Registry links with Glama, GatherHQ and a version-specific mcprush scan on server cards.

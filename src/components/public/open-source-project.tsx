@@ -14,7 +14,7 @@ export function ProjectLinks({ project, surface }: { project: OpenSourceProject;
   const portfolio = surface === "portfolio";
   const articles = surface === "article" ? [] : project.articles ?? [];
   const links = [
-    { url: project.website, label: "Explore demo" },
+    { url: project.website && project.website + (project.demoFragment ?? ""), label: "Explore demo" },
     { url: project.url, label: "Source code" },
     { url: project.documentation, label: "Documentation" },
     { url: portfolio || surface === "details" ? project.reading?.url : undefined, label: project.reading?.title },
@@ -162,7 +162,7 @@ export function SolutionCatalog({ scope, group }: { group?: ProjectGroup; scope:
     }).map(project => {
       const info = solution(project);
       return {
-        id: project.id, repository: project.id, ...info, search: project.name + " " + project.description,
+        id: project.id, repository: project.id, ...info, search: [project.name, project.description, ...(info.highlights ?? []).map(item => item.title + " " + item.text)].join(" "),
         content: overview ? <SummaryCard project={project} /> : <>
           <Preview project={project} />
           <div>

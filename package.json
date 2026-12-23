@@ -58,7 +58,8 @@
     "cheerio": {
       "undici": "7.30.1",
       "css-what": "8.1.0",
-      "parse5": "8.1.1"
+      "parse5": "8.1.1",
+      "domutils": "$domutils"
     },
     "drizzle-kit": {
       "@esbuild-kit/esm-loader": "npm:tsx@^4.22.4"
@@ -72,6 +73,7 @@
     "@vercel/oidc": "5.1.0",
     "@vercel/speed-insights": "^2.0.0",
     "cheerio": "^1.2.0",
+    "domutils": "file:vendor/cheerio-domutils",
     "drizzle-orm": "^0.45.2",
     "google-auth-library": "11.4.0",
     "js-yaml": "4.3.2",

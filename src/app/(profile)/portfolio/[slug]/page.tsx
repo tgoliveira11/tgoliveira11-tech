@@ -37,8 +37,21 @@ export default async function TechnicalDetails({ params }: Props) {
         </header>
         {info.preview && <figure className="space-y-2">
           <Preview project={project} />
-          <figcaption className="text-sm text-[var(--muted)]">Public interface captured on December 20, 2026.</figcaption>
+          <figcaption className="text-sm text-[var(--muted)]">Public interface captured on {info.capturedOn ?? "December 20, 2026"}.</figcaption>
         </figure>}
+        {info.highlights && (
+          <section className="space-y-4">
+            <h2 className="text-2xl font-semibold">Inside the notebook</h2>
+            <div className="grid gap-5 sm:grid-cols-2">
+              {info.highlights.map(({ title, text }) => (
+                <div key={title} className="space-y-2 border-t border-[var(--border)] pt-4">
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="text-[var(--muted)]">{text}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
         <section className="space-y-3">
           <h2 className="text-2xl font-semibold">Architecture and trade-offs</h2>
           <p>{info.decision}</p>

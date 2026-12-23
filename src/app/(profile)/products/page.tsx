@@ -7,7 +7,7 @@ import { buildPublicPageMetadata } from "@/modules/public/seo";
 
 export async function generateMetadata() {
   return buildPublicPageMetadata(await getProfileConfig(), {
-    title: "Products", description: "Explore LiqSense for DeFi risk and liquidity analysis, PostForge for publishing, Outpost for transactional email and SelahKeep for private notes.", canonicalPath: "/products",
+    title: "Products", description: "Explore LiqSense for DeFi risk and liquidity analysis, PostForge for publishing, Outpost for transactional email and SelahKeep for private journaling and Kanban boards.", canonicalPath: "/products",
   });
 }
 
