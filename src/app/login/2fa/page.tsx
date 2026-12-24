@@ -2,7 +2,10 @@ import { getLoginTwoFactorInitialUsernameEmail } from "@tgoliveira/secure-auth/n
 import { LoginTwoFactorPage } from "@tgoliveira/secure-auth/react";
 import { secureAuth } from "@/lib/auth/secure-auth";
 
-export default async function Page() {
+export default async function Page({ searchParams }: {
+  searchParams: Promise<{ mode?: string | string[] }>;
+}) {
+  if ((await searchParams).mode !== "credentials") return <LoginTwoFactorPage />;
   const initialUsernameEmail = await getLoginTwoFactorInitialUsernameEmail(
     secureAuth.getServices
   );

@@ -112,3 +112,30 @@ describe("buildSecureAuthConfigFromEnv security hardening (0.5.0+)", () => {
     expect(config.rateLimit?.store).toBe("postgres");
   });
 });
+
+describe("passkey origin", () => {
+  it.each(["https://tgoliveira11.tech", "https://tgoliveira11.tech/", undefined])(
+    "uses the canonical sign-in origin for %s and retains the registered RP",
+    (origin) => {
+      const config = buildSecureAuthConfigFromEnv(defaults, {
+        ...secrets,
+        APP_BASE_URL: "https://tgoliveira11.tech",
+        WEBAUTHN_ORIGIN: origin,
+        WEBAUTHN_RP_ID: "tgoliveira11.tech",
+      });
+      expect(config.webauthn).toMatchObject({
+        origin: "https://www.tgoliveira11.tech",
+        rpId: "tgoliveira11.tech",
+      });
+    }
+  );
+
+  it("preserves an explicit isolated origin", () => {
+    const config = buildSecureAuthConfigFromEnv(defaults, {
+      ...secrets,
+      APP_BASE_URL: "https://tgoliveira11.tech",
+      WEBAUTHN_ORIGIN: "https://qa.example.org",
+    });
+    expect(config.webauthn?.origin).toBe("https://qa.example.org");
+  });
+});

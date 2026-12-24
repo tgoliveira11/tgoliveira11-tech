@@ -1,3 +1,4 @@
+import { loginSession } from "@/lib/auth/login-session";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -24,13 +25,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // request with no credentials cannot have an existing session to hydrate.
   const anonymous = process.env.READER_LAZY_ADMIN === "true" && !nonce &&
     !request.has("cookie") && !request.has("authorization") && !request.has("next-action");
+  const initialSession = nonce && request.get("x-login-document") === "1"
+    ? await loginSession(request.get("cookie"))
+    : anonymous ? null : undefined;
   const defaultPublicTheme = readPublicSiteTheme();
 
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
         <ThemeScript defaultPublicTheme={defaultPublicTheme} nonce={nonce} />
-        <Providers anonymous={anonymous} uiConfig={secureAuth.uiConfig} defaultPublicTheme={defaultPublicTheme}>
+        <Providers initialSession={initialSession} uiConfig={secureAuth.uiConfig} defaultPublicTheme={defaultPublicTheme}>
           {children}
         </Providers>
         <SpeedInsights />

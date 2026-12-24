@@ -154,6 +154,8 @@ const categoryRedirects = [
 ].filter((redirect) => redirect.source !== redirect.destination);
 
 const nextConfig: NextConfig = {
+  // The admin guard calls forbidden() for incomplete or unauthorized sessions.
+  experimental: { authInterrupts: true },
   outputFileTracingExcludes: { "/*": ["./.reader-fixture/**", "./.pilot-results/**"] },
   transpilePackages: ["next-auth"],
   serverExternalPackages: ["postgres", "bcryptjs", "@simplewebauthn/server"],

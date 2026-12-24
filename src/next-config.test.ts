@@ -4,6 +4,10 @@ import { hasRemoteMatch } from "next/dist/shared/lib/match-remote-pattern";
 import nextConfig from "../next.config";
 
 describe("Next public deployment configuration", () => {
+  it("supports forbidden responses from the admin guard", () => {
+    expect(nextConfig.experimental?.authInterrupts).toBe(true);
+  });
+
   it("keeps visibility-controlled assets outside the image optimizer cache", () => {
     const { domains = [], localPatterns, remotePatterns = [] } = nextConfig.images ?? {};
     const managedPath = "/api/assets/posts/post-id/cover.png";

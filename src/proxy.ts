@@ -20,6 +20,7 @@ export async function proxy(request: NextRequest) {
     const headers = new Headers(request.headers);
     headers.set("Content-Security-Policy", policy);
     headers.set("x-csp-nonce", nonce);
+    headers.set("x-login-document", pathname === "/login" || pathname === "/login/2fa" ? "1" : "0");
     const response = NextResponse.next({ request: { headers } });
     response.headers.set("Content-Security-Policy", policy);
     return response;

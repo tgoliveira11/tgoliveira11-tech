@@ -1,19 +1,17 @@
 "use client";
 
 import { defaultSignOutAccount } from "@tgoliveira/secure-auth/react/client";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export function AdminSignOutButton() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function handleSignOut() {
     setLoading(true);
     try {
       await defaultSignOutAccount();
-      router.push("/login");
-      router.refresh();
+      // A login form could immediately sign the user back in via autofill.
+      window.location.replace("/");
     } catch {
       setLoading(false);
     }

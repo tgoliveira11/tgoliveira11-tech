@@ -1,3 +1,4 @@
+import { APEX_HOST, CANONICAL_ORIGIN } from "@/modules/public/site-origin";
 import type { SecureAuthConfig } from "@tgoliveira/secure-auth";
 import type { PasswordPolicyEnforcement } from "@tgoliveira/secure-auth/client/password-policy";
 import { resolveAuthCookiePrefix } from "@/lib/auth/auth-cookie-prefix";
@@ -81,6 +82,9 @@ export function buildSecureAuthConfigFromEnv(
   const baseUrl =
     readFirstEnv(env, ["APP_BASE_URL", "NEXTAUTH_URL"]) ?? defaults.baseUrl;
 
+  const webauthnOrigin = readEnv(env, "WEBAUTHN_ORIGIN") ?? baseUrl;
+  const apexOrigin = `https://${APEX_HOST}`;
+
   const requireEmailVerification = readBooleanEnv(
     env,
     ["EMAIL_VERIFICATION_REQUIRE_BEFORE_SIGN_IN"],
@@ -126,7 +130,9 @@ export function buildSecureAuthConfigFromEnv(
   );
 
   const afterLoginPath = readEnv(env, "AUTH_AFTER_LOGIN_PATH") ?? defaults.afterLoginPath ?? "/";
-  const afterLogoutPath = readEnv(env, "AUTH_AFTER_LOGOUT_PATH") ?? defaults.afterLogoutPath ?? "/login";
+  const logoutTarget = readEnv(env, "AUTH_AFTER_LOGOUT_PATH") ?? defaults.afterLogoutPath ?? "/";
+  // Legacy deployments point to the auto-submitting login form.
+  const afterLogoutPath = /^\/login\/?(?:[?#]|$)/.test(logoutTarget) ? "/" : logoutTarget;
   const authenticatedRedirectPath =
     readEnv(env, "AUTH_AUTHENTICATED_REDIRECT_PATH") ?? afterLoginPath;
 
@@ -312,7 +318,9 @@ export function buildSecureAuthConfigFromEnv(
     webauthn: {
       rpId: readEnv(env, "WEBAUTHN_RP_ID") ?? "localhost",
       rpName: readEnv(env, "WEBAUTHN_RP_NAME") ?? appName,
-      origin: readFirstEnv(env, ["WEBAUTHN_ORIGIN", "APP_BASE_URL", "NEXTAUTH_URL"]) ?? baseUrl,
+      origin: webauthnOrigin === apexOrigin || webauthnOrigin === `${apexOrigin}/`
+        ? CANONICAL_ORIGIN
+        : webauthnOrigin,
     },
     captcha: {
       enabled: readBooleanEnv(env, ["AUTH_CAPTCHA_ENABLED"], false),
