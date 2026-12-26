@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Prepare reader companions during catalog publication and skip SQL on verified article misses while preserving redirect resolution.
+
 - Use the canonical www origin for passkey requests configured with the redirecting HTTPS apex. Keep the existing RP ID.
 
 - Update Secure Auth to 0.16.3 so users can choose a passkey after password autofill without clicking the password field.

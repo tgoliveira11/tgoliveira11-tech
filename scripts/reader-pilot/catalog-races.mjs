@@ -31,6 +31,19 @@ try {
   }
   assert.ok(await deleteRedirectById(redirect.id));
   await verify("/absent-fixture",null,404);
+  // Negative publication evidence must not hide a redirect on the same slug.
+  const path = "/blog/catalog-lifecycle";
+  const alias = await insertRedirect({sourcePath:path,targetPath:"/blog",statusCode:308});
+  await verify(path,null,308);
+  assert.ok(await deleteRedirectById(alias.id));
+  await verify(path,null,404);
+  await catalogTransaction(tx=>tx.execute(sql`insert into posts
+    (title,slug,content_markdown,status,category_id,published_at,created_by,updated_by)
+    select 'Lifecycle proof','catalog-lifecycle','Fixture body','published',
+      category_id,now()-interval '1 day',created_by,updated_by from posts where slug=${slug}`));
+  await verify(path,"Lifecycle proof",200);
+  await catalogTransaction(tx=>tx.execute(sql`delete from posts where slug='catalog-lifecycle'`));
+  await verify(path,null,404);
   const old=await readObject(target);
   const edit=title=>catalogTransaction(tx=>tx.execute(sql`update posts set title=${title} where slug=${slug}`));
   await Promise.all([edit("Audit smoke A"),edit("Audit smoke B")]);

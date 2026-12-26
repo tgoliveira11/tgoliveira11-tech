@@ -33,7 +33,7 @@ export function verifyIndex(body:string, generation:string, namespace:string) {
   return new Set(index.hashes);
 }
 
-async function loadIndex(generation:string) {
+export async function loadIndex(generation:string) {
   const target = catalogBinding();
   if (!target) return;
   const {namespace} = target;

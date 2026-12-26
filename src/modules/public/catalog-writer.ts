@@ -4,7 +4,7 @@ import { db, publisherDb } from "@/db/get-db";
 import { assets } from "@/modules/assets/assets.schema";
 import { posts } from "@/modules/posts/posts.schema";
 import { catalogBinding, replaceObject } from "./catalog-store";
-import { catalogSchema, digest, encodeCatalog } from "./catalog";
+import { parseSnapshot, catalogSchema, digest, encodeCatalog } from "./catalog";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 async function lock(tx: Tx) {
@@ -68,14 +68,28 @@ export async function catalogTransaction<T>(write: (tx: Tx) => Promise<T>): Prom
   // Failure after commit must leave readers on SQL, never retry the mutation.
   try {
     const payload = await generate();
-    if (payload) await writer.transaction(async tx => {
+    const ready = payload && await writer.transaction(async tx => {
       await lock(tx);
       const [latest] = await tx.execute(sql`select generation from reader_pilot.catalog`);
       if (latest.generation === generation) {
         const body = JSON.stringify({ ...header, state: "ready", payload, digest: digest(payload) });
         await replaceObject(target, target.file ? body : encodeCatalog(body), fence);
+        return body;
       }
     });
+    // Prepare companions on the existing write path. Each builder rechecks
+    // the generation before saving. A failed projection cannot undo a commit.
+    if (ready && process.env.READER_CATALOG_READS === "true") {
+      const snapshot = parseSnapshot(ready, target.namespace);
+      if (snapshot) await Promise.allSettled([
+        process.env.READER_ARTICLES !== "off" &&
+          import("./article-snapshot").then(m => m.articleRows(snapshot)),
+        process.env.READER_REDIRECT_INDEX !== "off" &&
+          import("../redirects/redirect-index").then(m => m.loadIndex(generation)),
+        process.env.READER_INLINE_MEDIA !== "off" &&
+          import("./media-index").then(m => m.prepareMediaIndex(snapshot)),
+      ]);
+    }
   } catch {
     console.warn("Catalog refresh failed. Live reads remain enabled.");
   }
