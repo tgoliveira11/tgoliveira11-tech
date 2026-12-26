@@ -31,7 +31,7 @@ export function validMediaIndex(body:string, namespace:string, generation:string
   return value.entries;
 }
 
-async function build(snapshot:Snapshot) {
+export async function prepareMediaIndex(snapshot:Snapshot) {
   const target = catalogBinding();
   if (!target) return;
   const {namespace} = target;
@@ -85,7 +85,7 @@ export async function referencedMedia(snapshot:Snapshot, postId:string, storageK
   const key = snapshot.generation;
   let task = inflight.get(key);
   if (!task) {
-    task = build(snapshot).catch(() => undefined).finally(() => inflight.delete(key));
+    task = prepareMediaIndex(snapshot).catch(() => undefined).finally(() => inflight.delete(key));
     inflight.set(key,task);
   }
   return (await task)?.find(item => item.storageKey === storageKey && item.postId === postId);

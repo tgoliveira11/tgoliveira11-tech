@@ -13,20 +13,8 @@ const data=await readCatalog();
 assert.equal(data.media.length,1);
 const inlineKey="posts/"+data.media[0].postId+"/inline.png";
 const inlineUrl="/api/assets/"+inlineKey;
-const inlineWarm=await fetch(new URL(inlineUrl,"http://127.0.0.1:3199"));
-assert.equal(inlineWarm.status,200);
-await inlineWarm.arrayBuffer();
+// Do not populate derived objects from a visitor before checking cold reads.
 const article="/blog/"+data.cards[0].post.slug;
-const warm=await fetch("http://127.0.0.1:3199"+article);
-assert.equal(warm.status,200);
-await warm.text();
-const { absentRedirect } = await import("../../src/modules/redirects/redirect-index.ts");
-const { closeDb } = await import("../../src/db/get-db.ts");
-try {
-  assert.equal(await absentRedirect("/privacy"), true);
-} finally {
-  await closeDb();
-}
 let attempts=0;
 const trap=createServer(socket=>{ attempts++; socket.destroy(); });
 trap.listen(0,"127.0.0.1");
@@ -49,6 +37,18 @@ try {
     const response=await fetch(origin+probe,{redirect:"manual"});
     assert.equal(response.status,404,probe);
     assert.equal(attempts,0,probe);
+  }
+  for (const method of ["GET", "HEAD"]) {
+    for (const [path, status] of [
+      ["/", 200], ["/tags/audit-smoke", 200], ["/categories/ai-engineering", 200],
+      [article, 200], ["/blog/missing-article", 404],
+      ["/blog/software-solution-system-architecture", 308],
+    ]) {
+      const response = await fetch(origin + path, {method, redirect:"manual"});
+      await response.arrayBuffer();
+      assert.equal(response.status, status, method + " " + path);
+      assert.equal(attempts, 0, path);
+    }
   }
   const key=data.media[0].storageKey;
   for(const path of [inlineUrl,"/api/media/v1/480/"+inlineKey,article,"/llms.txt","/llms-full.txt","/sitemap.xml","/rss.xml","/search","/","/blog","/blog?page=2","/blog?tag=audit-smoke","/blog?category=ai-engineering","/tags","/categories","/tags/audit-smoke","/tags/audit-smoke?page=2",

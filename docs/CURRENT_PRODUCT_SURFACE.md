@@ -274,3 +274,7 @@ The post-view endpoint discards impressions from recognized crawler user agents 
 Guarded legacy redirects use a private index of configured source hashes to avoid SQL on unknown paths. Actual destinations are resolved live. See [the reader runbook](reader-sleep.md) for installation and rollback.
 
 Inline and Open Graph images can use a private, generation-bound metadata index. Originals and variants share active reference checks before returning content or conditional responses.
+
+## Anonymous editorial reads
+
+The schema 1 catalog uses PF-reader-v1 for article misses. See the [local route matrix and fallback limits](anonymous-reader-audit.md).
