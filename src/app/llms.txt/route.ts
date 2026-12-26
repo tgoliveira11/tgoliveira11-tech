@@ -1,3 +1,4 @@
+import { discoveryRequest } from "@/modules/public/catalog-request";
 import { readCatalog } from "@/modules/public/catalog";
 import { publicRead } from "@/modules/public/reader-revisions";
 import { NextResponse } from "next/server";
@@ -11,7 +12,11 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request?: Request) {
+  return discoveryRequest(render, request?.signal);
+}
+
+async function render() {
   const data = await readCatalog();
   const text = data ? buildLlmsTxt({config:await getBlogConfig(),posts:data.cards,tags:data.tags,categories:data.categories})
     : await publicRead("document", ["llms.txt"], renderDocument);

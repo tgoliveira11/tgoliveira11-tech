@@ -53,3 +53,48 @@ it("accepts Blob store host casing without relaxing the exact object binding", (
     expect(matchesObjectUrl(wrong, url)).toBe(false);
   }
 });
+
+function privateSettings() {
+  for (const [key,value] of Object.entries({
+    READER_SETTINGS_STORE: "private", READER_CATALOG: "true", READER_CATALOG_READS: "true",
+    READER_EDITORIAL_SETTINGS: "true", READER_CATALOG_RETRY: "true", VERCEL_ENV: "production",
+    READER_SETTINGS_NAMESPACE: namespace, READER_PRIVATE_READ_WRITE_TOKEN: "synthetic",
+    READER_SETTINGS_ORIGIN: "https://fixture.private.blob.vercel-storage.com",
+  })) vi.stubEnv(key,value);
+  const transport = vi.fn();
+  vi.stubGlobal("fetch", transport);
+  return transport;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+it("uses the new independent settings revision after a transient error and rejects withdrawal", async () => {
+  const transport = privateSettings();
+  const next = {...record,id:randomUUID(),fields:{...record.fields,blogTitle:"New revision"}};
+  transport.mockResolvedValueOnce(Response.json(record))
+    .mockResolvedValueOnce(new Response(null,{status:503})).mockResolvedValueOnce(Response.json(next))
+    .mockResolvedValueOnce(new Response(null,{status:503})).mockResolvedValueOnce(Response.json({...next,state:"pending"}));
+  expect((await readSharedSettings(namespace))?.get("blogTitle")).toBe(record.fields.blogTitle ?? undefined);
+  expect((await readSharedSettings(namespace))?.get("blogTitle")).toBe("New revision");
+  expect(await readSharedSettings(namespace)).toBeNull();
+  expect(transport).toHaveBeenCalledTimes(5);
+  expect(transport.mock.calls[1][0]).toBe("https://fixture.private.blob.vercel-storage.com/reader-settings/"+namespace+".json?cache=0");
+});
+
+it("rejects invalid independent revisions without retry and propagates cancellation", async () => {
+  const transport = privateSettings();
+  const changes = [{namespace:randomUUID()}, {state:"pending"}, {schema:2}, {id:"invalid"},
+    {fields:{...record.fields,private:true}}];
+  for (const change of changes) {
+    transport.mockResolvedValueOnce(Response.json({...record,...change}));
+    expect(await readSharedSettings(namespace)).toBeNull();
+  }
+  expect(transport).toHaveBeenCalledTimes(changes.length);
+  const controller = new AbortController();
+  transport.mockImplementationOnce(() => {
+    controller.abort();
+    return new Response(null,{status:503});
+  });
+  await expect(readSharedSettings(namespace,controller.signal)).rejects.toMatchObject({name:"AbortError"});
+  expect(transport).toHaveBeenCalledTimes(changes.length+1);
+});
