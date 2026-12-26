@@ -1,5 +1,7 @@
 # Current product surface
 
+[Private catalog retry](reader-retry.md) is opt-in for the primary and independent editorial settings. Public routes and publishing remain unchanged.
+
 Service pages cover client fit, first steps, acceptance criteria and engagement formats. The profile links to the service catalog and canonical service URLs. See [discovery](consulting-growth.md).
 
 [Independent consulting](consulting.md) adds /consulting, 13 service pages across three areas and /services.json. Anonymous page reads use the public settings projection with no SQL fallback. Contact uses LinkedIn only. No submitted leads are stored.

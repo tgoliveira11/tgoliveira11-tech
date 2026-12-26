@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Add optional bounded retry for transient private catalog and editorial settings reads. Disabled by default.
+
 - Prepare reader companions during catalog publication and skip SQL on verified article misses while preserving redirect resolution.
 
 - Use the canonical www origin for passkey requests configured with the redirecting HTTPS apex. Keep the existing RP ID.
