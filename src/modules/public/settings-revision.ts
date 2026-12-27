@@ -1,3 +1,5 @@
+import { discoverySignal } from "./catalog-request";
+import { cacheSignal } from "react";
 import { z } from "zod";
 import { parsePublicHttpUrl } from "./site-origin";
 
@@ -54,7 +56,13 @@ export function matchesObjectUrl(actual: string | undefined, expected: string) {
   return actual?.replace(/^https:\/\/([A-Za-z0-9.-]+)\//, host => host.toLowerCase()) === expected;
 }
 
-export async function readSharedSettings(namespace: string) {
+export async function readSharedSettings(namespace: string, caller?: AbortSignal) {
+  const retry = process.env.READER_CATALOG_RETRY === "true" &&
+    process.env.READER_CATALOG_READS === "true" &&
+    process.env.READER_CATALOG === "true" &&
+    process.env.READER_EDITORIAL_SETTINGS === "true";
+  const signal = caller ?? (retry ? discoverySignal() ?? (cacheSignal() as AbortSignal | null) : null) ?? undefined;
+  signal?.throwIfAborted();
   try {
     if (process.env.READER_SETTINGS_STORE === "fixture") {
       const { readFile } = await import("node:fs/promises");
@@ -62,6 +70,14 @@ export async function readSharedSettings(namespace: string) {
     }
     if (process.env.READER_SETTINGS_STORE !== "private" || process.env.VERCEL_ENV !== "production") return null;
     const expected = settingsObjectUrl(namespace, process.env.READER_SETTINGS_ORIGIN);
+    if (retry) {
+      const { catalogBinding } = await import("./catalog-store");
+      const target = catalogBinding();
+      if (!target || target.namespace !== namespace ||
+          target.url.replace("/reader-catalog/", "/reader-settings/") !== expected) return null;
+      const { readSettings } = await import("./catalog-read");
+      return await readSettings(target, readRevision, signal);
+    }
     const { get } = await import("@vercel/blob");
     const { privateCredentials } = await import("./settings-store");
     const result = await get(blobPath(namespace), {
@@ -75,6 +91,7 @@ export async function readSharedSettings(namespace: string) {
     }
     return readRevision(await new Response(result.stream).text(), namespace);
   } catch {
+    signal?.throwIfAborted();
     // Absence, transition, store failure and unknown schemas all require SQL.
     return null;
   }

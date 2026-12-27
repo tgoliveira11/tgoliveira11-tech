@@ -1,5 +1,7 @@
+import { discoverySnapshot } from "./catalog-request";
 import { gzipSync, gunzipSync } from "node:zlib";
-import { cache } from "react";
+import { readPrimary } from "./catalog-read";
+import { cache, cacheSignal } from "react";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { buildPaginatedResult, normalizePage } from "@/lib/pagination";
@@ -64,20 +66,32 @@ export function parseCatalog(body: string, namespace: string) {
 }
 
 // Coalesce only within the current render. Every new request checks the origin.
-export const readSnapshot = cache(async () => {
+const loadSnapshot = cache(async (caller?: AbortSignal) => {
+  const retry = process.env.READER_CATALOG_RETRY === "true";
+  const signal = caller ?? (retry ? cacheSignal() as AbortSignal | null : null) ?? undefined;
+  signal?.throwIfAborted();
   try {
     const reads = process.env.READER_CATALOG_READS;
     if (reads !== "true" && (reads !== undefined || process.env.VERCEL_ENV === "production")) return;
     const target = catalogBinding();
     if (!target) return;
-    return parseSnapshot((await readObject(target)).body, target.namespace);
+    const body = retry && target.url && reads === "true"
+      ? await readPrimary(target, signal)
+      : (await readObject(target)).body;
+    signal?.throwIfAborted();
+    return parseSnapshot(body, target.namespace);
   } catch {
+    signal?.throwIfAborted();
     return;
   }
 });
 
-export async function readCatalog() {
-  return (await readSnapshot())?.data;
+export function readSnapshot(signal?: AbortSignal) {
+  return discoverySnapshot(loadSnapshot, signal);
+}
+
+export async function readCatalog(signal?: AbortSignal) {
+  return (await readSnapshot(signal))?.data;
 }
 
 function paginate(rows: z.infer<typeof card>[], page: number, pageSize: number) {

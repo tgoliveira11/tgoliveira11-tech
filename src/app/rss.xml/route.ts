@@ -1,3 +1,4 @@
+import { discoveryRequest } from "@/modules/public/catalog-request";
 import { readCatalog } from "@/modules/public/catalog";
 import { publicRead } from "@/modules/public/reader-revisions";
 import { NextResponse } from "next/server";
@@ -7,7 +8,11 @@ import { listPublishedPostsForFeed } from "@/modules/public/public-posts.service
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request?: Request) {
+  return discoveryRequest(render, request?.signal);
+}
+
+async function render() {
   const config = await getBlogConfig();
 
   if (!config.rssEnabled) {

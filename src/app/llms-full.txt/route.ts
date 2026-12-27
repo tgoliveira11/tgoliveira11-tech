@@ -1,3 +1,4 @@
+import { discoveryRequest } from "@/modules/public/catalog-request";
 import { articleRows } from "@/modules/public/article-snapshot";
 import { readSnapshot } from "@/modules/public/catalog";
 import { publicRead } from "@/modules/public/reader-revisions";
@@ -12,7 +13,11 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request?: Request) {
+  return discoveryRequest(render, request?.signal);
+}
+
+async function render() {
   const snapshot = await readSnapshot();
   const data = snapshot?.data;
   const rows = snapshot && await articleRows(snapshot);

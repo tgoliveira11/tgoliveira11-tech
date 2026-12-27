@@ -1,3 +1,5 @@
+import { lookupPublished } from "@/modules/public/reader-contract";
+import { absentRedirect } from "@/modules/redirects/redirect-index";
 import { ConsultingLink } from "@/components/public/consulting-link";
 import { articlePage } from "@/modules/public/article-snapshot";
 import { insightsPath, type InsightParams } from "@/lib/insight-filter";
@@ -35,10 +37,15 @@ type PageProps = {
   searchParams: Promise<InsightParams>;
 };
 
+async function liveUnlessAbsent(slug: string) {
+  if ((await lookupPublished(slug)).state === "absent") return null;
+  return getPublishedPostBundleBySlug(slug);
+}
+
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   const projected = await articlePage(slug);
-  const bundle = projected?.bundle ?? await getPublishedPostBundleBySlug(slug);
+  const bundle = projected?.bundle ?? await liveUnlessAbsent(slug);
   if (!bundle) return { title: "Post not found" };
 
   const config = await getBlogConfig();
@@ -49,7 +56,7 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function BlogPostPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
   const projected = await articlePage(slug);
-  const bundle = projected?.bundle ?? await getPublishedPostBundleBySlug(slug);
+  const bundle = projected?.bundle ?? await liveUnlessAbsent(slug);
 
   if (!bundle) {
     const staticTarget = getCanonicalPostAliasTarget(slug);
@@ -57,7 +64,9 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
       permanentRedirect(publicPostPath(staticTarget));
     }
 
-    const redirect = await redirectsRepo.findRedirectBySourcePath(publicPostPath(slug));
+    const path = publicPostPath(slug);
+    if (await absentRedirect(path)) notFound();
+    const redirect = await redirectsRepo.findRedirectBySourcePath(path);
     if (redirect) {
       permanentRedirect(redirect.targetPath);
     }
