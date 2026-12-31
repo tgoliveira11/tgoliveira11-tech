@@ -65,6 +65,11 @@ try {
     }
     assert.equal(attempts,0,path);
   }
+  if (process.env.PF_VIEWER_TEST === "1") {
+    const { checkViewer } = await import("../../e2e/article-image-viewer.mjs");
+    await checkViewer(origin, process.env.PF_VIEWER_BASELINE === "1");
+    assert.equal(attempts, 0, "Image viewer attempted a database connection");
+  }
   console.log("Public documents and six image responses, zero database connection attempts");
 } finally {
   app.kill();

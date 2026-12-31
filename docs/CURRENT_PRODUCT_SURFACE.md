@@ -1,5 +1,9 @@
 # Current product surface
 
+[Article image viewer](article-image-viewer.md) supports zoom and pan in public articles and private previews.
+
+Admin Posts and the editor link saved MCP drafts to [human review](article-mcp.md#start-review-from-a-saved-draft). Pending requests open directly. The native publication guard remains in place.
+
 [Private catalog retry](reader-retry.md) is opt-in for the primary and independent editorial settings. Public routes and publishing remain unchanged.
 
 Service pages cover client fit, first steps, acceptance criteria and engagement formats. The profile links to the service catalog and canonical service URLs. See [discovery](consulting-growth.md).
