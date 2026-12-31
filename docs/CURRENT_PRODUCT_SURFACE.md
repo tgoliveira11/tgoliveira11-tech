@@ -285,3 +285,9 @@ Inline and Open Graph images can use a private, generation-bound metadata index.
 ## Anonymous editorial reads
 
 The schema 1 catalog uses PF-reader-v1 for article misses. See the [local route matrix and fallback limits](anonymous-reader-audit.md).
+
+### Editor canonical preview
+
+The SEO card displays the effective public article URL. A blank override
+follows the slug. The existing editor read includes the configured base URL.
+The preview computes changes locally and does not persist the derived link.

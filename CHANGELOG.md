@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Preview the automatic canonical URL in the editor and retain custom destinations across slug changes.
+
 - Require an admin session before each admin page reads data. Share passkey settings with login and end sign-out on a neutral page.
 - Load article parsers on demand and compare upstream release changes in sync pull requests.
 

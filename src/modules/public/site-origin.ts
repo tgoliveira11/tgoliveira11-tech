@@ -34,3 +34,10 @@ export function normalizeProductionPublicUrl(input: string): string {
   }
   return input;
 }
+
+export function publicOrigin(...candidates: Array<string | null | undefined>) {
+  for (const value of candidates) {
+    if (value && parsePublicHttpUrl(value)) return normalizePublicSiteOrigin(value);
+  }
+  return CANONICAL_ORIGIN;
+}
