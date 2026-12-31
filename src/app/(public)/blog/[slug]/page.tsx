@@ -1,3 +1,4 @@
+import { ArticleImageViewer } from "@/components/public/article-image-viewer";
 import { lookupPublished } from "@/modules/public/reader-contract";
 import { absentRedirect } from "@/modules/redirects/redirect-index";
 import { ConsultingLink } from "@/components/public/consulting-link";
@@ -94,13 +95,17 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
           <PublicBackLink href={insightsPath(await searchParams)}>Back to blog</PublicBackLink>
         </div>
 
-        <ArticleHeader bundle={bundle} />
+        <div>
+          <ArticleHeader bundle={bundle} />
 
-        <div
-          id="article-reading-content"
-          className="prose prose-article mt-10 max-w-none"
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+          <div
+            id="article-reading-content"
+            className="prose prose-article mt-10 max-w-none"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+
+          <ArticleImageViewer revision={bundle.post.id} />
+        </div>
 
         <RelatedProjects slug={bundle.post.slug} />
         {bundle.post.slug === "why-zerocost-mcp-returns-63-and-still-says-unknown" &&

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Support zooming and panning images in articles and administrator previews.
+
+- Let admins queue a saved MCP draft for separate human approval from Posts without making a copy.
+
 - Add optional bounded retry for transient private catalog and editorial settings reads. Disabled by default.
 
 - Prepare reader companions during catalog publication and skip SQL on verified article misses while preserving redirect resolution.
