@@ -3,7 +3,7 @@ import { CASES } from "./case-studies";
 import { categoryPaths, OPEN_SOURCE_PROJECTS } from "./open-source-portfolio";
 import { normalizePublicSiteOrigin } from "./site-origin";
 import { ABOUT_PAGE_PATH } from "./about-content";
-import { PROFESSIONAL_DATA_UPDATED_AT, PROFESSIONAL_PAGES } from "./professional-profile";
+import { PROFESSIONAL_PAGES } from "./professional-profile";
 import type { MetadataRoute } from "next";
 import type { BlogConfig } from "./blog-config";
 import { publicPostPath } from "@/modules/posts/slug";
@@ -11,29 +11,32 @@ import { publicPostPath } from "@/modules/posts/slug";
 export type SitemapSource = {
   config: BlogConfig;
   posts: Array<{ slug: string; updatedAt: Date }>;
-  tags: Array<{ slug: string }>;
+  tags: Array<{ slug: string; postCount?: number }>;
   categories: Array<{ slug: string }>;
 };
 
+export function eligibleTag(tag: { postCount?: number }) {
+  return tag.postCount === undefined || tag.postCount >= 2;
+}
+
 export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitemap {
   const baseUrl = normalizePublicSiteOrigin(source.config.baseUrl);
-  const now = new Date();
+
 
   const staticEntries: MetadataRoute.Sitemap = [
-    { url: `${baseUrl}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/`, changeFrequency: "daily", priority: 1 },
+    { url: `${baseUrl}/blog`, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/mcp/postforge-publisher`, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${baseUrl}/tags`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
-    { url: `${baseUrl}/categories`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
+    { url: `${baseUrl}/tags`, changeFrequency: "weekly", priority: 0.5 },
+    { url: `${baseUrl}/categories`, changeFrequency: "weekly", priority: 0.5 },
     ...[...consultingPaths, ABOUT_PAGE_PATH, ...categoryPaths, "/portfolio", "/products",
       ...CASES.map(item => "/projects/" + item.id),
       ...OPEN_SOURCE_PROJECTS.map(project => "/portfolio/" + project.id), ...Object.values(PROFESSIONAL_PAGES).map(({ path }) => path)].map((path) => ({
       url: `${baseUrl}${path}`,
-      lastModified: new Date(`${PROFESSIONAL_DATA_UPDATED_AT}T00:00:00.000Z`),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
-    { url: `${baseUrl}/search`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${baseUrl}/search`, changeFrequency: "monthly", priority: 0.3 },
   ];
 
   const postEntries = source.posts.map((post) => ({
@@ -43,16 +46,14 @@ export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitema
     priority: 0.8,
   }));
 
-  const tagEntries = source.tags.map((tag) => ({
+  const tagEntries = source.tags.filter(eligibleTag).map((tag) => ({
     url: `${baseUrl}/tags/${tag.slug}`,
-    lastModified: now,
     changeFrequency: "weekly" as const,
     priority: 0.6,
   }));
 
   const categoryEntries = source.categories.map((category) => ({
     url: `${baseUrl}/categories/${category.slug}`,
-    lastModified: now,
     changeFrequency: "weekly" as const,
     priority: 0.6,
   }));

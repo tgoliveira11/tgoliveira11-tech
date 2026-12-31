@@ -1,5 +1,7 @@
 # Current product surface
 
+[Analytics and discovery](analytics-discovery.md) covers consulting attribution, sitemap segments and citation checks.
+
 [Article image viewer](article-image-viewer.md) supports zoom and pan in public articles and private previews.
 
 Admin Posts and the editor link saved MCP drafts to [human review](article-mcp.md#start-review-from-a-saved-draft). Pending requests open directly. The native publication guard remains in place.

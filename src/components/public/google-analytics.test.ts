@@ -479,3 +479,25 @@ it("measures consulting referrals and LinkedIn intent without private query data
   expect(events()[1][2]).toMatchObject({ referral_channel: "chatgpt.com", service_id: "mcp-development" });
   expect(JSON.stringify(events())).not.toMatch(/hidden|private-session|2A6jcwsf55462cQS9/);
 });
+
+it("preserves AI entry through article and service navigation without attributing internal campaigns", () => {
+  const { events, browser, gtag } = stubBrowser("https://example.com/blog/example", "");
+  trackGoogleAnalyticsNavigation(measurementId, "/blog/example", new URLSearchParams("utm_source=chatgpt.com&utm_campaign=private&utm_medium=referral"));
+  browser.location = new URL("https://example.com/consulting/cloud-migration");
+  trackGoogleAnalyticsNavigation(measurementId, browser.location.pathname, new URLSearchParams("utm_source=github"));
+  trackGoogleAnalyticsClick(measurementId, "https://www.linkedin.com/in/tgoliveira", { analyticsEvent: "project_discussion_click", analyticsComponent: "consulting" });
+  expect(events().map(e => e[1])).toEqual(["page_view", "entry_article", "page_view", "service_view", "project_discussion_click"]);
+  expect(events()[0][2].page_title).toBe("/blog/example");
+  expect(events()[3][2].referral_channel).toBe("internal");
+  expect(events().every(e => e[2].entry_channel === "chatgpt.com")).toBe(true);
+  expect(JSON.stringify(gtag.mock.calls)).toContain("campaign_source");
+  expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/private|github/);
+});
+
+it("rejects spoofed hosts and unknown campaigns even without storage", () => {
+  const { browser, events, gtag } = stubBrowser("https://example.com/", "https://chatgpt.com.example.net/");
+  Object.defineProperty(browser, "sessionStorage", { get() { throw new Error("blocked"); } });
+  trackGoogleAnalyticsNavigation(measurementId, "/", new URLSearchParams("utm_source=private"));
+  expect(events()[0][2].entry_channel).toBe("other");
+  expect(JSON.stringify(gtag.mock.calls)).not.toContain("private");
+});

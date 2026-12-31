@@ -114,6 +114,14 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
           <ConsultingLink service="ai-agent-integration">Plan an agent integration</ConsultingLink>}
         {bundle.post.slug === "2023-06-16-software-solution-system-architecture" &&
           <ConsultingLink service="software-architecture">Discuss an architecture review</ConsultingLink>}
+        {bundle.post.slug === "how-liqsense-kept-checking-risk-while-postgresql-slept" &&
+          <ConsultingLink service="cloud-cost-optimization">Find idle infrastructure costs</ConsultingLink>}
+        {bundle.post.slug === "2023-01-11-assessments" &&
+          <ConsultingLink service="engineering-team-assessment">Assess your engineering team</ConsultingLink>}
+        {bundle.post.slug === "2026-07-24-from-concept-to-commercialization-building-and-scaling-a-b2b-mobility-platform" &&
+          <ConsultingLink service="technology-strategy">Plan your technology roadmap</ConsultingLink>}
+        {bundle.post.slug === "2022-06-01-remote-work" &&
+          <ConsultingLink service="technical-mentoring">Explore technical mentoring for distributed teams</ConsultingLink>}
         <ArticleAuthorBox />
         <ProfessionalContextLinks categorySlug={bundle.category?.slug} postSlug={bundle.post.slug} />
 
