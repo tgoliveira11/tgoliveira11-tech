@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Require an admin session before each admin page reads data. Share passkey settings with login and end sign-out on a neutral page.
+- Load article parsers on demand and compare upstream release changes in sync pull requests.
+
 - Support zooming and panning images in articles and administrator previews.
 
 - Let admins queue a saved MCP draft for separate human approval from Posts without making a copy.

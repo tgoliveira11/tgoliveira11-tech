@@ -126,6 +126,7 @@ Requires secure-auth session + (`ADMIN_EMAIL` match **or** `users.role = admin`)
 | `/admin/categories` | shipped | Taxonomy — categories |
 | `/admin/import` | shipped | GitHub Pages / Jekyll import UI |
 | `/admin/account` | shipped | `AccountSettingsPage` (secure-auth) |
+| `/signed-out` | shipped | Neutral sign-out page with optional login and home links, no prefetch or login form |
 | `/admin/security` | shipped | `SecuritySettingsPage` (2FA, passkeys) |
 | `/admin/sessions` | shipped | `SessionsSettingsPage` |
 | `/admin/core` | shipped | secure-auth admin panel (users, locks, API keys, config) |

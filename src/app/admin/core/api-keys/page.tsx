@@ -1,5 +1,7 @@
+import { requireAdminSession } from "@/modules/admin/authorization";
 import { SecureAuthAdminApiKeysPage } from "@/components/admin/secure-auth-core-pages";
 
-export default function AdminSecureAuthApiKeysPage() {
+export default async function AdminSecureAuthApiKeysPage() {
+  await requireAdminSession();
   return <SecureAuthAdminApiKeysPage />;
 }

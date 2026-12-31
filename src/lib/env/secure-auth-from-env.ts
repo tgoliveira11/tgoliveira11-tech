@@ -83,7 +83,10 @@ export function buildSecureAuthConfigFromEnv(
     readFirstEnv(env, ["APP_BASE_URL", "NEXTAUTH_URL"]) ?? defaults.baseUrl;
 
   const webauthnOrigin = readEnv(env, "WEBAUTHN_ORIGIN") ?? baseUrl;
-  const apexOrigin = `https://${APEX_HOST}`;
+  const webauthnUrl = new URL(webauthnOrigin);
+  if (webauthnUrl.origin === `https://${APEX_HOST}`) {
+    webauthnUrl.href = CANONICAL_ORIGIN;
+  }
 
   const requireEmailVerification = readBooleanEnv(
     env,
@@ -316,11 +319,9 @@ export function buildSecureAuthConfigFromEnv(
         : undefined,
     },
     webauthn: {
-      rpId: readEnv(env, "WEBAUTHN_RP_ID") ?? "localhost",
+      rpId: readEnv(env, "WEBAUTHN_RP_ID") ?? webauthnUrl.hostname,
       rpName: readEnv(env, "WEBAUTHN_RP_NAME") ?? appName,
-      origin: webauthnOrigin === apexOrigin || webauthnOrigin === `${apexOrigin}/`
-        ? CANONICAL_ORIGIN
-        : webauthnOrigin,
+      origin: webauthnUrl.origin,
     },
     captcha: {
       enabled: readBooleanEnv(env, ["AUTH_CAPTCHA_ENABLED"], false),

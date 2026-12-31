@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./public-link";
 
 export function PublicSectionHeading({
   id,
@@ -20,8 +20,7 @@ export function PublicSectionHeading({
         {description ? <p className="mt-2 max-w-2xl text-[var(--muted)]">{description}</p> : null}
       </div>
       {action ? (
-        <Link
-          prefetch={action.href === "/blog" && process.env.READER_SECONDARY_PREFETCH === "off" ? false : undefined}
+        <Link secondary
           href={action.href}
           className="shrink-0 self-start text-sm font-medium text-[var(--primary)] hover:underline sm:self-auto"
         >

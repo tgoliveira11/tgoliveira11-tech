@@ -139,3 +139,15 @@ describe("passkey origin", () => {
     expect(config.webauthn?.origin).toBe("https://qa.example.org");
   });
 });
+
+it("uses the canonical WebAuthn origin and keeps explicit RP IDs", () => {
+  const env = { ...secrets, WEBAUTHN_ORIGIN: "https://tgoliveira11.tech/" };
+  expect(buildSecureAuthConfigFromEnv(defaults, env).webauthn).toMatchObject({
+    origin: "https://www.tgoliveira11.tech",
+    rpId: "www.tgoliveira11.tech",
+  });
+  expect(buildSecureAuthConfigFromEnv(defaults, {
+    ...env, WEBAUTHN_RP_ID: "tgoliveira11.tech",
+  }).webauthn.rpId).toBe("tgoliveira11.tech");
+  expect(buildSecureAuthConfigFromEnv(defaults, secrets).webauthn.rpId).toBe("localhost");
+});

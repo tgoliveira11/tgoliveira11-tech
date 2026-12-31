@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./public-link";
 import { PostImage } from "@/components/public/post-image";
 import { ArticleMeta } from "@/components/public/article-meta";
 import { getPostImageAltText } from "@/modules/public/editorial-taxonomy";
@@ -12,7 +12,6 @@ export function ArticleHeader({ bundle }: { bundle: CardBundle }) {
       <div className="flex flex-wrap items-center gap-3">
         {category ? (
           <Link
-            prefetch={process.env.READER_TOPIC_PREFETCH === "off" ? false : undefined}
             href={`/categories/${category.slug}`}
             className="inline-flex rounded-full bg-[var(--accent-muted)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--primary)] hover:opacity-90"
           >
@@ -51,7 +50,6 @@ export function ArticleHeader({ bundle }: { bundle: CardBundle }) {
           {tags.map((tag) => (
             <li key={tag.id}>
               <Link
-                prefetch={process.env.READER_TOPIC_PREFETCH === "off" ? false : undefined}
                 href={`/tags/${tag.slug}`}
                 className="inline-flex max-w-full break-words rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1 text-sm transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
               >
