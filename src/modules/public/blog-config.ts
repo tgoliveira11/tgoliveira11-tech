@@ -5,7 +5,7 @@ import { db } from "@/db/get-db";
 import { blogSettings } from "@/modules/settings/blog-settings.schema";
 import { readEnv } from "@/lib/env";
 import { SITE_INTRODUCTION, SITE_NAME } from "./editorial-taxonomy";
-import { CANONICAL_ORIGIN, normalizePublicSiteOrigin, parsePublicHttpUrl } from "./site-origin";
+import { CANONICAL_ORIGIN, publicOrigin, parsePublicHttpUrl } from "./site-origin";
 
 export type BlogConfig = {
   title: string;
@@ -60,13 +60,10 @@ export const getBlogConfig = cache(async (): Promise<BlogConfig> => {
 });
 
 export function resolveBlogConfig(map: Map<string, string>): BlogConfig {
-  const configuredUrl = [map.get("baseUrl"), readEnv("APP_BASE_URL"), readEnv("NEXTAUTH_URL")]
-    .find((value) => value && parsePublicHttpUrl(value));
-
   return {
     title: map.get("blogTitle") ?? readEnv("APP_NAME") ?? DEFAULT_CONFIG.title,
     description: map.get("blogDescription") ?? DEFAULT_CONFIG.description,
-    baseUrl: configuredUrl ? normalizePublicSiteOrigin(configuredUrl) : DEFAULT_CONFIG.baseUrl,
+    baseUrl: publicOrigin(map.get("baseUrl"), readEnv("APP_BASE_URL"), readEnv("NEXTAUTH_URL")),
     postsPerPage: Number(map.get("postsPerPage") ?? DEFAULT_CONFIG.postsPerPage) || DEFAULT_CONFIG.postsPerPage,
     rssEnabled: map.get("rssEnabled") !== "false",
     analyticsEnabled: map.get("analyticsEnabled") !== "false",

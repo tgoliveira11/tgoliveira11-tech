@@ -16,7 +16,7 @@ import {
   getPublicSiteDescription,
   getPublicSiteTitle,
 } from "./public-site-config";
-import { publicPostPath } from "@/modules/posts/slug";
+import { articleCanonical } from "./canonical";
 import { normalizeProductionPublicUrl, normalizePublicSiteOrigin } from "./site-origin";
 
 const DEFAULT_SEO_IMAGE_PATH = "/opengraph-image";
@@ -47,9 +47,7 @@ export function resolvePostSeo(input: PostSeoInput): ResolvedPostSeo {
     getPublicSiteDescription(input.config);
   const ogTitle = post.ogTitle?.trim() || title;
   const ogDescription = post.ogDescription?.trim() || description;
-  const canonicalUrl = post.canonicalUrl?.trim()
-    ? normalizeProductionPublicUrl(post.canonicalUrl.trim())
-    : `${baseUrl}${publicPostPath(post.slug)}`;
+  const canonicalUrl = articleCanonical(baseUrl, post.slug, post.canonicalUrl).effective;
 
   return {
     title,
