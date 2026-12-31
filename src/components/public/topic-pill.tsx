@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "./public-link";
 
 export function TopicPill({
   href,
@@ -12,7 +12,6 @@ export function TopicPill({
 }) {
   return (
     <Link
-      prefetch={process.env.READER_TOPIC_PREFETCH === "off" ? false : undefined}
       href={href}
       className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-sm shadow-[var(--shadow-sm)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
     >
