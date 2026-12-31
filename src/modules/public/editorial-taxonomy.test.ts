@@ -15,6 +15,11 @@ function makePost(slug: string, title = "Post"): Pick<Post, "slug" | "title"> {
 
 describe("editorial taxonomy", () => {
   it("canonicalizes legacy tag formats to lowercase kebab-case", () => {
+    expect(canonicalizeTagSlug("azureappservice")).toBe("azure-app-service");
+    expect(canonicalizeTagSlug("codeflexibility")).toBe("code-flexibility");
+    expect(canonicalizeTagSlug("liskovsubstitutionprinciple")).toBe("liskov-substitution-principle");
+    expect(canonicalizeTagSlug("sessionmanagement")).toBe("session-management");
+    expect(canonicalizeTagSlug("tfstogitmigration")).toBe("tfs-to-git-migration");
     expect(canonicalizeTagSlug("softwareArchitecture")).toBe("software-architecture");
     expect(canonicalizeTagSlug("solutionArchitecture")).toBe("solution-architecture");
     expect(canonicalizeTagSlug("APIsecurity")).toBe("api-security");
