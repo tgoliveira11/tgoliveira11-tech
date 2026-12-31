@@ -129,7 +129,7 @@ EMAIL_REPLY_TO="reply-to@your-domain.com"
 
 | Variable | Purpose |
 |----------|---------|
-| `WEBAUTHN_RP_ID` | Relying party ID (`localhost` in dev) |
+| `WEBAUTHN_RP_ID` | Relying party ID. Defaults to the configured canonical WebAuthn hostname. Keep an explicit ID for existing passkeys. |
 | `WEBAUTHN_RP_NAME` | Display name |
 | `WEBAUTHN_ORIGIN` | Must match site origin |
 

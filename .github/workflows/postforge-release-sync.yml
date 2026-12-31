@@ -71,6 +71,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          BASE=$(jq -er '.sha' postforge.lock.json)
+          REPORT=$(mktemp)
+          node scripts/postforge-parity.mjs "$BASE" "$SHA" > "$REPORT"
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+
           EXISTING=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
           if [[ -n "$EXISTING" ]]; then
             git fetch --no-tags origin "refs/heads/$BRANCH"
@@ -98,13 +103,15 @@ jobs:
 
           git push origin "HEAD:refs/heads/$BRANCH"
           BODY_FILE=$(mktemp)
-          trap 'rm -f "$BODY_FILE"' EXIT
+          trap 'rm -f "$BODY_FILE" "$REPORT"' EXIT
           {
             printf 'PostForge: already-shared\n\n'
             printf '## PostForge consumer update\n\n'
             printf 'Release: [%s](https://github.com/%s/releases/tag/%s)\n\n' "$TAG" "$UPSTREAM_REPO" "$TAG"
             printf 'Upstream commit: [%s](https://github.com/%s/commit/%s)\n\n' "$SHA" "$UPSTREAM_REPO" "$SHA"
             printf '%s\n' 'Review exported files and CI before merging. This workflow never deploys or merges.'
+            echo
+            cat "$REPORT"
           } > "$BODY_FILE"
 
           if [[ -n "$EXISTING" ]]; then

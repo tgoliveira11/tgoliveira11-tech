@@ -11,7 +11,7 @@ export function AdminSignOutButton() {
     try {
       await defaultSignOutAccount();
       // A login form could immediately sign the user back in via autofill.
-      window.location.replace("/");
+      window.location.replace("/signed-out");
     } catch {
       setLoading(false);
     }

@@ -1,5 +1,7 @@
+import { requireAdminSession } from "@/modules/admin/authorization";
 import { SecureAuthAdminInvitesPage } from "@/components/admin/secure-auth-core-pages";
 
-export default function AdminSecureAuthInvitesPage() {
+export default async function AdminSecureAuthInvitesPage() {
+  await requireAdminSession();
   return <SecureAuthAdminInvitesPage />;
 }
