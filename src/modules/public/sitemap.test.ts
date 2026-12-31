@@ -71,3 +71,11 @@ describe("sitemap and robots helpers", () => {
     expect(Object.values(profile.resources).every((url) => new URL(url).origin === origin)).toBe(true);
   });
 });
+
+it("dates only changed articles and keeps single-post tags out of discovery", () => {
+  const updatedAt = new Date("2026-01-01");
+  const entries = buildSitemapEntries({ config, posts: [{ slug: "published", updatedAt }],
+    categories: [], tags: [{ slug: "single", postCount: 1 }, { slug: "multi", postCount: 2 }] });
+  expect(entries.filter(e => e.lastModified).map(e => e.lastModified)).toEqual([updatedAt]);
+  expect(entries.filter(e => e.url.includes("/tags/")).map(e => e.url)).toEqual(["https://example.com/tags/multi"]);
+});

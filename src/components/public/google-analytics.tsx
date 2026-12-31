@@ -1,8 +1,9 @@
 "use client";
 
+import { recordEntry, referralChannel } from "./entry-channel";
 import { consultingPaths } from "@/modules/public/consulting-paths";
 import { listenForMediaDelivery } from "./media-telemetry";
-import { Suspense, useCallback, useEffect } from "react";
+import { Suspense, useCallback, useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
 import { isValidSlug } from "@/modules/posts/slug";
@@ -103,7 +104,7 @@ function pageContext(pathname = window.location.pathname) {
     page_location: `${window.location.origin}${pagePath}`,
     page_path: pagePath,
     page_referrer: window.__googleAnalyticsReferrer ?? documentReferrerOrigin(),
-    page_title: pagePath.startsWith("/blog/") ? "Article" : pagePath,
+    page_title: pagePath,
   };
 }
 
@@ -153,6 +154,7 @@ function emitEvent(
 ): void {
   ensureGoogleAnalytics(measurementId);
   window.gtag?.("event", eventName, {
+    entry_channel: window.portfolioEntry?.channel,
     ...fields,
     ...context,
     send_to: measurementId,
@@ -186,21 +188,20 @@ export function trackGoogleAnalyticsNavigation(
 ): void {
   const previousLocation = window.__googleAnalyticsPreviousLocation || document.referrer;
   window.__googleAnalyticsReferrer = window.__googleAnalyticsPreviousLocation || documentReferrerOrigin();
+  const campaign = recordEntry(previousLocation, !window.__googleAnalyticsPreviousLocation, searchParams);
   const context = pageContext(pathname);
   ensureGoogleAnalytics(measurementId);
 
   // Apply the same safe defaults to SDK lifecycle events between app events.
   window.gtag?.("config", measurementId, {
     ...context,
+    ...campaign,
     update: true,
     send_page_view: false,
   });
   emitEvent(measurementId, "page_view", {}, context);
   if (consultingPaths.includes(pathname)) {
-    const source = parsePublicHttpUrl(previousLocation)?.hostname;
-    const engines = ["chatgpt.com", "perplexity.ai", "claude.ai", "gemini.google.com", "copilot.microsoft.com", "google.com", "bing.com"];
-    const channel = engines.find(host => source === host || source?.endsWith("." + host))
-      ?? (previousLocation ? (parsePublicHttpUrl(previousLocation)?.origin === window.location.origin ? "internal" : "other") : "direct");
+    const channel = referralChannel(previousLocation);
     emitEvent(measurementId, pathname === "/consulting" ? "consulting_view" : "service_view",
       { service_id: pathname.split("/")[2] ?? "overview", referral_channel: channel }, context);
   }
@@ -434,9 +435,12 @@ export function trackGoogleAnalyticsWebVitals(measurementId: string, metric: Web
 function GoogleAnalyticsRouteEvents({ measurementId }: { measurementId: string }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const last = useRef<{ path: string; params: typeof searchParams } | null>(null);
 
   useEffect(() => {
     if (pathname) {
+      if (last.current?.path === pathname && (pathname !== "/search" || last.current.params === searchParams)) return;
+      last.current = { path: pathname, params: searchParams };
       trackGoogleAnalyticsNavigation(measurementId, pathname, searchParams);
     }
   }, [measurementId, pathname, searchParams]);

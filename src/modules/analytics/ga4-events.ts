@@ -34,6 +34,9 @@ export async function getGa4EventsReport(): Promise<EventsReport> {
       retry: false,
       data: {
         dateRanges: [{ startDate: "30daysAgo", endDate: "yesterday" }],
+        dimensionFilter: { filter: { fieldName: "hostName", inListFilter: {
+          values: ["www.tgoliveira11.tech", "tgoliveira11.tech"],
+        } } },
         dimensions: [{ name: "eventName" }],
         metrics: [{ name: "eventCount" }],
         orderBys: [{ metric: { metricName: "eventCount" }, desc: true }],

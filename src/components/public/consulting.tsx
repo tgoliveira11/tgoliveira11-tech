@@ -60,6 +60,9 @@ export function Consulting({ service }: { service?: Service }) {
         <h2 className="text-xl font-semibold">Related work</h2>
         <p className="max-w-[78ch] leading-relaxed">{service.example}</p>
         <div className="flex flex-wrap gap-x-5">
+          {service.slug === "legacy-modernization" && <ConsultingLink service="cloud-migration">Plan a phased cloud migration</ConsultingLink>}
+          {service.slug === "fractional-cto" && <ConsultingLink service="delivery-recovery">Recover a delayed delivery</ConsultingLink>}
+          {service.slug === "mcp-development" && <ConsultingLink service="ai-agent-integration">Integrate an agent into your workflow</ConsultingLink>}
           {service.work.map(([label, href]) => <Link key={href} href={href} prefetch={false} className="editorial-text-link"
             data-analytics-event="service_evidence_click" data-analytics-component="consulting">{label} →</Link>)}
         </div>

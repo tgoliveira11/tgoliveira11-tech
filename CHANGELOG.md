@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Segment discovery maps, link consulting evidence and attribute consulting intent to approved entry channels.
+
 - Preview the automatic canonical URL in the editor and retain custom destinations across slug changes.
 
 - Require an admin session before each admin page reads data. Share passkey settings with login and end sign-out on a neutral page.
