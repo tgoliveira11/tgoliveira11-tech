@@ -1,3 +1,5 @@
+import { ArticleImageViewer } from "@/components/public/article-image-viewer";
+import { requireAdminSession } from "@/modules/admin/authorization";
 import { notFound } from "next/navigation";
 import { PostPreviewFrame } from "@/components/admin/posts/post-preview-frame";
 import { PostImage } from "@/components/public/post-image";
@@ -19,6 +21,7 @@ function formatDate(value: Date | null | undefined) {
 }
 
 export default async function AdminPostPreviewPage({ params }: PageProps) {
+  await requireAdminSession();
   const { id } = await params;
 
   let bundle;
@@ -54,6 +57,7 @@ export default async function AdminPostPreviewPage({ params }: PageProps) {
         {bundle.post.readingTimeMinutes ? <span>{bundle.post.readingTimeMinutes} min read</span> : null}
       </div>
       <div className="prose mt-8 max-w-none" dangerouslySetInnerHTML={{ __html: html }} />
+      <ArticleImageViewer revision={id} />
     </PostPreviewFrame>
   );
 }

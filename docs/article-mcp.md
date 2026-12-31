@@ -129,6 +129,10 @@ A pending request stays in native draft status. The review screen shows metadata
 
 An approved future article has status published with a future publishedAt and scheduledAt. Public queries check publishedAt at read time. No publishing cron is needed. Cache freshness can affect discovery. Revocation does not cancel previously approved schedules. Use the human editor to unpublish them. The review row records the latest state and reviewer. Direct approval has no human reviewer. Post revisions preserve editorial changes.
 
+### Start review from a saved draft
+
+Open **Posts**, save editor changes and choose **MCP draft · Start review**. Check the saved version and choose **Request human review**. The same post stays private until a separate approval. Pending posts link directly to review. Reject stale or expired requests and review the corrected version again. Both steps require an active administrator and an authorized owner with a valid writing key. No additional scopes or migration are required.
+
 ## Operations and verification
 
 The POST endpoint requires a bearer credential, JSON, and an Accept header supporting application/json and text/event-stream. It rejects cookies, query strings, mismatched origins and JSON-RPC batches. Requests are limited to 4 MiB. The shared database budget is 300 authentication attempts per minute and 60 requests per authenticated key. A 401 indicates invalid authentication, 403 a policy mismatch, 413 oversize input and 429 a quota limit. Inspect JSON-RPC errors and tool isError even on HTTP 200. Treat unexpected failures as uncertain writes and refresh the draft before retrying.
