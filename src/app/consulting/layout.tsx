@@ -9,7 +9,7 @@ import { PublicPageFrame } from "@/components/public/public-page-frame";
 // These pages need no editorial content. Never fall back to SQL for a missing projection.
 const configForConsulting = cache(async () => {
   const namespace = readEnv("READER_SETTINGS_NAMESPACE");
-  const fields = namespace && readEnv("READER_EDITORIAL_SETTINGS") !== "true"
+  const fields = namespace
     ? await readSharedSettings(namespace) : null;
   return resolveBlogConfig(fields ?? new Map([["analyticsEnabled", "false"]]));
 });

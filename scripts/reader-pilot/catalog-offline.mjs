@@ -41,7 +41,7 @@ try {
   for (const method of ["GET", "HEAD"]) {
     for (const [path, status] of [
       ["/", 200], ["/tags/audit-smoke", 200], ["/categories/ai-engineering", 200],
-      ["/sitemaps/services.xml", 200], ["/sitemaps/articles.xml", 200],
+      ["/consulting", 200], ["/consulting/cloud-migration", 200], ["/sitemaps/services.xml", 200], ["/sitemaps/articles.xml", 200],
       ["/sitemaps/topics.xml", 200], ["/sitemaps/unknown.xml", 404],
       [article, 200], ["/blog/missing-article", 404],
       ["/blog/software-solution-system-architecture", 308],
