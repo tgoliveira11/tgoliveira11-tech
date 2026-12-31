@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./public-link";
 import type { Post } from "@/modules/posts/posts.types";
 import { publicPostPath } from "@/modules/posts/slug";
 
@@ -22,7 +22,7 @@ export function ArticleNavigation({
       className="mt-12 grid gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2"
     >
       {previous ? (
-        <Link prefetch={process.env.READER_SECONDARY_PREFETCH === "off" ? false : undefined} href={publicPostPath(previous.slug)} className={linkClass}>
+        <Link secondary href={publicPostPath(previous.slug)} className={linkClass}>
           <span className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
             Previous
           </span>
@@ -34,7 +34,7 @@ export function ArticleNavigation({
         <span />
       )}
       {next ? (
-        <Link prefetch={process.env.READER_SECONDARY_PREFETCH === "off" ? false : undefined} href={publicPostPath(next.slug)} className={`${linkClass} sm:text-right`}>
+        <Link secondary href={publicPostPath(next.slug)} className={`${linkClass} sm:text-right`}>
           <span className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
             Next
           </span>

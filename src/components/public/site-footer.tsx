@@ -1,5 +1,5 @@
 import { PROFESSIONAL_PAGES } from "@/modules/public/professional-profile";
-import Link from "next/link";
+import Link from "./public-link";
 import type { BlogConfig } from "@/modules/public/blog-config";
 import { POSTFORGE_SITE_URL } from "@/modules/public/postforge-meta";
 import {
@@ -43,7 +43,7 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
               <ul>
                 {links.map(({ path, label }) => (
                   <li key={path}>
-                    <Link prefetch={path === "/consulting" || process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={path} className={linkStyle}
+                    <Link secondary prefetch={path === "/consulting" ? false : undefined} href={path} className={linkStyle}
                       data-analytics-event={path === PROFESSIONAL_PAGES.recruiters.path ? "recruiter_cta_click" : "professional_nav_click"}
                       data-analytics-component="site_footer">
                       {label}
@@ -57,7 +57,7 @@ export function SiteFooter({ config }: { config: BlogConfig }) {
             <h2 className={headingStyle}>Connect</h2>
             <ul className="flex flex-wrap justify-between gap-x-3 sm:block">
               <li>
-                <Link prefetch={process.env.READER_LINK_PREFETCH === "off" ? false : undefined} href={PROFESSIONAL_PAGES.contact.path} className={linkStyle}
+                <Link secondary href={PROFESSIONAL_PAGES.contact.path} className={linkStyle}
                   data-analytics-event="professional_nav_click" data-analytics-component="site_footer">
                   Contact
                 </Link>

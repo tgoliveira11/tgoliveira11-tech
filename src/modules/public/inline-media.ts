@@ -1,7 +1,6 @@
 import "server-only";
 import { CANONICAL_ORIGIN } from "./site-origin";
 import { protectExternalLinks } from "./external-links";
-import { load } from "cheerio";
 import { listAssetsByPostId } from "@/modules/assets/assets.repository";
 import { mediaSizes, publicImageCandidates } from "./responsive-media";
 
@@ -10,6 +9,7 @@ export async function responsiveArticleHtml(html: string, postId: string, baseUr
   projected?: { publicUrl:string; width:number|null; height:number|null }[]) {
   const enhanceImages = process.env.RESPONSIVE_MEDIA_ENABLED !== "false" && html.includes("/api/assets/posts/");
   if (!enhanceImages && !/<a\s/i.test(html)) return html;
+  const { load } = await import("cheerio");
   const $ = load(html, null, false);
   const linksChanged = protectExternalLinks($, baseUrl);
   if (!enhanceImages) return linksChanged ? $.html() : html;

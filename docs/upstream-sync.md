@@ -74,3 +74,25 @@ implementations. Preserve the site-specific app URLs, cookie prefix, port
 3011, and local PostgreSQL isolation when reviewing future exports. The
 pilot leaves the site's Vercel classifier in use; importing the portable
 helper does not automatically opt the site into another implementation.
+
+## Review changes across skipped releases
+
+The sync workflow compares the pinned commit to the new release using Git
+objects. It groups changed paths by area and compares file mode and blob
+identity to main. The job summary and PR include identical paths, local
+differences, upstream additions absent here and files retained after upstream
+removal. A mismatch requires review. It may be a deliberate portfolio change.
+For example, retain the canonical www origin, separate settings revision,
+private reader binding, publication fences and local analytics.
+
+Reproduce with `node scripts/postforge-parity.mjs OLD_SHA NEW_SHA` after
+fetching both commits. Inspect individual paths with
+`git diff --no-renames OLD_SHA NEW_SHA -- src/modules/public`. Compare the
+release inventory with the tag when available. This check covers skipped
+versions and does not execute upstream scripts or expand the import allowlist.
+
+Before merging a sync, check the new guards, authentication and sign-out in an
+isolated build. Run the catalog withdrawal, race and connection-trap tests.
+Promote through the normal production workflow and verify the deployment,
+public navigation and Neon suspension. A lock-only PR does not ship runtime
+changes. Roll back the runtime deployment separately from the lock.

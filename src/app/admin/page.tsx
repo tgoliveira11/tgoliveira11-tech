@@ -18,7 +18,7 @@ function formatDate(value: Date) {
 }
 
 export default async function AdminDashboardPage() {
-  if (process.env.READER_LAZY_ADMIN === "true") await requireAdminSession();
+  await requireAdminSession();
   const { counts, total, recent } = await postsService.getDashboardStats();
 
   return (
